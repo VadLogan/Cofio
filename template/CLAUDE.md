@@ -1,0 +1,20 @@
+# recorder-ai (root)
+
+Control plane for the product described in "Project facts". This folder holds requirements, feature specs, designs, bugs, the backlog and the contract between repos, and hands implementation to agents working in the repos listed there. Full design: `docs/orchestration.md`.
+
+## Rules
+
+- Specs, designs, tasks, bugs, backlog and docs stay on `main` (the main branch named in "Project facts"); only code gets branches. Child repos are gitignored here: commit their changes in their own repo, never in the root.
+- Features: use `/feature` (list, new, plan, dispatch, status, review). Specs go in `features/<id>-<slug>/`. A complex feature is a parent folder holding its sub-features: `features/<pid>-<slug>/<id>-<slug>/` (see "Complex features" in `docs/orchestration.md`).
+- Code is written by `feature-developer` (`.claude/agents/`), which learns the language from the repo it works in. Three other agents check every feature: `feature-analyst` before a spec is `ready`, then `feature-code-reviewer` and `feature-qa` on the finished branch. Findings go back to the implementation session, and the PR opens only after both pass on the same commit. Steps: the `feature` skill.
+- Every feature has `spec.md` and `bugs.md`.
+- Bugs (wrong behaviour, inconsistencies, small improvements): use `/bug`. They go in the feature's `bugs.md`, or the inbox `bugs/bugs.md` if no feature fits. Attachments of any bug go in `bugs/B-<NNN>-<slug>/` in the root. IDs are global `B-NNN`. Which repos have bugs: "Project facts".
+- Ideas go in `backlog.md`. Don't propose anything on its "Won't do (for now)" list.
+- Code: every feature gets `feature/<id>-<slug>` (the same name in each repo it touches), every bug gets `fix/B-<NNN>-<slug>`, each in its own worktree, each ending in a PR to `main` (features: after code review and QA).
+- Contract changes go first, in the order given in "Project facts".
+- Merging PRs is the owner's call. Don't merge without being asked.
+
+## Docs site
+
+- `python3 scripts/docs-site.py && open docs.html`: one searchable page over features, bugs, docs and the backlog. Rerun after docs change; `docs.html` is gitignored.
+

@@ -1,0 +1,76 @@
+---
+name: new-project
+description: Set up the owner's feature and bug workflow (/feature, /bug, analyst, code review and QA agents, specs, backlog, docs site) in a new or existing project, or update it there to the newest version. Use when the user starts an app or project from scratch, says "/new-project", "new project", "set up orchestration here", "use my project workflow in this app", or wants to update that workflow in a project that has it.
+---
+
+# /new-project
+
+`<source>` below is `{{SOURCE}}`, the framework's own folder. If that path is gone, ask where it moved, then run `install.py` there again.
+
+Goal: from an idea, or an app that exists, to a project where `/feature` works, with the user answering only what they alone know. The process is the same for every language and kind of app; everything specific goes into "Project facts" and the project's own documents. "Files" in `<source>/template/docs/orchestration.md` lists what a project needs and what the framework produces.
+
+## 0. If the folder has something in it, look first
+
+Change nothing yet.
+
+```bash
+python3 <source>/new-project.py <folder> --check
+```
+
+It lists what is missing and the documents it found. Read those documents, the manifests, CI and the test setup, then tell the user in three short lists:
+
+- **Found:** what the files say, with the file.
+- **Assumed:** what you conclude from the code, to confirm in one go.
+- **Unknown:** only these become questions. For each missing document say whether it blocks the first feature ("Needed" in the table).
+
+Where documents and code disagree, show both and ask which is right. The user's documents stay as and where they are: list them under "Documents" in Project facts with when to read each. Never rewrite them into another format.
+
+## 1. Interview
+
+Ask one question at a time, and skip what the user already said or what an existing codebase answers:
+
+1. What is it, for whom, and what must the first version do? What is out of scope?
+2. Where: the folder (suggest `~/<slug>`).
+3. The stack. If they have no preference, recommend one with a reason.
+
+Decide the rest yourself and say it in one line each: **one repo** (`app:.`) unless parts are released separately or depend on each other through an API or format; then one child repo per part.
+
+Show a short summary (name, folder, repos, stack, first version) and get a yes before creating anything.
+
+## 2. Set up
+
+```bash
+python3 <source>/new-project.py <folder> --name "<Name>" --repo <tag>:<path> [--repo …]
+```
+
+It creates the folders, skills, agents, `CLAUDE.md`, backlog and bug list, runs `git init`, and never overwrites an existing file. If the project has its own `CLAUDE.md`, the script writes the rules and "Project facts" to `CLAUDE.workflow.md` instead. Show the user what you would add and what contradicts their rules, merge it into `CLAUDE.md` after their yes, and delete `CLAUDE.workflow.md`.
+
+## 3. Fill in
+
+- **`CLAUDE.md`, Project facts:** replace every `TODO`. `<source>/example-project-facts.md` shows the level of detail. Write only commands that exist, and run each test command once. Under "Documents" list every document an agent may need, and delete the example row. Correct the main branch and the code host if the script guessed wrong. For a project without code, write `After 001: <planned command>` under tests and QA. With several repos, also write the contract in `docs/contract.md`.
+- **Requirements:** if the project has none, write `docs/requirements.md`: why, who, the first version (for an existing app: what it does today and what comes next), out of scope, open questions. One page.
+- **`backlog.md`:** the first version split into features under MVP, in build order, later ideas under Later, and what the user ruled out under "Won't do".
+
+If `~/.claude/agent-knowledge/` has no pack for the project's language or platform, offer to build one with `/improve-agents <name>`.
+
+Check: `new-project.py <folder> --check` ends with `ready`, and `python3 scripts/docs-site.py` runs in the new folder. Then commit in the root: `process: feature and bug workflow`.
+
+Worktrees need a first commit in each repo. In an empty child repo, commit a `README.md` and a `CLAUDE.md` with its build and test commands. Creating GitHub repos and pushing need the user's yes; without a remote, features stop before the PR.
+
+**Existing code:** offer as-built specs (`Kind: as-built`, `Status: done`) for what is there, so bugs have a home. Don't write them unasked.
+
+## 4. Start feature 001
+
+For a project from scratch, 001 is the thinnest version that runs end to end: project skeleton, one real screen or command, a test command, and a way for QA to see the result. Its acceptance criteria include replacing every `After 001` in Project facts with the real command.
+
+Follow the new project's `.claude/skills/feature/SKILL.md` (`new`) for it, starting from the interview. The analyst, dispatch, code review and QA steps then run as that skill says. The user decides three things: the answers to the analyst, that the spec is ready, and merging.
+
+If this session was started in another folder, tell the user to open a session in the new one before `dispatch`: the `/feature` skill and the agents load from there.
+
+## Update a project
+
+```bash
+python3 <source>/new-project.py <folder> --update
+```
+
+It replaces the process files and leaves `CLAUDE.md` alone. Show `git diff --stat`, compare the rules above "Project facts" with `<source>/template/CLAUDE.md` and offer the differences, then commit when the user agrees. A process improvement made in another project belongs in `<source>/template/` first.

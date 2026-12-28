@@ -254,7 +254,8 @@ def main():
         if conflicts:
             sys.exit("not updated, this project and the framework changed the same lines: " + ", ".join(conflicts)
                      + f"\nCompare with {SRC}, combine them by hand, commit, and write the framework's version and commit to {VERSION}.")
-        stamp(root)
+        if git(HOME, "rev-parse", f"{base}:template") != git(HOME, "rev-parse", "HEAD:template") or not base:
+            stamp(root)  # else nothing new: leave the file alone
         return
 
     repos = {}

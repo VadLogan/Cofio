@@ -1,4 +1,4 @@
-# recorder-ai (root)
+# <Project name>
 
 Control plane for the product described in "Project facts". This folder holds requirements, feature specs, designs, bugs, the backlog and the contract between repos, and hands implementation to agents working in the repos listed there. Full design: `docs/orchestration.md`.
 

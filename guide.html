@@ -162,6 +162,7 @@ dialog::backdrop{background:#050a2a99}
 <tr><td><code>/feature</code></td><td>Plan, build, check and finish a feature</td><td>A project that has the workflow</td></tr>
 <tr><td><code>/bug</code></td><td>Log a problem and get it fixed</td><td>A project that has the workflow</td></tr>
 <tr><td><code>/improve-agents</code></td><td>Teach the agents something new</td><td>Any folder</td></tr>
+<tr><td><code>/app-workflow</code></td><td>Show the framework's version, or update it</td><td>Any folder</td></tr>
 </tbody></table>
 
 <h3 id="first-time" data-k="quick start begin tutorial first five minutes">Your first time</h3>
@@ -223,7 +224,7 @@ gh auth login</pre></div>
 <li><b>Open a new Claude Code session.</b> Commands load when a session starts.</li>
 <li><b>Set up a project:</b> <a href="#new-project">a new one</a> or <a href="#existing-project">one that already has code</a>.</li>
 </ol>
-<p>The installer adds <code>/new-project</code> and <code>/improve-agents</code> to <code>~/.claude/skills/</code>, and the knowledge packs to <code>~/.claude/agent-knowledge/</code>. It doesn't touch your projects.</p>
+<p>The installer adds <code>/new-project</code>, <code>/improve-agents</code> and <code>/app-workflow</code> to <code>~/.claude/skills/</code>, and the knowledge packs to <code>~/.claude/agent-knowledge/</code>. It doesn't touch your projects.</p>
 
 <h3 id="install-check" data-k="verify installed works test installation">Check that it worked</h3>
 <p>Type <code>/new</code> in a new session. <code>/new-project</code> should be in the list. <code>/feature</code> and <code>/bug</code> appear only inside a project that is set up.</p>
@@ -234,12 +235,26 @@ gh auth login</pre></div>
 python3 ~/app-workflow/install.py</pre></div>
 <p>To take along what your agents have learned, copy <code>~/.claude/agent-knowledge/</code> too, before you run the installer. It keeps packs that are already there.</p>
 
-<h3 id="install-update" data-k="upgrade newer version reinstall move folder">Update or move the framework</h3>
-<p>Run the installer again after you change or pull a new version, and after you move the folder. Then <a href="#update-project">update each project</a>.</p>
-<p>If it says you have other skills with these names, nothing was changed. Look at the files it lists. Add <code>--force</code> only if they can be replaced.</p>
+<h3 id="install-update" data-k="version upgrade newer latest version update framework repository check move folder">See the version and update</h3>
+<div class="cmd say"><pre>/app-workflow</pre></div>
+<p>Shows the installed version, the newest one in the repository, the version this project has, and what is new. It changes nothing.</p>
+<div class="cmd say"><pre>/app-workflow update</pre></div>
+<p>Gets the newest version and installs it. Then Claude offers to update the project you're in. <a href="#update-project">Update other projects</a> one by one, and open a new session so changed commands load.</p>
+<p>The same from Terminal:</p>
+<div class="cmd sh"><pre>python3 ~/app-workflow/workflow.py
+python3 ~/app-workflow/workflow.py update</pre></div>
+<table class="stack">
+<thead><tr><th>It says</th><th>Do this</th></tr></thead>
+<tbody>
+<tr><td>Isn't connected to a repository</td><td>Create an empty private repo and connect it once with the two commands it shows</td></tr>
+<tr><td>Has uncommitted changes</td><td>You changed the framework here. Commit the change or undo it, then update again</td></tr>
+<tr><td>Both sides have new commits</td><td>Ask Claude to combine them, or run the command it shows</td></tr>
+<tr><td>Other skills with these names</td><td>Nothing was installed. Look at the files it lists, and use <code>install.py --force</code> only if they can be replaced</td></tr>
+</tbody></table>
+<p>To release your own version, raise the number in <code>template/.claude/workflow-version</code>, commit and push. If you move the folder, run <code>install.py</code> again.</p>
 
 <h3 id="uninstall" data-k="uninstall delete remove framework">Remove it</h3>
-<p>Delete <code>new-project</code> and <code>improve-agents</code> from <code>~/.claude/skills/</code>, then the <code>app-workflow</code> folder. Projects that are set up keep working, because they have their own copy of the agents and commands. Keep <code>~/.claude/agent-knowledge/</code>, their agents read it.</p>
+<p>Delete <code>new-project</code>, <code>improve-agents</code> and <code>app-workflow</code> from <code>~/.claude/skills/</code>, then the <code>app-workflow</code> folder. Projects that are set up keep working, because they have their own copy of the agents and commands. Keep <code>~/.claude/agent-knowledge/</code>, their agents read it.</p>
 </section>
 
 <section id="how" data-nav="How it works">
@@ -281,7 +296,7 @@ python3 ~/app-workflow/install.py</pre></div>
   .claude/skills/        /feature and /bug
 
 ~/.claude/
-  skills/                /new-project and /improve-agents
+  skills/                /new-project, /improve-agents and /app-workflow
   agent-knowledge/       what the agents know about languages and platforms
 
 ~/app-workflow/          the framework: installer, this guide
@@ -332,6 +347,7 @@ python3 ~/app-workflow/install.py</pre></div>
 <tr><td><code>.claude/skills/feature/</code>, <code>bug/</code></td><td>The commands</td><td>Only the update</td></tr>
 <tr><td><code>docs/orchestration.md</code></td><td>The whole process in detail</td><td>Only the update</td></tr>
 <tr><td><code>scripts/docs-site.*</code>, <code>scripts/vendor/</code></td><td>Builds a searchable page of your specs</td><td>Only the update</td></tr>
+<tr><td><code>.claude/workflow-version</code></td><td>The framework version this project has</td><td>Only the update</td></tr>
 <tr><td><code>scripts/session-cost.py</code></td><td>Shows the cost per branch</td><td>Only the update</td></tr>
 <tr><td><code>CLAUDE.md</code></td><td>Rules and Project facts</td><td>You, and facts that agents report</td></tr>
 <tr><td><code>backlog.md</code>, <code>bugs/bugs.md</code>, <code>features/</code></td><td>Empty lists to start with</td><td>The commands, or you</td></tr>

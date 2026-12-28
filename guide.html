@@ -162,7 +162,7 @@ dialog::backdrop{background:#050a2a99}
 <tr><td><code>/feature</code></td><td>Plan, build, check and finish a feature</td><td>A project that has the workflow</td></tr>
 <tr><td><code>/bug</code></td><td>Log a problem and get it fixed</td><td>A project that has the workflow</td></tr>
 <tr><td><code>/improve-agents</code></td><td>Teach the agents something new</td><td>Any folder</td></tr>
-<tr><td><code>/app-workflow</code></td><td>Show the framework's version, or update it</td><td>Any folder</td></tr>
+<tr><td><code>/app-workflow</code></td><td>Show the framework's version, update it, or share an improved agent</td><td>Any folder</td></tr>
 </tbody></table>
 
 <h3 id="first-time" data-k="quick start begin tutorial first five minutes">Your first time</h3>
@@ -438,11 +438,11 @@ python3 ~/app-workflow/workflow.py update</pre></div>
 <p>Write only commands that work today. An agent will run them exactly as written.</p>
 
 <h3 id="update-project" data-k="upgrade newest version sync copy process other project">Bring a project up to date</h3>
-<p>The newest agents and commands live in <code>~/app-workflow/template/</code>. Improve them there first, then update each project.</p>
+<p>The newest agents and commands live in <code>~/app-workflow/template/</code>. An improvement made in a project gets there with <a href="#share">a pull request</a>.</p>
 <div class="cmd say"><pre>/new-project update ~/my-app</pre></div>
 <p>Or run the script yourself:</p>
 <div class="cmd sh"><pre>python3 ~/app-workflow/new-project.py ~/my-app --update</pre></div>
-<p>It replaces the agents, <code>/feature</code>, <code>/bug</code>, the process document and the docs page. Your <code>CLAUDE.md</code>, specs, bugs and backlog are not touched. It stops if one of the files it would replace has uncommitted changes. Knowledge packs need no update, because all projects read the same copy.</p>
+<p>It brings in the newest agents, <code>/feature</code>, <code>/bug</code>, the process document and the docs page. What you improved in them stays. Your <code>CLAUDE.md</code>, specs, bugs and backlog are not touched. It stops if one of the files it would replace has uncommitted changes. Knowledge packs need no update, because all projects read the same copy.</p>
 </section>
 
 <section id="features" data-nav="Build a feature">
@@ -680,12 +680,26 @@ Use the feature-qa agent on branch feature/012-export-report. Live app: not allo
 
 <h3 id="agent-change" data-k="edit customise modify behaviour instructions prompt add new agent">Change how an agent works</h3>
 <ol>
-<li>Make the change in <code>~/app-workflow/template/.claude/agents/</code>. Describe it to Claude or edit the file.</li>
+<li>Change it in the project you're in, <code>.claude/agents/</code>. Describe the change to Claude or edit the file.</li>
 <li>Open a new session, so the new version loads.</li>
 <li>Try the agent on a case it got wrong before.</li>
-<li><a href="#update-project">Update your other projects</a>.</li>
+<li><a href="#share">Share it</a> with your other projects.</li>
 </ol>
 <p>Change the agent when it <b>works</b> wrongly, for example skips a step. Add a lesson when it <b>didn't know</b> something.</p>
+
+<h3 id="share" data-k="share improvement pull request contribute framework repository other project reuse agent sync">Use an improved agent in all projects</h3>
+<ol>
+<li><b>In the project where you improved it:</b>
+<div class="cmd say"><pre>/app-workflow share</pre></div>
+Claude shows the change and checks that nothing in it belongs to this product only. After your yes it opens a pull request in the framework's repository.</li>
+<li><b>Merge the pull request.</b></li>
+<li><b>In each other project:</b>
+<div class="cmd say"><pre>/app-workflow update</pre></div>
+Say yes when Claude offers to update the project, then commit.</li>
+</ol>
+<p>It works for the four agents, <code>/feature</code>, <code>/bug</code>, the process document and the scripts. Without the GitHub CLI you get a link and open the pull request yourself.</p>
+<p>Updating a project keeps what you improved there, also when you haven't shared it. If you and the framework changed the same lines, it names the file and leaves it as it is, so you can combine the two with Claude.</p>
+<p>Lessons in the knowledge packs need no sharing on one computer: all projects read the same copy.</p>
 </section>
 
 <section id="teach" data-nav="Teach the agents">

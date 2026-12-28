@@ -178,6 +178,7 @@ dialog::backdrop{background:#050a2a99}
 <thead><tr><th>I want to</th><th>Type this to Claude</th><th>Details</th></tr></thead>
 <tbody>
 <tr class="grp"><td colspan="3">Projects</td></tr>
+<tr><td>Install the framework</td><td><code>install.py</code></td><td><a href="#install">Install</a></td></tr>
 <tr><td>Start an app from scratch</td><td><code>/new-project</code></td><td><a href="#new-project">New project</a></td></tr>
 <tr><td>Add the workflow to an app I already have</td><td><code>/new-project ~/my-app</code></td><td><a href="#existing-project">Existing project</a></td></tr>
 <tr><td>Get the newest agents and commands in another app</td><td><code>/new-project update ~/my-app</code></td><td><a href="#update-project">Update</a></td></tr>
@@ -240,7 +241,10 @@ dialog::backdrop{background:#050a2a99}
 
 ~/.claude/
   skills/                /new-project and /improve-agents
-  agent-knowledge/       what the agents know about languages and platforms</pre></div>
+  agent-knowledge/       what the agents know about languages and platforms
+
+~/app-workflow/          the framework: installer, this guide
+  template/              what every project gets</pre></div>
 <p>Text files stay on <code>main</code>. Only code gets branches.</p>
 
 <h3 id="project-vs-knowledge" data-k="reuse shared generic difference where does information go">Three places for information</h3>
@@ -276,7 +280,7 @@ dialog::backdrop{background:#050a2a99}
 
 <h3 id="files-check" data-k="check ready missing documents verify audit what is missing">Check if a project is ready</h3>
 <p>This command only reads. It lists what is there, what is missing, and documents that Project facts doesn't mention yet.</p>
-<div class="cmd sh"><pre>python3 ~/recorder-ai/scripts/new-project.py ~/my-app --check</pre></div>
+<div class="cmd sh"><pre>python3 ~/app-workflow/new-project.py ~/my-app --check</pre></div>
 <p>It ends with <code>ready</code> or with the number of required things that are missing.</p>
 
 <h3 id="files-setup" data-k="which files created generated produced setup install framework files output">What setup creates</h3>
@@ -287,6 +291,7 @@ dialog::backdrop{background:#050a2a99}
 <tr><td><code>.claude/skills/feature/</code>, <code>bug/</code></td><td>The commands</td><td>Only the update</td></tr>
 <tr><td><code>docs/orchestration.md</code></td><td>The whole process in detail</td><td>Only the update</td></tr>
 <tr><td><code>scripts/docs-site.*</code>, <code>scripts/vendor/</code></td><td>Builds a searchable page of your specs</td><td>Only the update</td></tr>
+<tr><td><code>scripts/session-cost.py</code></td><td>Shows the cost per branch</td><td>Only the update</td></tr>
 <tr><td><code>CLAUDE.md</code></td><td>Rules and Project facts</td><td>You, and facts that agents report</td></tr>
 <tr><td><code>backlog.md</code>, <code>bugs/bugs.md</code>, <code>features/</code></td><td>Empty lists to start with</td><td>The commands, or you</td></tr>
 </tbody></table>
@@ -314,12 +319,18 @@ dialog::backdrop{background:#050a2a99}
 <h3 id="needs" data-k="requirements prerequisites install gh github python git">What you need first</h3>
 <ul>
 <li><b>Claude Code</b>, best in the desktop app. There Claude can start the coding sessions by itself. In a terminal it gives you the command to start each one.</li>
-<li><b>Git and Python 3.</b></li>
+<li><b>Git and Python 3.9 or newer.</b></li>
 <li><b>A GitHub repo</b>, if you want pull requests. GitLab and others work too: name the host in Project facts. Without a remote, a feature stops just before the pull request.</li>
-<li><b>The GitHub CLI <code>gh</code></b>, optional. It isn't installed on your Mac now, so Claude writes the pull request text to a file and gives you a link to open it yourself.</li>
+<li><b>The GitHub CLI <code>gh</code></b>, optional. Without it Claude writes the pull request text to a file and gives you a link to open it yourself.</li>
 </ul>
 <div class="cmd sh"><pre>brew install gh
 gh auth login</pre></div>
+
+<h3 id="install" data-k="installation setup install framework new computer download clone get started">Install the framework</h3>
+<p>Once per computer. It adds <code>/new-project</code>, <code>/improve-agents</code> and the knowledge packs to Claude Code.</p>
+<div class="cmd sh"><pre>python3 ~/app-workflow/install.py</pre></div>
+<p>On another computer, first get the <code>app-workflow</code> folder there: copy it, or clone it once it has a remote. Then open a new Claude Code session and set up <a href="#new-project">a new project</a> or <a href="#existing-project">one that already has code</a>.</p>
+<p>You can run it again at any time. Knowledge packs you already have are kept, and other commands with the same names are not replaced.</p>
 
 <h3 id="new-project" data-k="from scratch start app create init greenfield">A new project from scratch</h3>
 <div class="cmd say"><pre>/new-project</pre></div>
@@ -337,7 +348,7 @@ gh auth login</pre></div>
 <ol>
 <li><b>Claude looks first and changes nothing.</b> It reads your documents, code, tests and settings and gives you three lists: found, assumed and unknown.</li>
 <li><b>You confirm the assumptions</b> in one go and answer only the unknowns. If your documents and code disagree, you see both sides and choose.</li>
-<li><b>Your documents stay where and as they are.</b> Claude lists them in Project facts with when to read each. If you have a <code>CLAUDE.md</code>, it shows you what it wants to add.</li>
+<li><b>Your documents stay where and as they are.</b> Claude lists them in Project facts with when to read each. If you have a <code>CLAUDE.md</code>, it stays yours: Claude shows what it wants to add and which of your rules conflict, and merges after your yes.</li>
 <li><b>Say yes or no to as-built specs.</b> These are short specs of what the app does today, so later bugs have a feature to belong to. You can start with the parts you change most.</li>
 <li><b>Work as usual</b> with <code>/feature</code> and <code>/bug</code>.</li>
 </ol>
@@ -386,10 +397,10 @@ gh auth login</pre></div>
 <p>Write only commands that work today. An agent will run them exactly as written.</p>
 
 <h3 id="update-project" data-k="upgrade newest version sync copy process other project">Bring a project up to date</h3>
-<p>The newest agents and commands live in one source project, <code>~/recorder-ai</code>. Improve them there first, then update the others.</p>
+<p>The newest agents and commands live in <code>~/app-workflow/template/</code>. Improve them there first, then update each project.</p>
 <div class="cmd say"><pre>/new-project update ~/my-app</pre></div>
 <p>Or run the script yourself:</p>
-<div class="cmd sh"><pre>python3 ~/recorder-ai/scripts/new-project.py ~/my-app --update</pre></div>
+<div class="cmd sh"><pre>python3 ~/app-workflow/new-project.py ~/my-app --update</pre></div>
 <p>It replaces the agents, <code>/feature</code>, <code>/bug</code>, the process document and the docs page. Your <code>CLAUDE.md</code>, specs, bugs and backlog are not touched. It stops if one of the files it would replace has uncommitted changes. Knowledge packs need no update, because all projects read the same copy.</p>
 </section>
 
@@ -521,9 +532,9 @@ Users want to export a report to CSV and open it in Excel.</pre></div>
 <li><b>Don't go back to a session after more than an hour.</b> Its whole context is loaded again at full price. Start a new one, the state is in the files.</li>
 <li><b>Choose model and effort at the start.</b> Changing them later loads the context again too.</li>
 <li><b>Don't start a new session for every task.</b> On your sessions that would have cost 25 to 38% more, because every start reads the instructions and code again.</li>
-<li><b>Compare.</b> This shows sessions, longest context and cost per branch in the source project:</li>
+<li><b>Compare.</b> This shows sessions, longest context and cost per branch. Run it in the project folder:</li>
 </ul>
-<div class="cmd sh"><pre>python3 ~/recorder-ai/scripts/session-cost.py</pre></div>
+<div class="cmd sh"><pre>python3 scripts/session-cost.py</pre></div>
 
 <h3 id="complex-features" data-k="big large epic parent sub-features split">Big features</h3>
 <p>If parts of an idea can be specced and built on their own, Claude proposes a parent with sub-features. Payments could become API, checkout and refunds.</p>
@@ -628,7 +639,7 @@ Use the feature-qa agent on branch feature/012-export-report. Live app: not allo
 
 <h3 id="agent-change" data-k="edit customise modify behaviour instructions prompt add new agent">Change how an agent works</h3>
 <ol>
-<li>Make the change in the source project, <code>~/recorder-ai/.claude/agents/</code>. Describe it to Claude or edit the file.</li>
+<li>Make the change in <code>~/app-workflow/template/.claude/agents/</code>. Describe it to Claude or edit the file.</li>
 <li>Open a new session, so the new version loads.</li>
 <li>Try the agent on a case it got wrong before.</li>
 <li><a href="#update-project">Update your other projects</a>.</li>
@@ -750,16 +761,16 @@ git -C ~/.claude/agent-knowledge commit -m "First packs"</pre></div>
 <h3 id="script" data-k="new-project.py command line options manual">The setup script</h3>
 <p><code>/new-project</code> runs this for you. By hand, you also replace every <code>TODO</code> in <code>CLAUDE.md</code> yourself.</p>
 <div class="cmd sh"><pre># one repo: the root is the code
-python3 ~/recorder-ai/scripts/new-project.py ~/my-app --name "My App" --repo app:.
+python3 ~/app-workflow/new-project.py ~/my-app --name "My App" --repo app:.
 
 # several repos
-python3 ~/recorder-ai/scripts/new-project.py ~/my-app --name "My App" --repo web:my-app-web --repo api:my-app-api
+python3 ~/app-workflow/new-project.py ~/my-app --name "My App" --repo web:my-app-web --repo api:my-app-api
 
 # what the project has and lacks, changes nothing
-python3 ~/recorder-ai/scripts/new-project.py ~/my-app --check
+python3 ~/app-workflow/new-project.py ~/my-app --check
 
 # newest process files for a project that has the workflow
-python3 ~/recorder-ai/scripts/new-project.py ~/my-app --update</pre></div>
+python3 ~/app-workflow/new-project.py ~/my-app --update</pre></div>
 
 <h3 id="problems" data-k="troubleshooting error help not working faq fix broken">Problems and fixes</h3>
 <table class="stack">
@@ -786,7 +797,7 @@ python3 ~/recorder-ai/scripts/new-project.py ~/my-app --update</pre></div>
 <li>Medium effort is based on Anthropic's published tests. On one past bug, medium and high cost the same and both fixed it.</li>
 <li><code>/improve-agents</code> hasn't been run on a real article or topic yet.</li>
 <li>In a small test, the reviewer found a known type of problem in 3 of 3 runs with packs and 0 of 2 without. That is a good sign, not proof.</li>
-<li>The latest process changes in the source project aren't committed yet.</li>
+<li>The installer was tested with an empty home folder on a Mac, not on Windows or Linux.</li>
 </ul>
 </section>
 

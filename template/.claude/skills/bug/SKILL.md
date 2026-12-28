@@ -64,7 +64,7 @@ How to work: read <root>/.claude/agents/feature-developer.md first and follow it
 Project facts: <root>/CLAUDE.md
 Feature: <absolute path to the feature's spec.md>   (or "none")
 What happens: ...   What should happen: ...   Repro: ...
-Start reading here: <files you found, with the functions that matter and their tests>   Recording: <id, if any>   Attachments: <absolute path to the bug's folder, if any>
+Start reading here: <files you found, with the functions that matter and their tests>   Attachments: <absolute path to the bug's folder, if any>
 1. Write a test that fails because of this bug.
 2. Fix it; the test now passes.
 3. Run the tests for what you touched: <test commands from Project facts>

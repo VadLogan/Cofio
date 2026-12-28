@@ -28,11 +28,11 @@ Each lesson in `analysis.md` that fits this feature, and:
 
 - **Why and scope:** who needs it, what is different for them after, what is left out. Does the `What` deliver the `Why`? Is there a smaller version that does?
 - **Flow:** walk through it step by step as the user. What starts it, every branch, every way out (Cancel, Esc, close, quit, crash), and what happens the second time.
-- **States:** default, empty, loading, error, disabled, very long and very many, first run, permission missing, a recording still processing or failed.
+- **States:** default, empty, loading, error, disabled, very long and very many, first run, permission missing, background work still running or failed.
 - **Overlap:** other features running at the same moment (listed in Project facts), data made before this feature, both light and dark.
 - **Design against spec:** every screen has a criterion and every UI criterion has a screen. Copy, names, order and shortcuts are the same in both. What does the design show that the spec never mentions?
 - **Contract:** does it change the contract? Do old data and older versions of the other side still work?
-- **Privacy and security:** what new data is saved, shown or handed to the agent, and can it hold secrets?
+- **Privacy and security:** what new data is saved, shown or sent elsewhere, and can it hold secrets?
 - **Limits:** numbers behind words like "fast", "long", "a few".
 - **Acceptance criteria:** QA tests against these without seeing the code. Each one must be checkable, with an input and an expected result.
 

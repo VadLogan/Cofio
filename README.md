@@ -34,6 +34,12 @@ python3 ~/app-workflow/new-project.py ~/my-app --update
 
 The last line is needed once per project. Your `CLAUDE.md`, specs, bugs and knowledge packs are kept.
 
+## Improve an agent in one project, use it in all
+
+1. In that project: `/app-workflow share`. It shows the change and, after your yes, opens a pull request here.
+2. Merge it.
+3. In each other project: `/app-workflow update`.
+
 ## Release a version
 
 Raise the number in `template/.claude/workflow-version`, commit and push. Others see it with `/app-workflow`.

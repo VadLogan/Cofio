@@ -58,9 +58,9 @@ A new project starts with the first three; `/new-project` writes them from the i
 
 | File | Holds | Changed by |
 | --- | --- | --- |
-| `.claude/agents/feature-*.md` | the four agents | `--update` only; change them in the framework's `template/` folder |
-| `.claude/skills/feature/`, `.claude/skills/bug/` | the commands | `--update` only |
-| `docs/orchestration.md` | this document | `--update` only |
+| `.claude/agents/feature-*.md` | the four agents | `--update`, or you: an update keeps your improvements, `/app-workflow share` sends them to all projects |
+| `.claude/skills/feature/`, `.claude/skills/bug/` | the commands | the same |
+| `docs/orchestration.md` | this document | the same |
 | `scripts/docs-site.py`, `.html`, `scripts/vendor/marked.min.js` | builds the searchable page | `--update` only |
 | `.claude/workflow-version` | the framework version this project has | `--update` only |
 | `scripts/session-cost.py` | shows the cost per branch | `--update` only |

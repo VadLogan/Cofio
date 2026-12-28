@@ -6,10 +6,10 @@
   new-project.py <folder> --update                                         copy the newest process files again
   new-project.py <folder> --check                                          what the project has and lacks; changes nothing
 
-Setup never overwrites a file that exists. --update replaces only the process files (not CLAUDE.md)
-and stops if one of them has uncommitted changes. The /new-project skill runs this and fills in the rest.
+Setup never overwrites a file that exists. --update touches only the process files (not CLAUDE.md), keeps
+what this project improved in them, and stops if one of them has uncommitted changes. The /new-project skill runs this and fills in the rest.
 """
-import argparse, re, shutil, subprocess, sys
+import argparse, re, subprocess, sys, tempfile
 from pathlib import Path
 
 HOME = Path(__file__).resolve().parent
@@ -18,7 +18,8 @@ PROCESS = [".claude/agents/feature-analyst.md", ".claude/agents/feature-develope
            ".claude/agents/feature-code-reviewer.md", ".claude/agents/feature-qa.md",
            ".claude/skills/feature/SKILL.md", ".claude/skills/bug/SKILL.md", "docs/orchestration.md",
            "scripts/docs-site.py", "scripts/docs-site.html", "scripts/vendor/marked.min.js",
-           "scripts/session-cost.py", ".claude/workflow-version"]
+           "scripts/session-cost.py"]
+VERSION = ".claude/workflow-version"  # in a project: the version and the framework commit its files came from
 IGNORE = [".DS_Store", ".worktrees/", ".claude/worktrees/", ".prs/", "docs.html"]
 
 BACKLOG = """# Backlog
@@ -117,6 +118,41 @@ def main_branch(folder):
     return next((b for b in ("main", "master") if b in local), git(folder, "branch", "--show-current") or "main")
 
 
+def at(commit, path):
+    """A template file as it was in a commit of the framework, or None."""
+    r = subprocess.run(["git", "-C", str(HOME), "show", f"{commit}:template/{path}"], capture_output=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+def base_commit(root):
+    """The framework commit this project's files came from, or "" if that can't be found."""
+    f = root / VERSION
+    number, commit = (f.read_text().split() + ["", ""])[:2] if f.exists() else ("", "")
+    if commit and git(HOME, "cat-file", "-t", commit) == "commit":
+        return commit
+    return next((c for c in git(HOME, "rev-list", "HEAD", "--", "template").splitlines()
+                 if number and (at(c, VERSION) or b"").decode().strip() == number), "")
+
+
+def merge(ours, base, theirs):
+    """Three-way merge of file contents. Returns (result, had conflicts)."""
+    if ours == base or ours == theirs:
+        return theirs, False
+    if theirs == base:
+        return ours, False
+    with tempfile.TemporaryDirectory() as d:
+        names = [Path(d) / n for n in ("project", "before", "framework")]
+        for name, data in zip(names, (ours, base, theirs)):
+            name.write_bytes(data)
+        r = subprocess.run(["git", "merge-file", "-p", *map(str, names)], capture_output=True)
+    return r.stdout, r.returncode != 0
+
+
+def stamp(root):
+    number = (SRC / VERSION).read_text().strip()
+    (root / VERSION).write_text(f"{number} {git(HOME, 'rev-parse', 'HEAD')}".strip() + "\n")
+
+
 def check(root):
     """Print what the framework needs and whether it is there. Returns the number of missing required things."""
     missing = 0
@@ -195,13 +231,30 @@ def main():
     if a.update:
         if not (root / ".claude/skills/feature/SKILL.md").exists():
             sys.exit(f"{root} doesn't use this workflow yet. Run without --update.")
-        r = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "-uall", "--", *PROCESS], capture_output=True, text=True)
+        r = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "-uall", "--", *PROCESS, VERSION], capture_output=True, text=True)
         if r.returncode or r.stdout.strip():
             sys.exit("Commit or undo these first, the update would overwrite them:\n" + (r.stdout or r.stderr))
-        changed = [p for p in PROCESS if not (root / p).exists() or (root / p).read_bytes() != (SRC / p).read_bytes()]
-        for p in changed:
-            copy(p, root)
-        print("updated:", ", ".join(changed) or "nothing, already the newest")
+        base, updated, own, conflicts = base_commit(root), [], [], []
+        for p in PROCESS:
+            new, old = (SRC / p).read_bytes(), (root / p).read_bytes() if (root / p).exists() else None
+            before = at(base, p) if base else None
+            result, conflict = (new, False) if old is None or before is None else merge(old, before, new)
+            if conflict:
+                conflicts.append(p)
+                continue
+            if result != old:
+                (root / p).parent.mkdir(parents=True, exist_ok=True)
+                (root / p).write_bytes(result)
+                updated.append(p)
+            if result != new:
+                own.append(p)
+        print("updated:", ", ".join(updated) or "nothing")
+        if own:
+            print("kept this project's own changes in:", ", ".join(own))
+        if conflicts:
+            sys.exit("not updated, this project and the framework changed the same lines: " + ", ".join(conflicts)
+                     + f"\nCompare with {SRC}, combine them by hand, commit, and write the framework's version and commit to {VERSION}.")
+        stamp(root)
         return
 
     repos = {}
@@ -222,6 +275,9 @@ def main():
         if p not in kept:
             copy(p, root)
 
+    if not kept:
+        stamp(root)
+
     rules = (SRC / "CLAUDE.md").read_text(encoding="utf-8")
     rules = re.sub(r"^# .*", lambda _: f"# {a.name}", rules, count=1)
     table = "\n".join(f"| `{t}` | `{p if p == '.' else p + '/'}` | TODO | TODO |" for t, p in repos.items())
@@ -241,8 +297,8 @@ def main():
             (root / path).write_text(text, encoding="utf-8")
 
     own = root / "CLAUDE.md"
-    merge = "CLAUDE.md" in kept and "## Project facts" not in own.read_text(encoding="utf-8")
-    if merge:  # never edit the owner's file: leave our part beside it
+    beside = "CLAUDE.md" in kept and "## Project facts" not in own.read_text(encoding="utf-8")
+    if beside:  # never edit the owner's file: leave our part beside it
         (root / "CLAUDE.workflow.md").write_text(rules + facts, encoding="utf-8")
 
     ignore = root / ".gitignore"
@@ -257,12 +313,12 @@ def main():
         if not (d / ".git").exists():
             subprocess.run(["git", "init", "-q", "-b", first, str(d)], check=True)
     print(f"ready: {root}\nkept as they were: {', '.join(kept) or 'none'}\nnext: "
-          + ("add CLAUDE.workflow.md to your CLAUDE.md, delete it, and " if merge else "") + "replace every TODO in CLAUDE.md")
+          + ("add CLAUDE.workflow.md to your CLAUDE.md, delete it, and " if beside else "") + "replace every TODO in CLAUDE.md")
 
 
 def copy(path, root):
     (root / path).parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(SRC / path, root / path)
+    (root / path).write_bytes((SRC / path).read_bytes())
 
 
 if __name__ == "__main__":

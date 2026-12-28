@@ -269,6 +269,8 @@ def main():
     if "." in repos.values() and len(repos) > 1:
         sys.exit("Path . means the root is the only repo; it can't be combined with others")
 
+    if (root / ".claude/skills/feature/SKILL.md").exists():
+        sys.exit(f"{root} has this workflow already. Use --update for the newest files and --check for what is missing.")
     root.mkdir(parents=True, exist_ok=True)
     kept = [p for p in PROCESS if (root / p).exists()]
     for p in PROCESS:

@@ -73,4 +73,4 @@ If this session was started in another folder, tell the user to open a session i
 python3 <source>/new-project.py <folder> --update
 ```
 
-It brings in the newest process files, keeps what this project improved in them, and leaves `CLAUDE.md` alone. If both changed the same lines, it names the files: combine them with the user. Improvements it kept can go to all projects with `/app-workflow share`. Show `git diff --stat`, compare the rules above "Project facts" with `<source>/template/CLAUDE.md` and offer the differences, then commit when the user agrees.
+It brings in the newest process files, keeps what this project improved in them, and leaves `CLAUDE.md` alone. If both changed the same lines, it names the files: combine them with the user. Improvements it kept can go to all projects with `/app-workflow share`. Show `git diff --stat`, compare the rules above "Project facts" with `<source>/template/CLAUDE.md` and offer the differences. Run `--check`: a project set up long ago may lack parts of Project facts; fill them in as in step 3. Commit when the user agrees, only the framework's files and `CLAUDE.md`, not their other work.

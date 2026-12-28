@@ -201,6 +201,47 @@ dialog::backdrop{background:#050a2a99}
 </tbody></table>
 </section>
 
+<section id="installation" data-nav="Install">
+<h2>Install</h2>
+<p class="lead">Install once per computer, then set up each project. It takes one command and a new session.</p>
+
+<h3 id="needs" data-k="requirements prerequisites install gh github python git">What you need first</h3>
+<ul>
+<li><b>Claude Code</b>, best in the desktop app. There Claude can start the coding sessions by itself. In a terminal it gives you the command to start each one.</li>
+<li><b>Git and Python 3.9 or newer.</b></li>
+<li><b>A GitHub repo</b>, if you want pull requests. GitLab and others work too: name the host in Project facts. Without a remote, a feature stops just before the pull request.</li>
+<li><b>The GitHub CLI <code>gh</code></b>, optional. Without it Claude writes the pull request text to a file and gives you a link to open it yourself.</li>
+</ul>
+<div class="cmd sh"><pre>brew install gh
+gh auth login</pre></div>
+
+<h3 id="install" data-k="installation setup install framework download get started steps">Install the framework</h3>
+<ol>
+<li><b>Get the folder.</b> The framework lives in <code>~/app-workflow</code>. On this Mac it's already there.</li>
+<li><b>Run the installer:</b>
+<div class="cmd sh"><pre>python3 ~/app-workflow/install.py</pre></div></li>
+<li><b>Open a new Claude Code session.</b> Commands load when a session starts.</li>
+<li><b>Set up a project:</b> <a href="#new-project">a new one</a> or <a href="#existing-project">one that already has code</a>.</li>
+</ol>
+<p>The installer adds <code>/new-project</code> and <code>/improve-agents</code> to <code>~/.claude/skills/</code>, and the knowledge packs to <code>~/.claude/agent-knowledge/</code>. It doesn't touch your projects.</p>
+
+<h3 id="install-check" data-k="verify installed works test installation">Check that it worked</h3>
+<p>Type <code>/new</code> in a new session. <code>/new-project</code> should be in the list. <code>/feature</code> and <code>/bug</code> appear only inside a project that is set up.</p>
+
+<h3 id="install-other" data-k="another computer second mac move clone github copy team">Install on another computer</h3>
+<p>Copy the <code>app-workflow</code> folder to your home folder there and run the installer. If you put the framework in a git repo online, clone it instead:</p>
+<div class="cmd sh"><pre>git clone &lt;address of your repo&gt; ~/app-workflow
+python3 ~/app-workflow/install.py</pre></div>
+<p>To take along what your agents have learned, copy <code>~/.claude/agent-knowledge/</code> too, before you run the installer. It keeps packs that are already there.</p>
+
+<h3 id="install-update" data-k="upgrade newer version reinstall move folder">Update or move the framework</h3>
+<p>Run the installer again after you change or pull a new version, and after you move the folder. Then <a href="#update-project">update each project</a>.</p>
+<p>If it says you have other skills with these names, nothing was changed. Look at the files it lists. Add <code>--force</code> only if they can be replaced.</p>
+
+<h3 id="uninstall" data-k="uninstall delete remove framework">Remove it</h3>
+<p>Delete <code>new-project</code> and <code>improve-agents</code> from <code>~/.claude/skills/</code>, then the <code>app-workflow</code> folder. Projects that are set up keep working, because they have their own copy of the agents and commands. Keep <code>~/.claude/agent-knowledge/</code>, their agents read it.</p>
+</section>
+
 <section id="how" data-nav="How it works">
 <h2>How it works</h2>
 <p class="lead">The project folder holds the decisions as text files. Agents read those files, so any session can continue where another one stopped.</p>
@@ -315,22 +356,6 @@ dialog::backdrop{background:#050a2a99}
 <section id="setup" data-nav="Set up a project">
 <h2>Set up a project</h2>
 <p class="lead"><code>/new-project</code> asks a few questions, creates the files and starts feature 001 with you.</p>
-
-<h3 id="needs" data-k="requirements prerequisites install gh github python git">What you need first</h3>
-<ul>
-<li><b>Claude Code</b>, best in the desktop app. There Claude can start the coding sessions by itself. In a terminal it gives you the command to start each one.</li>
-<li><b>Git and Python 3.9 or newer.</b></li>
-<li><b>A GitHub repo</b>, if you want pull requests. GitLab and others work too: name the host in Project facts. Without a remote, a feature stops just before the pull request.</li>
-<li><b>The GitHub CLI <code>gh</code></b>, optional. Without it Claude writes the pull request text to a file and gives you a link to open it yourself.</li>
-</ul>
-<div class="cmd sh"><pre>brew install gh
-gh auth login</pre></div>
-
-<h3 id="install" data-k="installation setup install framework new computer download clone get started">Install the framework</h3>
-<p>Once per computer. It adds <code>/new-project</code>, <code>/improve-agents</code> and the knowledge packs to Claude Code.</p>
-<div class="cmd sh"><pre>python3 ~/app-workflow/install.py</pre></div>
-<p>On another computer, first get the <code>app-workflow</code> folder there: copy it, or clone it once it has a remote. Then open a new Claude Code session and set up <a href="#new-project">a new project</a> or <a href="#existing-project">one that already has code</a>.</p>
-<p>You can run it again at any time. Knowledge packs you already have are kept, and other commands with the same names are not replaced.</p>
 
 <h3 id="new-project" data-k="from scratch start app create init greenfield">A new project from scratch</h3>
 <div class="cmd say"><pre>/new-project</pre></div>

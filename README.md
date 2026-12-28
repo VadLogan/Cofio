@@ -24,13 +24,19 @@ Without Claude: `python3 ~/app-workflow/new-project.py ~/my-app --name "My App" 
 
 ## Update
 
+In Claude Code: `/app-workflow` shows the installed and the newest version, `/app-workflow update` updates. In a terminal:
+
 ```bash
-git -C ~/app-workflow pull
-python3 ~/app-workflow/install.py
+python3 ~/app-workflow/workflow.py
+python3 ~/app-workflow/workflow.py update
 python3 ~/app-workflow/new-project.py ~/my-app --update
 ```
 
 The last line is needed once per project. Your `CLAUDE.md`, specs, bugs and knowledge packs are kept.
+
+## Release a version
+
+Raise the number in `template/.claude/workflow-version`, commit and push. Others see it with `/app-workflow`.
 
 ## What is where
 
@@ -38,6 +44,6 @@ The last line is needed once per project. Your `CLAUDE.md`, specs, bugs and know
 | --- | --- |
 | `guide.html` | the full guide, open it in a browser |
 | `template/` | what every project gets. Change agents and commands here |
-| `skills/` | `/new-project` and `/improve-agents` |
+| `skills/` | `/new-project`, `/improve-agents` and `/app-workflow` |
 | `knowledge/` | starter packs. Yours grow in `~/.claude/agent-knowledge/` |
 | `example-project-facts.md` | well-filled Project facts |

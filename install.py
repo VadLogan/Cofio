@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Install the framework for the current user, or update it after a git pull.
 
-Puts /new-project and /improve-agents into ~/.claude/skills and the knowledge packs into
+Puts /new-project, /improve-agents and /app-workflow into ~/.claude/skills and the knowledge packs into
 ~/.claude/agent-knowledge. Packs that are already there are kept: they hold what your agents learned.
 """
 import shutil, sys

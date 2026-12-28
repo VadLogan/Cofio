@@ -62,6 +62,7 @@ A new project starts with the first three; `/new-project` writes them from the i
 | `.claude/skills/feature/`, `.claude/skills/bug/` | the commands | `--update` only |
 | `docs/orchestration.md` | this document | `--update` only |
 | `scripts/docs-site.py`, `.html`, `scripts/vendor/marked.min.js` | builds the searchable page | `--update` only |
+| `.claude/workflow-version` | the framework version this project has | `--update` only |
 | `scripts/session-cost.py` | shows the cost per branch | `--update` only |
 | `CLAUDE.md` | rules and "Project facts" | you and the agents' reports |
 | `backlog.md`, `bugs/bugs.md`, `features/` | empty lists to start with | the commands, or you |
@@ -81,7 +82,7 @@ Setup never overwrites a file that exists.
 | Code, tests, corrected documents | the developer, on a branch | reach the main branch with a PR |
 | `docs.html`, `.worktrees/`, `.prs/` | scripts and agents | temporary, ignored by git |
 
-Outside the project, shared by all of them: `~/.claude/skills/` (`/new-project`, `/improve-agents`) and `~/.claude/agent-knowledge/`.
+Outside the project, shared by all of them: `~/.claude/skills/` (`/new-project`, `/improve-agents`, `/app-workflow`) and `~/.claude/agent-knowledge/`.
 
 ## Backlog
 

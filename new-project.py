@@ -18,7 +18,7 @@ PROCESS = [".claude/agents/feature-analyst.md", ".claude/agents/feature-develope
            ".claude/agents/feature-code-reviewer.md", ".claude/agents/feature-qa.md",
            ".claude/skills/feature/SKILL.md", ".claude/skills/bug/SKILL.md", "docs/orchestration.md",
            "scripts/docs-site.py", "scripts/docs-site.html", "scripts/vendor/marked.min.js",
-           "scripts/session-cost.py"]
+           "scripts/session-cost.py", ".claude/workflow-version"]
 IGNORE = [".DS_Store", ".worktrees/", ".claude/worktrees/", ".prs/", "docs.html"]
 
 BACKLOG = """# Backlog

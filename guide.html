@@ -938,7 +938,7 @@ Say yes when Claude offers to update the project, then commit.</li>
 <tr class="grp-row"><td colspan="4">Platforms</td></tr>
 <tr><td><a href="#pack-macos">macOS</a> <code>platforms/macos.md</code></td><td>8</td><td>macOS 15 to 27</td><td>The app runs on macOS</td></tr>
 <tr class="grp-row"><td colspan="4">For every language</td></tr>
-<tr><td><a href="#pack-general">General</a> <code>general.md</code></td><td>16</td><td></td><td>Always</td></tr>
+<tr><td><a href="#pack-general">General</a> <code>general.md</code></td><td>19</td><td></td><td>Always</td></tr>
 <tr><td><a href="#pack-analysis">Analysis</a> <code>analysis.md</code></td><td>11</td><td></td><td>It is the analyst</td></tr>
 </tbody></table>
 <p><b>Every other language works too, without a pack.</b> Agents then use the official documentation and say in the report which pack is missing. The one full run so far was in Python, which has no pack.</p>
@@ -2127,12 +2127,12 @@ Checked for: &lt;versions&gt;, &lt;date&gt;
 </div></div>
 </section>
 <section id="pack-general" class="file" data-nav="General" data-k="knowledge lessons">
-<div class="band"><h2>General</h2><p>16 lessons every agent reads, whatever the language.</p><p class="src"><code>knowledge/general.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/knowledge/general.md">Open on GitHub</a></p></div>
+<div class="band"><h2>General</h2><p>19 lessons every agent reads, whatever the language.</p><p class="src"><code>knowledge/general.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/knowledge/general.md">Open on GitHub</a></p></div>
 <div class="paper"><div class="pt">
 <h3 id="pack-general--build-and-review">Build and review</h3>
 <ul>
 <li><strong>Check the result of an operation that hides or removes something, on the output itself.</strong> A blur returned an empty picture for 6% of sizes and secrets stayed readable, with no error. (bug)</li>
-<li><strong>Resolve the parent folder when a path doesn&#39;t exist yet, before you decide it is inside an allowed folder.</strong> Resolving links leaves a missing file&#39;s path unchanged, so a link leads out unnoticed. (bug)</li>
+<li><strong>Before you decide a path is inside an allowed folder, resolve its parent if the path doesn&#39;t exist yet, and check whether the path itself is a link.</strong> A link with a missing target looks like a new file, and writing to it lands outside. (bug, 3 reviews)</li>
 <li><strong>When you search upwards for a project root, continue sensibly if the match is one you refuse.</strong> A repo in the home folder hid every folder below it. (bug)</li>
 <li><strong>Compare measured lengths, times and sizes with a tolerance the format explains.</strong> Audio and video of one file end at different moments, and an exact check refused good results at random. (bug)</li>
 <li><strong>Tie data drawn over something to that thing, not to a position.</strong> Marks stayed in place after switching, scrolling and dragging, all with one cause. (4 bugs)</li>
@@ -2141,6 +2141,8 @@ Checked for: &lt;versions&gt;, &lt;date&gt;
 <li><strong>When you fix a bug in one path, look for the same code in the sibling paths.</strong> The output was fixed for one kind of file and stayed wrong for the other. (bug)</li>
 <li><strong>One name for one setting across components.</strong> Two parts read the same folder from differently named variables. (bug)</li>
 <li><strong>After changing what data looks like, change every text that describes it,</strong> tool descriptions and help included. (bug)</li>
+<li><strong>Build a trial merge with the main branch before you pass a branch that is behind it.</strong> Git reported no conflict, but both sides had added a type with the same name and the result didn&#39;t compile. (bug)</li>
+<li><strong>When you write a value that other code reads, check the type it expects and what it does with an empty one. Leave out what you don&#39;t know, and remove the old value first.</strong> A boolean was read as text, and empty strings were shown as real values. (2 bugs)</li>
 </ul>
 <h3 id="pack-general--test">Test</h3>
 <ul>
@@ -2150,6 +2152,7 @@ Checked for: &lt;versions&gt;, &lt;date&gt;
 <li><strong>Leave nothing behind.</strong> Tests that create settings under new names each run fill the user&#39;s folders. (bug)</li>
 <li><strong>Expected errors in a green test run need silencing or a note,</strong> or the run looks failed. (bug)</li>
 <li><strong>CI has to build with the same major toolchain as development.</strong> It was red for weeks and hid real failures. (2 bugs)</li>
+<li><strong>Run a build step twice, not only after a clean build.</strong> The next incremental build wiped a script&#39;s output. (bug)</li>
 </ul>
 </div></div>
 </section>

@@ -1,5 +1,9 @@
 # App workflow for Claude Code
 
+### 📖 [Open the guide](https://vadlogan.github.io/ai-framework/guide.html)
+
+The same guide as a web page, with search and a clickable map. Jump to: [Start here](https://vadlogan.github.io/ai-framework/guide.html#start) · [Install](https://vadlogan.github.io/ai-framework/guide.html#installation) · [Set up a project](https://vadlogan.github.io/ai-framework/guide.html#setup) · [Build a feature](https://vadlogan.github.io/ai-framework/guide.html#features) · [Fix a bug](https://vadlogan.github.io/ai-framework/guide.html#bugs) · [The four agents](https://vadlogan.github.io/ai-framework/guide.html#agents) · [Teach the agents](https://vadlogan.github.io/ai-framework/guide.html#teach) · [Problems and fixes](https://vadlogan.github.io/ai-framework/guide.html#problems)
+
 **You decide, four agents do the work.** Describe what you want. An analyst questions it, a developer builds it, a reviewer checks the code and QA tests the result. You answer questions, say when the spec is ready, and merge.
 
 | Step | What happens | What you do | What you get |
@@ -160,7 +164,7 @@ python3 ~/app-workflow/workflow.py update
 | Both sides have new commits | Ask Claude to combine them, or run the command it shows |
 | Other skills with these names | Nothing was installed. Look at the files it lists, and use `install.py --force` only if they can be replaced |
 
-To release your own version, raise the number in `template/.claude/workflow-version`, commit and push. If you move the folder, run `install.py` again.
+To release your own version, raise the number in `template/.claude/workflow-version` and in the menu of `guide.html`, commit and push. If you move the folder, run `install.py` again.
 
 ### Remove it
 
@@ -928,7 +932,7 @@ As of 28 December 2026:
 
 | Path | Holds |
 | --- | --- |
-| `guide.html` | this guide as a web page with search and a clickable map, open it in a browser |
+| `guide.html` | this guide as a web page with search and a clickable map, [open it online](https://vadlogan.github.io/ai-framework/guide.html) |
 | `template/` | what every project gets. Change agents and commands here |
 | `skills/` | `/new-project`, `/improve-agents` and `/app-workflow` |
 | `knowledge/` | starter packs. Yours grow in `~/.claude/agent-knowledge/` |

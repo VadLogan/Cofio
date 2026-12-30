@@ -931,7 +931,7 @@ As of 30 December 2026. Open a file to read its lessons:
 | **Platforms** |  |  |  |
 | [macOS](knowledge/platforms/macos.md) `platforms/macos.md` | 8 | macOS 15 to 27 | The app runs on macOS |
 | **For every language** |  |  |  |
-| [General](knowledge/general.md) `general.md` | 16 |  | Always |
+| [General](knowledge/general.md) `general.md` | 19 |  | Always |
 | [Analysis](knowledge/analysis.md) `analysis.md` | 11 |  | It is the analyst |
 
 **Every other language works too, without a pack.** Agents then use the official documentation and say in the report which pack is missing. The one full run so far was in Python, which has no pack.

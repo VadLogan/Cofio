@@ -2,9 +2,9 @@
 
 ### 📖 [Open the guide](https://vadlogan.github.io/ai-framework/guide.html)
 
-The same guide as a web page, with search and a clickable map. Jump to: [Start here](https://vadlogan.github.io/ai-framework/guide.html#start) · [Install](https://vadlogan.github.io/ai-framework/guide.html#installation) · [Set up a project](https://vadlogan.github.io/ai-framework/guide.html#setup) · [Build a feature](https://vadlogan.github.io/ai-framework/guide.html#features) · [Fix a bug](https://vadlogan.github.io/ai-framework/guide.html#bugs) · [The four agents](https://vadlogan.github.io/ai-framework/guide.html#agents) · [Teach the agents](https://vadlogan.github.io/ai-framework/guide.html#teach) · [Problems and fixes](https://vadlogan.github.io/ai-framework/guide.html#problems)
+The same guide as a web page, with search, the framework's own files, and a 3D scene that takes a task through its steps. Jump to: [Start here](https://vadlogan.github.io/ai-framework/guide.html#start) · [Workflows](https://vadlogan.github.io/ai-framework/guide.html#workflows) · [Install](https://vadlogan.github.io/ai-framework/guide.html#installation) · [Set up a project](https://vadlogan.github.io/ai-framework/guide.html#setup) · [Build a feature](https://vadlogan.github.io/ai-framework/guide.html#features) · [Fix a bug](https://vadlogan.github.io/ai-framework/guide.html#bugs) · [Docs and progress](https://vadlogan.github.io/ai-framework/guide.html#docs) · [Agents](https://vadlogan.github.io/ai-framework/guide.html#agents) · [Languages](https://vadlogan.github.io/ai-framework/guide.html#languages) · [Teach the agents](https://vadlogan.github.io/ai-framework/guide.html#teach) · [Problems and fixes](https://vadlogan.github.io/ai-framework/guide.html#problems)
 
-**You decide, four agents do the work.** Describe what you want. An analyst questions it, a developer builds it, a reviewer checks the code and QA tests the result. You answer questions, say when the spec is ready, and merge.
+**Any agent, one complete process.** app-workflow takes a task through its steps in Claude Code. An agent does each one in the language of your code, asks you what it can't know, and writes the documentation on the way. An analyst questions it, a developer builds it, a reviewer checks the code and QA tests the result. You answer questions, say when the spec is ready, and merge.
 
 | Step | What happens | What you do | What you get |
 | --- | --- | --- | --- |
@@ -21,20 +21,23 @@ Problems found by code review or QA go back to the developer and are checked aga
 ## Contents
 
 - [Start here](#start-here): [Your first time](#your-first-time) · [What do you want to do?](#what-do-you-want-to-do)
+- [Workflows](#workflows): [The processes you can run now](#the-processes-you-can-run-now) · [Use any agent in a workflow](#use-any-agent-in-a-workflow) · [What a step is made of](#what-a-step-is-made-of) · [A workflow made for one task](#a-workflow-made-for-one-task) · [Several languages in one workflow](#several-languages-in-one-workflow)
 - [Install](#install): [What you need first](#what-you-need-first) · [Install the framework](#install-the-framework) · [Check that it worked](#check-that-it-worked) · [Install on another computer](#install-on-another-computer) · [See the version and update](#see-the-version-and-update) · [Remove it](#remove-it)
 - [How it works](#how-it-works): [A framework for any app](#a-framework-for-any-app) · [What only you decide](#what-only-you-decide) · [Where everything lives](#where-everything-lives) · [Three places for information](#three-places-for-information)
 - [Files it needs and makes](#files-it-needs-and-makes): [What a project needs before the start](#what-a-project-needs-before-the-start) · [Check if a project is ready](#check-if-a-project-is-ready) · [What setup creates](#what-setup-creates) · [What appears while you work](#what-appears-while-you-work)
 - [Set up a project](#set-up-a-project): [A new project from scratch](#a-new-project-from-scratch) · [A project that already has code](#a-project-that-already-has-code) · [When documents are missing](#when-documents-are-missing) · [One repo or several](#one-repo-or-several) · [Fill in Project facts well](#fill-in-project-facts-well) · [Bring a project up to date](#bring-a-project-up-to-date)
 - [Build a feature](#build-a-feature): [`/feature`: pick a feature](#feature-pick-a-feature) · [`/feature new`: write the spec](#feature-new-write-the-spec) · [Write criteria QA can check](#write-criteria-qa-can-check) · [Add a design](#add-a-design) · [`/feature plan`: split the work](#feature-plan-split-the-work) · [`/feature dispatch`: start coding](#feature-dispatch-start-coding) · [`/feature review`: code review, then QA](#feature-review-code-review-then-qa) · [When it doesn't pass](#when-it-doesnt-pass) · [Merge and finish](#merge-and-finish) · [`/feature status`: see the board](#feature-status-see-the-board) · [Spend fewer tokens](#spend-fewer-tokens) · [Big features](#big-features) · [Keep ideas in the backlog](#keep-ideas-in-the-backlog) · [Example: one feature from start to finish](#example-one-feature-from-start-to-finish)
 - [Fix a bug](#fix-a-bug): [Bug or feature?](#bug-or-feature) · [Report a bug](#report-a-bug) · [Fix it](#fix-it) · [After the merge](#after-the-merge) · [See open bugs](#see-open-bugs)
-- [The four agents](#the-four-agents): [Analyst](#analyst) · [Developer](#developer) · [Code reviewer](#code-reviewer) · [QA engineer](#qa-engineer) · [Use one agent on its own](#use-one-agent-on-its-own) · [Change how an agent works](#change-how-an-agent-works) · [Use an improved agent in all projects](#use-an-improved-agent-in-all-projects)
-- [Teach the agents](#teach-the-agents): [What the agents know now](#what-the-agents-know-now) · [From an article or best practices](#from-an-article-or-best-practices) · [A whole topic, such as Node.js](#a-whole-topic-such-as-nodejs) · [One rule you already know](#one-rule-you-already-know) · [From your own work](#from-your-own-work) · [Where a lesson belongs](#where-a-lesson-belongs) · [What makes a good lesson](#what-makes-a-good-lesson) · [Correct or remove a lesson](#correct-or-remove-a-lesson) · [Back up the packs](#back-up-the-packs)
-- [Reference](#reference): [Names and numbers](#names-and-numbers) · [Read all specs in the browser](#read-all-specs-in-the-browser) · [The setup script](#the-setup-script) · [Problems and fixes](#problems-and-fixes) · [What hasn't been proven yet](#what-hasnt-been-proven-yet)
+- [Docs and progress](#docs-and-progress): [A conversation becomes documentation](#a-conversation-becomes-documentation) · [What gets written, and when](#what-gets-written-and-when) · [See where the project stands](#see-where-the-project-stands)
+- [Agents](#agents): [Analyst](#analyst) · [Developer](#developer) · [Code reviewer](#code-reviewer) · [QA engineer](#qa-engineer) · [Use one agent on its own](#use-one-agent-on-its-own) · [Change how an agent works](#change-how-an-agent-works) · [Use an improved agent in all projects](#use-an-improved-agent-in-all-projects)
+- [Languages](#languages): [What is supported now](#what-is-supported-now) · [How an agent learns your stack](#how-an-agent-learns-your-stack) · [Add a language](#add-a-language)
+- [Teach the agents](#teach-the-agents): [From an article or best practices](#from-an-article-or-best-practices) · [A whole topic, such as Node.js](#a-whole-topic-such-as-nodejs) · [One rule you already know](#one-rule-you-already-know) · [From your own work](#from-your-own-work) · [Where a lesson belongs](#where-a-lesson-belongs) · [What makes a good lesson](#what-makes-a-good-lesson) · [Correct or remove a lesson](#correct-or-remove-a-lesson) · [Back up the packs](#back-up-the-packs)
+- [Reference](#reference): [Names and numbers](#names-and-numbers) · [The setup script](#the-setup-script) · [Problems and fixes](#problems-and-fixes) · [What hasn't been proven yet](#what-hasnt-been-proven-yet)
 - [What is where](#what-is-where)
 
 ## Start here
 
-You type to Claude in plain words or with five commands. Blocks in this guide go in Claude's message box, unless the line above says **Terminal**.
+You type to Claude in plain words or with a command. Blocks in this guide go in Claude's message box, unless the line above says **Terminal**.
 
 | Command | What it's for | Where it works |
 | --- | --- | --- |
@@ -42,7 +45,7 @@ You type to Claude in plain words or with five commands. Blocks in this guide go
 | `/feature` | Plan, build, check and finish a feature | A project that has the workflow |
 | `/bug` | Log a problem and get it fixed | A project that has the workflow |
 | `/improve-agents` | Teach the agents something new | Any folder |
-| `/app-workflow` | Show the framework's version, update it, or share an improved agent | Any folder |
+| `/app-workflow` | Show the framework's version, update it, or share an improved agent or process | Any folder |
 
 ### Your first time
 
@@ -74,11 +77,128 @@ You don't have to remember exact commands. Saying the same thing in your own wor
 | Report a bug | `/bug the export button stays disabled after an error` | [Report a bug](#report-a-bug) |
 | See open bugs | `/bug which bugs are open?` | [Open bugs](#see-open-bugs) |
 | Fix a typo quickly | `/bug typo in the header, fix it here` | [Fix a bug](#fix-it) |
-| **Agent knowledge** |  |  |
+| **Languages and knowledge** |  |  |
 | Teach the agents an article | `/improve-agents https://example.com/article` | [From an article](#from-an-article-or-best-practices) |
-| Add or refresh Node.js knowledge | `/improve-agents node` | [A whole topic](#a-whole-topic-such-as-nodejs) |
+| Add a language, or refresh what agents know about it | `/improve-agents node` | [Add a language](#add-a-language) |
 | Add one rule I know | `/improve-agents node: always set a timeout on fetch` | [One rule](#one-rule-you-already-know) |
 | Decide on what the agents learned | `/improve-agents` | [From your work](#from-your-own-work) |
+| **More** |  |  |
+| See the whole project on one page | `Build the docs page and open it` | [Docs page](#see-where-the-project-stands) |
+| Get a workflow made for one task (soon) | `Put together a workflow for this task: replace our date library` | [One task](#a-workflow-made-for-one-task) |
+| Use an agent of my own (soon) | `Add a security check after QA, done by a new agent` | [Any agent](#use-any-agent-in-a-workflow) |
+
+## Workflows
+
+A workflow is a process: which steps, in which order, who does each one, and what must be true before the next one starts. Use a ready one, or have one made for a single task. Any agent and any language can plug into the steps.
+
+### The processes you can run now
+
+**[Build a feature](#build-a-feature)**
+
+`/feature` From an idea to a pull request you merge. Every fix starts again at the review.
+
+**Idea** (You) → **Spec** (Claude and the analyst) → **Plan** (Claude) → **Build** (Developer) → **Review** (Code reviewer) → **Test** (QA) → **Merge** (You)
+
+**[Fix a bug](#fix-a-bug)**
+
+`/bug` A shorter route. A test that fails because of the bug comes before the fix.
+
+**Report** (You) → **Find** (Claude) → **Reproduce** (Developer) → **Fix** (Developer) → **Merge** (You) → **Close** (Claude)
+
+**[Set up a project](#set-up-a-project)**
+
+`/new-project` Once per project, for a new idea or code that already exists.
+
+**Start** (You) → **Look** (Claude) → **Confirm** (You) → **Set up** (Claude) → **Backlog** (Claude)
+
+**[Teach the agents](#teach-the-agents)**
+
+`/improve-agents` From an article, a topic, or what went wrong in your own work.
+
+**Source** (You) → **Read** (Claude) → **Check** (Claude) → **Choose** (You) → **Save** (Claude)
+
+### Use any agent in a workflow
+
+> **Soon.** Your own agent as a step has no built-in support yet, and nobody has tried it on a real task. You can already ask Claude for it in plain words.
+
+The process isn't tied to a fixed set of agents. An agent is a text file, so you can write one for every job your app needs and give it a step. That is how a workflow grows into the complete process of your app, from the first idea to what happens after the release.
+
+| Idea for an agent | Its one job | A good place |
+| --- | --- | --- |
+| Design | Draws the screens before they are built | After the spec |
+| Security | Looks for holes in one change | After QA |
+| SEO | Makes sure people find the new page | After QA |
+| Accessibility | Uses the app without a mouse or a screen | After QA |
+| Translator | Brings the texts into every language | After QA |
+| DevOps | Releases what was merged and checks that it runs | After the merge |
+| Support | Turns what users report into bugs | After the release |
+
+These are ideas for agents of your own, none of them is included. Any other job works the same way. Ask Claude to write one:
+
+```text
+Add a security check to /feature after QA, done by a new agent.
+Show me the agent and the changed process before you save anything.
+```
+
+1. **Describe the step** with [the four questions](#what-a-step-is-made-of): who does it, what it reads, what it hands over, and what must be true before the next step starts.
+2. **Write the agent** in `.claude/agents/security.md`: its one job, its report, and what needs your yes. Leave out product and language. Those come from Project facts and the packs. [The QA agent](template/.claude/agents/feature-qa.md) is a good example to copy.
+3. **Put the step into the process.** `.claude/skills/feature/SKILL.md` says when it starts, what it gets and where problems go.
+4. **Open a new session** and try it on a small feature.
+5. **Want it in every project?** Copy both files into `~/app-workflow/template/` and add the agent's path to the `PROCESS` list in `new-project.py`. Setup, update and share only handle files on that list.
+
+> **A new language needs no new agent.** [Add a pack](#add-a-language), and every agent that works on code reads it.
+
+### What a step is made of
+
+Every step answers the same four questions. This is the feature process:
+
+| Step | Who does it | What it reads | What it hands over | The next step starts when |
+| --- | --- | --- | --- | --- |
+| **Spec** | Claude, then the analyst | Your idea, the design, the code, related features | `spec.md` | No question blocks and you agree |
+| **Plan** | Claude | The spec and the design | `tasks.md`, in merge order | Every task belongs to one repo |
+| **Build** | Developer | Project facts, the spec, the packs for the language, the code its tasks name | A pushed branch and the result of every check | All its tasks are done |
+| **Review** | Code reviewer | The whole change, the code around it, the packs | `PASS`, or findings with file and line | No "must fix" or "should fix" is left |
+| **Test** | QA | The spec and design first, never the other reports | A result with evidence for each criterion | Nothing failed, on the same commit that passed the review |
+| **Merge** | You | The results, and the steps only you can try | The feature on the main branch |  |
+
+### A workflow made for one task
+
+> **Soon.** A workflow made for one task has no command of its own yet, and nobody has tried it on a real task. You can already ask Claude for it in plain words.
+
+Not every task fits a ready process. A renamed button needs no spec, and a new date library needs research first. Describe the task, and Claude puts the steps together for it:
+
+```text
+Put together a workflow for this task: replace our date library.
+Choose the steps it needs, who does each one, and where you stop for me.
+Use the agents in .claude/agents. If one is missing, propose it.
+Show me the workflow and wait for my yes.
+```
+
+The [web guide](https://vadlogan.github.io/ai-framework/guide.html#one-task) has a small builder that puts this request together from the steps you choose.
+
+**Need it again?** Say "Save this workflow as a command". Claude writes it to `.claude/skills/`, and it's there from your next session on.
+
+It needs a project that is [set up](#set-up-a-project), because the agents live there.
+
+### Several languages in one workflow
+
+The process splits where the code splits. Each repo that a feature touches gets its own developer session, and that session reads the packs for the language it finds there. An example with two repos:
+
+**Spec** (Shared) → **Plan** (API first)
+
+**[API in TypeScript](#what-is-supported-now)**
+
+Reads `general` and `typescript`
+
+**Build** (Developer) → **Review** (Code reviewer) → **Test** (QA) → **Merge** (You, first)
+
+**[Mac app in Swift](#what-is-supported-now)**
+
+Reads `general`, `swift` and `macos`
+
+**Build** (Developer) → **Review** (Code reviewer) → **Test** (QA) → **Merge** (You, second)
+
+One repo with several languages works too. Each part follows its own settings, and the agent reads every pack that fits. A feature across several repos [hasn't been run from start to finish yet](#what-hasnt-been-proven-yet).
 
 ## Install
 
@@ -125,7 +245,7 @@ Type `/new` in a new session. `/new-project` should be in the list. `/feature` a
 
 ### Install on another computer
 
-The repo is private, so sign in to GitHub there first (`gh auth login`). Then:
+The same two commands:
 
 **Terminal:**
 
@@ -164,7 +284,7 @@ python3 ~/app-workflow/workflow.py update
 | Both sides have new commits | Ask Claude to combine them, or run the command it shows |
 | Other skills with these names | Nothing was installed. Look at the files it lists, and use `install.py --force` only if they can be replaced |
 
-To release your own version, raise the number in `template/.claude/workflow-version` and in the menu of `guide.html`, commit and push. If you move the folder, run `install.py` again.
+To release your own version, raise the number in `template/.claude/workflow-version` and in the sidebar of `guide.html`, commit and push. If you move the folder, run `install.py` again.
 
 ### Remove it
 
@@ -178,7 +298,8 @@ The project folder holds the decisions as text files. Agents read those files, s
 
 The agents and commands contain only the way of working. They name no language, product or tool, so the same ones build a web shop, an API or a desktop app. What makes them fit your app comes from the app itself:
 
-- **The framework brings** the four agents, the commands, the order of the steps and the format of specs, tasks and bugs.
+- **The framework brings** the processes: the steps and their order, the agents that do them, and the format of specs, tasks and bugs.
+- **The work leaves documentation behind.** Every step [writes down](#docs-and-progress) what was decided and done.
 - **Your project brings** its own documentation, its code and its test commands. Agents read your documents as they are. Nothing is converted or replaced.
 - **Project facts connects the two.** It is one section in `CLAUDE.md` that says what the app is, how to test it, and which document to read when.
 
@@ -207,8 +328,8 @@ my-app/
       bugs.md            every bug of this feature, open and fixed
   bugs/bugs.md           bugs that belong to no feature
   docs/                  requirements, contract, how the process works
-  .claude/agents/        the four agents
-  .claude/skills/        /feature and /bug
+  .claude/agents/        the agents, one file per role
+  .claude/skills/        the processes: /feature and /bug
 
 ~/.claude/
   skills/                /new-project, /improve-agents and /app-workflow
@@ -224,7 +345,7 @@ Text files stay on `main`. Only code gets branches.
 
 | Place | Holds | Shared by |
 | --- | --- | --- |
-| Agents and commands | How to work: steps, checks, reports. No language, no product | All projects, copied into each one |
+| Processes and agents | How to work: steps, checks, reports. No language, no product | All projects, copied into each one |
 | Project facts in `CLAUDE.md` | What is true for this app: repos, test commands, safety | One project |
 | Knowledge packs | What is true for a language or platform, such as TypeScript or macOS | All projects, one copy |
 
@@ -265,8 +386,8 @@ It ends with `ready` or with the number of required things that are missing.
 
 | File | What it is | Who changes it later |
 | --- | --- | --- |
-| `.claude/agents/feature-*.md` | The four agents | Only the update |
-| `.claude/skills/feature/`, `bug/` | The commands | Only the update |
+| `.claude/agents/feature-*.md` | The agents, one per role | Only the update |
+| `.claude/skills/feature/`, `bug/` | The processes | Only the update |
 | `docs/orchestration.md` | The whole process in detail | Only the update |
 | `scripts/docs-site.*`, `scripts/vendor/` | Builds a searchable page of your specs | Only the update |
 | `.claude/workflow-version` | The framework version this project has | Only the update |
@@ -387,7 +508,7 @@ It brings in the newest agents, `/feature`, `/bug`, the process document and the
 
 ## Build a feature
 
-Four steps take a feature from idea to pull request: `new`, `plan`, `dispatch` and `review`. The review starts by itself when the code is done.
+From idea to pull request. You start each stage with one word after `/feature`, or in your own words. The review starts by itself when the code is done.
 
 | Status | Means | Next step |
 | --- | --- | --- |
@@ -523,7 +644,7 @@ One table over all features, with a column per repo and the number of open and f
 
 ### Spend fewer tokens
 
-These numbers come from 64 of your coding sessions, at list prices.
+These numbers come from 64 real coding sessions, at list prices.
 
 | What costs | Share |
 | --- | --- |
@@ -539,7 +660,7 @@ Built in: medium effort first with high only for what is sent back, and short ou
 
 - **Don't go back to a session after more than an hour.** Its whole context is loaded again at full price. Start a new one, the state is in the files.
 - **Choose model and effort at the start.** Changing them later loads the context again too.
-- **Don't start a new session for every task.** On your sessions that would have cost 25 to 38% more, because every start reads the instructions and code again.
+- **Don't start a new session for every task.** In those sessions it would have cost 25 to 38% more, because every start reads the instructions and code again.
 - **Compare.** This shows sessions, longest context and cost per branch. Run it in the project folder:
 
 **Terminal:**
@@ -644,11 +765,60 @@ Tell Claude that it's merged. The line becomes `fixed` with the name of the test
 
 Lists open bugs by feature and shows which already have a branch or a pull request.
 
-## The four agents
+## Docs and progress
 
-Each agent starts with a clean memory and one job. Someone who didn't write the spec or the code sees what its author took for granted.
+The framework writes the documentation while you talk and build. Answers, decisions, tasks, checks and bugs become text files in your project, and one page shows where everything stands.
+
+### A conversation becomes documentation
+
+You answer in the chat, and the answer goes into the right document as a fact about the product, not as a chat log. An invented example:
+
+| You say | Written to | Added |
+| --- | --- | --- |
+| Accountants need it. They open it in Excel. | spec.md, why | Accountants work with the report in Excel. |
+| With a filter on, only the visible rows. | spec.md, acceptance criteria | With a filter on, the file holds only the rows on the page. |
+| PDF is a good idea, but later. | backlog.md, later | BL-14 Export a report to PDF |
+| Looks good. Merge 012. | spec.md, status | Status: done |
+
+### What gets written, and when
+
+| When | What is written down | Where |
+| --- | --- | --- |
+| You set up a project | What the app is, how to test it, what agents must not touch, one page of requirements, and the first features in build order | `CLAUDE.md`, `docs/requirements.md`, `backlog.md` |
+| You talk about a feature | Why it's needed, what it does, how to check it, what is out of scope, its screens and states | `spec.md`, `design.md` |
+| Claude plans it | The tasks, their order, and where each one starts | `tasks.md` |
+| Two repos depend on each other | The API or file format between them, before the code changes | `docs/contract.md` |
+| The developer builds it | Corrections to every document in the repo that the change makes untrue, on the same branch as the code | Your README, API description, architecture |
+| Review and QA check it | The result for each commit, and every wrong behaviour they find | `tasks.md`, `bugs.md` |
+| A bug is closed | The fix, its test, and the case the spec had missed | `bugs.md`, `spec.md` |
+
+Your own documents keep their place and format. For code that existed before, ask for [as-built specs](#a-project-that-already-has-code), which describe what the app does today.
+
+### See where the project stands
+
+The same files become a page with every feature, bug, idea and document.
+
+**Terminal:**
+
+```bash
+python3 scripts/docs-site.py && open docs.html
+```
+
+Run it in the project's root folder, or ask Claude to. The files change with the work. The page is a snapshot of them, so build it again for the newest state. It's a single file that works offline, so you can send it to someone.
+
+| You want to see | Use | It shows |
+| --- | --- | --- |
+| The whole project | The page above | Features from draft to done, bugs, backlog, and all documents with search |
+| What is happening right now | [`/feature status`](#feature-status-see-the-board) | Branches, checks and pull requests in every repo |
+| What it cost | [`scripts/session-cost.py`](#spend-fewer-tokens) | Sessions and cost for each branch |
+
+## Agents
+
+An agent is a role in a process, with one job and a clean memory. It isn't tied to a language. These come with the framework today, and [any agent of your own](#use-any-agent-in-a-workflow) can join them.
 
 ### Analyst
+
+**Works in:** the spec of a feature.
 
 **Job:** find everything the developer would have to guess, before any code exists. It checks the flow step by step, the states, limits, privacy, clashes with other features, and whether each criterion can be tested.
 
@@ -656,7 +826,11 @@ Each agent starts with a clean memory and one job. Someone who didn't write the 
 
 **Can't:** change files or decide for you.
 
+[Read its instructions](template/.claude/agents/feature-analyst.md)
+
 ### Developer
+
+**Works in:** building a feature, reproducing and fixing a bug. A feature in several repos has one per repo.
 
 **Job:** build the tasks in the language and style of the repo. It reads the project's version and settings files and nearby code before it writes. When a change makes a document in the repo untrue, it corrects the document too. It reuses existing code first and adds a dependency only with a reason.
 
@@ -664,7 +838,11 @@ Each agent starts with a clean memory and one job. Someone who didn't write the 
 
 **Can't:** do more than its tasks, or open a feature's pull request before the checks pass.
 
+[Read its instructions](template/.claude/agents/feature-developer.md)
+
 ### Code reviewer
+
+**Works in:** the review of a feature, again after every fix, or whenever you ask.
 
 **Job:** read the whole change and the code around it: architecture, structure, correctness, security, current language features, algorithms, screens and tests. It goes through the lessons of the matching packs one by one.
 
@@ -672,13 +850,19 @@ Each agent starts with a clean memory and one job. Someone who didn't write the 
 
 **Can't:** change code. Older problems are listed separately and don't block the feature.
 
+[Read its instructions](template/.claude/agents/feature-code-reviewer.md)
+
 ### QA engineer
+
+**Works in:** the test of a feature, once its code review has passed.
 
 **Job:** write a test plan from the spec and design before looking at the code, then test in its own copy. It tries wrong input, empty and very large data, doing things twice and stopping halfway.
 
 **Gives you:** a result with evidence for each criterion, bugs with steps, and a list of what only you can check.
 
 **Can't:** fix code, or start the live app without your permission for that run.
+
+[Read its instructions](template/.claude/agents/feature-qa.md)
 
 ### Use one agent on its own
 
@@ -725,29 +909,55 @@ Change the agent when it **works** wrongly, for example skips a step. Add a less
 
    Say yes when Claude offers to update the project, then commit.
 
-It works for the four agents, `/feature`, `/bug`, the process document and the scripts. Without the GitHub CLI you get a link and open the pull request yourself.
+It works for the agents and processes that come with the framework, the process document and the scripts. An agent you made yourself [has to be added to the framework once](#use-any-agent-in-a-workflow). Without the GitHub CLI you get a link and open the pull request yourself.
 
 Updating a project keeps what you improved there, also when you haven't shared it. If you and the framework changed the same lines, it names the file and leaves it as it is, so you can combine the two with Claude.
 
 Lessons in the knowledge packs need no sharing on one computer: all projects read the same copy.
 
+## Languages
+
+The process is the same in every language. What differs sits in packs: short lists of lessons about one language or platform, which agents read before they work.
+
+### What is supported now
+
+As of 30 December 2026. Open a file to read its lessons:
+
+| Pack | Lessons | Checked for | An agent reads it when |
+| --- | --- | --- | --- |
+| **Languages** |  |  |  |
+| [Swift](knowledge/languages/swift.md) `languages/swift.md` | 8 | Swift 6 | Swift files change |
+| [TypeScript](knowledge/languages/typescript.md) `languages/typescript.md` | 2 | Not noted yet | TypeScript files change |
+| **Platforms** |  |  |  |
+| [macOS](knowledge/platforms/macos.md) `platforms/macos.md` | 8 | macOS 15 to 27 | The app runs on macOS |
+| **For every language** |  |  |  |
+| [General](knowledge/general.md) `general.md` | 16 |  | Always |
+| [Analysis](knowledge/analysis.md) `analysis.md` | 11 |  | It is the analyst |
+
+**Every other language works too, without a pack.** Agents then use the official documentation and say in the report which pack is missing. The one full run so far was in Python, which has no pack.
+
+### How an agent learns your stack
+
+1. **Project facts** say which repos there are, how to test them and what is off limits.
+2. **The project's own files** give the language, version and tools: `package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `project.yml`, the linter settings and CI.
+3. **The matching packs** add what agents learned before. A Mac app in Swift gets `general`, `swift` and `macos`.
+4. **The code next to the change** shows naming, structure and test style.
+
+If these disagree, what the build uses wins, then Project facts and your code, then the packs.
+
+### Add a language
+
+```text
+/improve-agents kotlin
+```
+
+Claude finds the version your project uses, reads its official documentation and proposes up to 15 lessons. After your yes they become a pack, and the agents read it in every project that uses the language.
+
+Frameworks and platforms work the same way, such as `react` or `node`. [What happens step by step](#a-whole-topic-such-as-nodejs)
+
 ## Teach the agents
 
 Lessons live in small files called packs. All projects read the same packs, so one lesson helps everywhere. Nothing is added without your yes.
-
-### What the agents know now
-
-As of 28 December 2026:
-
-| Pack | Lessons | An agent reads it when |
-| --- | --- | --- |
-| `general.md` | 16 | Always |
-| `analysis.md` | 11 | It is the analyst |
-| `languages/swift.md` | 8 | Swift files change |
-| `languages/typescript.md` | 2 | TypeScript files change |
-| `platforms/macos.md` | 8 | The app runs on macOS |
-
-There is no pack for Node.js, React, Python or anything else yet. Without a pack, agents still work: they use the official documentation and say in the report which pack is missing.
 
 ### From an article or best practices
 
@@ -846,7 +1056,7 @@ You can also edit the files in `~/.claude/agent-knowledge/` by hand. A new pack 
 
 ### Back up the packs
 
-The folder isn't in git yet, so a bad change can't be undone. This fixes it:
+The installer doesn't put this folder in git, so a bad change can't be undone. This fixes it:
 
 **Terminal:**
 
@@ -868,18 +1078,6 @@ git -C ~/.claude/agent-knowledge commit -m "First packs"
 | Fix branch | `fix/B-017-export-button` | One per bug |
 | Backlog idea | `BL-07` | Ticked and linked when it becomes a feature |
 | Copies of the code | `.worktrees/` | Temporary, ignored by git |
-
-### Read all specs in the browser
-
-Run this in the project's root folder. It builds one searchable page over features, bugs, docs and the backlog.
-
-**Terminal:**
-
-```bash
-python3 scripts/docs-site.py && open docs.html
-```
-
-Run it again after specs change.
 
 ### The setup script
 
@@ -925,6 +1123,7 @@ As of 28 December 2026:
 - Setup is tested on five kinds of projects. The run used one repo without a remote, so several repos and the pull request step are untested.
 - Medium effort is based on Anthropic's published tests. On one past bug, medium and high cost the same and both fixed it.
 - `/improve-agents` hasn't been run on a real article or topic yet.
+- A workflow made for one task, and a step with an agent of your own, follow from how the files work. Nobody has tried them on a real task yet.
 - In a small test, the reviewer found a known type of problem in 3 of 3 runs with packs and 0 of 2 without. That is a good sign, not proof.
 - The installer was tested with an empty home folder on a Mac, not on Windows or Linux.
 
@@ -932,7 +1131,7 @@ As of 28 December 2026:
 
 | Path | Holds |
 | --- | --- |
-| `guide.html` | this guide as a web page with search and a clickable map, [open it online](https://vadlogan.github.io/ai-framework/guide.html) |
+| `guide.html` | this guide as a web page with search and the framework's own files, [open it online](https://vadlogan.github.io/ai-framework/guide.html) |
 | `template/` | what every project gets. Change agents and commands here |
 | `skills/` | `/new-project`, `/improve-agents` and `/app-workflow` |
 | `knowledge/` | starter packs. Yours grow in `~/.claude/agent-knowledge/` |

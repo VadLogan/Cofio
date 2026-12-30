@@ -182,7 +182,7 @@ table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.5}th{text
     <button type="button" class="open-find" data-find><span>Search</span><kbd>/</kbd></button>
     <nav id="nav" aria-label="Documentation"></nav>
     <button type="button" id="theme">Dark theme</button>
-    <p id="version">Version 1.1.0</p>
+    <p id="version">Version 1.2.0</p>
   </aside>
   <main id="book">
 <section id="start" data-nav="Start here" data-group="Get started">
@@ -215,6 +215,7 @@ table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.5}th{text
 <li><div><a href="#feature-list">Continue a feature</a><code><b>/feature</b> 012</code></div></li>
 <li><div><a href="#feature-status">See what is in progress</a><code><b>/feature</b> status</code></div></li>
 <li><div><a href="#docs-page">See the whole project on one page</a><code>Build the docs page and open it</code></div></li>
+<li><div><a href="#docs-env">See how to load the app on staging or production</a><code><b>/env</b> staging</code></div></li>
 <li><div><a href="#feature-dispatch">Start coding a ready spec</a><code><b>/feature</b> plan 012, then dispatch it</code></div></li>
 <li><div><a href="#feature-review">Check finished code</a><code><b>/feature</b> review 012</code></div></li>
 <li><div><a href="#one-task">Get a workflow made for one task (soon)</a><code>Put together a workflow for this task: replace our date library</code></div></li>
@@ -248,6 +249,7 @@ table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.5}th{text
 <tr><td><code>/new-project</code></td><td>Set up this workflow in an app, new or existing</td><td>Any folder</td></tr>
 <tr><td><code>/feature</code></td><td>Plan, build, check and finish a feature</td><td>A project that has the workflow</td></tr>
 <tr><td><code>/bug</code></td><td>Log a problem and get it fixed</td><td>A project that has the workflow</td></tr>
+<tr><td><code>/env</code></td><td>Show how to load or reload each part of the app: here, on staging, on production</td><td>A project that has the workflow</td></tr>
 <tr><td><code>/improve-agents</code></td><td>Teach the agents something new</td><td>Any folder</td></tr>
 <tr><td><code>/app-workflow</code></td><td>Show the framework's version, update it, or share an improved agent or process</td><td>Any folder</td></tr>
 </tbody></table>
@@ -553,7 +555,7 @@ python3 ~/app-workflow/workflow.py update</pre></div>
 <div class="cmd say"><pre><b>/new-project</b> update ~/my-app</pre></div>
 <p>Or run the script yourself:</p>
 <div class="cmd sh"><pre>python3 ~/app-workflow/new-project.py ~/my-app --update</pre></div>
-<p>It brings in the newest agents, <code>/feature</code>, <code>/bug</code>, the process document and the docs page. What you improved in them stays. Your <code>CLAUDE.md</code>, specs, bugs and backlog are not touched. It stops if one of the files it would replace has uncommitted changes. Knowledge packs need no update, because all projects read the same copy.</p>
+<p>It brings in the newest agents, <code>/feature</code>, <code>/bug</code>, <code>/env</code>, the process document and the docs page. What you improved in them stays. Your <code>CLAUDE.md</code>, specs, bugs and backlog are not touched. It stops if one of the files it would replace has uncommitted changes. Knowledge packs need no update, because all projects read the same copy.</p>
 </div>
 </div>
 </section>
@@ -653,7 +655,7 @@ Users want to export a report to CSV and open it in Excel.</pre></div>
 <li><b>QA.</b> Starts only after the code review passes. It plans its tests from the spec and design and doesn't see the developer's or reviewer's reports.</li>
 <li><b>Bigger findings go to a new session with more effort.</b> Coding starts at medium effort, and only what is sent back gets high.</li>
 <li><b>Every fix starts again at code review,</b> because a fix is new code. Both must pass on the same commit.</li>
-<li><b>The pull request opens</b> and you get the results.</li>
+<li><b>The new version opens on your computer,</b> the pull request opens, and you get the results. See <a href="#docs-env">Load and reload the app</a>.</li>
 </ol>
 <table class="stack">
 <thead><tr><th>Reviewer says</th><th>Means</th><th>Goes back?</th></tr></thead>
@@ -819,6 +821,7 @@ Steps: open a report, turn off Wi-Fi, click Export, turn Wi-Fi on.</pre></div>
 <tr><td>The developer builds it</td><td>Corrections to every document in the repo that the change makes untrue, on the same branch as the code</td><td>Your README, API description, architecture</td></tr>
 <tr><td>Review and QA check it</td><td>The result for each commit, and every wrong behaviour they find</td><td><code>tasks.md</code>, <code>bugs.md</code></td></tr>
 <tr><td>A bug is closed</td><td>The fix, its test, and the case the spec had missed</td><td><code>bugs.md</code>, <code>spec.md</code></td></tr>
+<tr><td>Work is ready for the first time, or a command changes</td><td>How to load, reload, check and undo each part, on each environment</td><td><code>docs/environment.md</code>, <code>scripts/rebuild-app.sh</code></td></tr>
 </tbody></table>
 <p>Your own documents keep their place and format. For code that existed before, ask for <a href="#existing-project">as-built specs</a>, which describe what the app does today.</p>
 </div>
@@ -843,6 +846,25 @@ Steps: open a report, turn off Wi-Fi, click Export, turn Wi-Fi on.</pre></div>
 <tr><td>What is happening right now</td><td><a href="#feature-status"><code>/feature status</code></a></td><td>Branches, checks and pull requests in every repo</td></tr>
 <tr><td>What it cost</td><td><a href="#cost"><code>scripts/session-cost.py</code></a></td><td>Sessions and cost for each branch</td></tr>
 </tbody></table>
+</div>
+<div class="pt">
+<h3 id="docs-env" data-k="env environment staging production deploy launch restart rebuild script native run open rollback undo ready where">Load and reload the app</h3>
+<p>Finished work is loaded for you. When a feature passes its checks or a bug is fixed, the agent rebuilds the app on your computer, opens it and tells you where it is:</p>
+<div class="cmd"><pre>Ready: 012 Export report (branch feature/012-export-report, not merged)
+Where: My App is open on this Mac, /Applications/My App.app
+Try:   File → Export, then cancel it. The button stays active
+Again: scripts/rebuild-app.sh .worktrees/app-012-export-report
+Back:  scripts/rebuild-app.sh   (the version on main)
+Live:  /env app production</pre></div>
+<ul>
+<li><strong>A native app</strong> gets its own script, <code>scripts/rebuild-app.sh</code>. It builds first, then asks the running app to quit, replaces it and opens the new one. A failed build leaves your app as it was.</li>
+<li><strong>It asks first</strong> when the change converts or deletes stored data. If &quot;Safety&quot; in Project facts forbids the run, you get the command instead.</li>
+</ul>
+<p><strong>Staging and production stay in your hands.</strong> <code>/env</code> shows the exact commands, where to run each and why, how to check that it worked and how to undo it. Agents write them down but never run them.</p>
+<table class="stack"><thead><tr><th>You type</th><th>You get</th></tr></thead><tbody><tr><td><code>/env</code></td><td>The guide, if it has one section. With several, a choice</td></tr>
+<tr><td><code>/env staging</code></td><td>Only the staging sections</td></tr>
+<tr><td><code>/env backend production</code></td><td>That one section</td></tr></tbody></table>
+<p>You don&#39;t write the guide. Agents create it from the project&#39;s build, deploy and CI files the first time work is ready, and correct it when a command changes. Until then <code>/env</code> says that nothing is created yet. To have it now, say &quot;Create the environment guide&quot;. Commands nobody has tried are marked &quot;Not tried yet&quot;. Secrets appear only by name.</p>
 </div>
 </div>
 </section>
@@ -1092,7 +1114,7 @@ git -C ~/.claude/agent-knowledge commit -m "First packs"</pre></div>
   bugs/bugs.md           bugs that belong to no feature
   docs/                  requirements, contract, how the process works
   .claude/agents/        the agents, one file per role
-  .claude/skills/        the processes: /feature and /bug
+  .claude/skills/        the processes: /feature and /bug, and /env
 ~/.claude/
   skills/                /new-project, /improve-agents and /app-workflow
   agent-knowledge/       what the agents know about languages and platforms
@@ -1148,7 +1170,7 @@ git -C ~/.claude/agent-knowledge commit -m "First packs"</pre></div>
 <thead><tr><th>File</th><th>What it is</th><th>Who changes it later</th></tr></thead>
 <tbody>
 <tr><td><code>.claude/agents/feature-*.md</code></td><td>The agents, one per role</td><td>Only the update</td></tr>
-<tr><td><code>.claude/skills/feature/</code>, <code>bug/</code></td><td>The processes</td><td>Only the update</td></tr>
+<tr><td><code>.claude/skills/feature/</code>, <code>bug/</code>, <code>env/</code></td><td>The commands</td><td>Only the update</td></tr>
 <tr><td><code>docs/orchestration.md</code></td><td>The whole process in detail</td><td>Only the update</td></tr>
 <tr><td><code>scripts/docs-site.*</code>, <code>scripts/vendor/</code></td><td>Builds a searchable page of your specs</td><td>Only the update</td></tr>
 <tr><td><code>.claude/workflow-version</code></td><td>The framework version this project has</td><td>Only the update</td></tr>
@@ -1168,6 +1190,7 @@ git -C ~/.claude/agent-knowledge commit -m "First packs"</pre></div>
 <tr><td><code>tasks.md</code></td><td><code>/feature plan</code></td><td>Tasks, where to start reading, later the check results</td></tr>
 <tr><td><code>bugs.md</code></td><td>Review, QA and <code>/bug</code></td><td>Empty at first, then every bug of the feature</td></tr>
 <tr><td><code>bugs/B-017-export-button/</code></td><td><code>/bug</code></td><td>Only if you attach something</td></tr>
+<tr><td><code>docs/environment.md</code>, <code>scripts/rebuild-app.sh</code></td><td>Agents</td><td>When the first work is ready, or at setup. <code>/env</code> shows the guide</td></tr>
 <tr><td>Code, tests, corrected documents</td><td>The developer, on a branch</td><td>Reach the main branch when you merge</td></tr>
 <tr><td><code>docs.html</code>, <code>.worktrees/</code>, <code>.prs/</code></td><td>Scripts and agents</td><td>Temporary, ignored by git</td></tr>
 </tbody></table>
@@ -1232,6 +1255,7 @@ python3 ~/app-workflow/new-project.py ~/my-app --update</pre></div>
 <li>Medium effort is based on Anthropic's published tests. On one past bug, medium and high cost the same and both fixed it.</li>
 <li><code>/improve-agents</code> hasn't been run on a real article or topic yet.</li>
 <li>A workflow made for one task, and a step with an agent of your own, follow from how the files work. Nobody has tried them on a real task yet.</li>
+<li><code>/env</code>, the environment guide and the automatic rebuild are new in 1.2.0. The rebuild script was tried on a small Mac app made for the test, not yet on iOS, Android or a real project.</li>
 <li>In a small test, the reviewer found a known type of problem in 3 of 3 runs with packs and 0 of 2 without. That is a good sign, not proof.</li>
 <li>The installer was tested with an empty home folder on a Mac, not on Windows or Linux.</li>
 </ul>
@@ -1255,7 +1279,8 @@ python3 ~/app-workflow/new-project.py ~/my-app --update</pre></div>
 bugs/
   bugs.md                   inbox: bugs not related to any feature
   B-&lt;NNN&gt;-&lt;slug&gt;/           attachments of any bug, inbox or feature (screenshots, logs, videos)
-docs/                       requirements, implementation plan, contract.md, this file
+docs/                       requirements, implementation plan, contract.md, environment.md, this file
+scripts/rebuild-&lt;tag&gt;.sh    rebuilds and opens a native app
 features/
   &lt;id&gt;-&lt;slug&gt;/
     spec.md                 what and why, acceptance criteria, status
@@ -1266,7 +1291,7 @@ features/
   &lt;id&gt;-&lt;slug&gt;/              parent of a complex feature (see "Complex features")
     spec.md                 shared why, the split, order between sub-features
     &lt;id&gt;-&lt;slug&gt;/            sub-feature: same files as any feature
-.claude/skills/             /feature, /bug
+.claude/skills/             /feature, /bug, /env
 .claude/agents/             feature-analyst, feature-developer, feature-code-reviewer, feature-qa
 CLAUDE.md                   rules, and "Project facts": everything product-specific the skills and agents need</pre></div>
 <p>All of this lives on <code>main</code>. Only code gets branches. In this document <code>main</code> is the project&#39;s main branch; Project facts gives its real name and the code host.</p>
@@ -1283,7 +1308,7 @@ CLAUDE.md                   rules, and "Project facts": everything product-speci
 <p>A new project starts with the first three; <code>/new-project</code> writes them from the interview.</p>
 <h4 id="file-process--produced-at-setup">Produced at setup</h4>
 <table class="stack"><thead><tr><th>File</th><th>Holds</th><th>Changed by</th></tr></thead><tbody><tr><td><code>.claude/agents/feature-*.md</code></td><td>the four agents</td><td><code>--update</code>, or you: an update keeps your improvements, <code>/app-workflow share</code> sends them to all projects</td></tr>
-<tr><td><code>.claude/skills/feature/</code>, <code>.claude/skills/bug/</code></td><td>the commands</td><td>the same</td></tr>
+<tr><td><code>.claude/skills/feature/</code>, <code>.claude/skills/bug/</code>, <code>.claude/skills/env/</code></td><td>the commands</td><td>the same</td></tr>
 <tr><td><code>docs/orchestration.md</code></td><td>this document</td><td>the same</td></tr>
 <tr><td><code>scripts/docs-site.py</code>, <code>.html</code>, <code>scripts/vendor/marked.min.js</code></td><td>builds the searchable page</td><td><code>--update</code> only</td></tr>
 <tr><td><code>.claude/workflow-version</code></td><td>the framework version this project has</td><td><code>--update</code> only</td></tr>
@@ -1298,6 +1323,7 @@ CLAUDE.md                   rules, and "Project facts": everything product-speci
 <tr><td><code>features/&lt;id&gt;-&lt;slug&gt;/tasks.md</code></td><td><code>/feature plan</code>, then <code>dispatch</code> and <code>review</code></td><td>tasks, where to start reading, check results</td></tr>
 <tr><td><code>features/&lt;id&gt;-&lt;slug&gt;/bugs.md</code></td><td><code>/feature new</code>, <code>/feature review</code>, <code>/bug</code></td><td>empty at first, then every bug found in the feature</td></tr>
 <tr><td><code>bugs/B-&lt;NNN&gt;-&lt;slug&gt;/</code></td><td><code>/bug</code></td><td>only if you attach something</td></tr>
+<tr><td><code>docs/environment.md</code>, <code>scripts/rebuild-&lt;tag&gt;.sh</code></td><td>agents, see &quot;Environment guide&quot;</td><td>when the first work is ready, or at setup; corrected when a command changes</td></tr>
 <tr><td>Code, tests, corrected documents</td><td>the developer, on a branch</td><td>reach the main branch with a PR</td></tr>
 <tr><td><code>docs.html</code>, <code>.worktrees/</code>, <code>.prs/</code></td><td>scripts and agents</td><td>temporary, ignored by git</td></tr></tbody></table>
 <p>Outside the project, shared by all of them: <code>~/.claude/skills/</code> (<code>/new-project</code>, <code>/improve-agents</code>, <code>/app-workflow</code>) and <code>~/.claude/agent-knowledge/</code>.</p>
@@ -1412,6 +1438,7 @@ Branch: feature/022-payments
 <li>Notes and matters of taste never send a branch back. After the third send-back of a repo the owner decides how to go on.</li>
 <li>QA doesn&#39;t launch the app unless the owner allowed it for that run, because it can disturb the product they are using. What it couldn&#39;t test comes back as a short list of steps for the owner.</li>
 <li>Bugs (<code>fix/</code> branches) keep their light path: failing test first, no analyst, code review or QA agent.</li>
+<li>What passed is loaded on the owner&#39;s machine, and they are told where to find it (&quot;When it is ready&quot; under &quot;Environment guide&quot;).</li>
 </ul>
 <h3 id="file-process--branches">Branches</h3>
 <ul>
@@ -1449,6 +1476,101 @@ Branch: feature/022-payments
 <li>PR in that repo; the root marks the row <code>fixed</code> with the PR and the regression test.</li>
 </ol>
 <p>A one-line fix (typo, constant) can be done directly from the root session, still on a <code>fix/</code> branch in the bug&#39;s repo and following that repo&#39;s <code>CLAUDE.md</code>.</p>
+<h3 id="file-process--environment-guide">Environment guide</h3>
+<p><code>docs/environment.md</code> tells the owner how to load and reload each part of the product, with exact commands. <code>/env</code> shows it. It lives on <code>main</code> like the specs, with the rebuild scripts, and is listed under &quot;Documents&quot; in Project facts.</p>
+<p><strong>Agents create it, nobody has to ask:</strong> <code>/new-project</code> when there is something to launch, otherwise the first time work is ready (below).</p>
+<h4 id="file-process--writing-it">Writing it</h4>
+<p>Take the commands from the project&#39;s own files: manifests, build and deploy config, CI, scripts, readme. Ask the owner only what those don&#39;t say. Never invent a command, a host or a name; if something is unknown, write what is missing. One section per part and environment (<code>local</code>, <code>staging</code>, <code>production</code>), and none for an environment the project doesn&#39;t have:</p>
+<div class="cmd"><pre>## Backend: production
+
+&gt; Live users see this at once.
+
+**Load a new version**, in `my-app-api/`:
+
+```bash
+&lt;command&gt;
+```
+
+Why: &lt;one line per command: what it does and why it is needed&gt;
+
+**Reload the same version**, in &lt;folder&gt;:
+
+```bash
+&lt;command&gt;
+```
+
+Why: &lt;one line&gt;
+
+**Check it worked:** &lt;a command and its expected answer, or what to look at&gt;
+
+**Undo:** &lt;command, or "No way back: ..."&gt;
+
+Not tried yet</pre></div>
+<ul>
+<li>The heading is always <code>## &lt;Part&gt;: &lt;environment&gt;</code>, because <code>/env</code> looks for it.</li>
+<li>An extension has its own sections and says whether it is loaded with its app or separately.</li>
+<li>An app store release: the build and upload steps, and that review comes between upload and live.</li>
+<li>Production always has the warning and &quot;Undo&quot;.</li>
+<li>Secrets appear by name, with where to find the value. Never the value.</li>
+<li><code>Not tried yet</code> stays until the owner says it worked, or an agent ran a local command and saw it work. Then it becomes <code>Worked on &lt;date&gt;</code>.</li>
+</ul>
+<p><strong>Agents never run a staging or production command,</strong> also not to test the guide. The owner runs them.</p>
+<h4 id="file-process--rebuild-script-for-a-native-app">Rebuild script for a native app</h4>
+<p>For each part that is installed on a computer, phone, simulator or emulator, write <code>scripts/rebuild-&lt;tag&gt;.sh</code> in the root, with the project&#39;s real scheme, app ID and paths. The guide&#39;s <code>local</code> section uses it. macOS, as an example:</p>
+<div class="cmd sh"><pre>#!/bin/bash
+# Rebuilds My App, replaces the installed one and opens it. Local only.
+# scripts/rebuild-app.sh            from the main checkout
+# scripts/rebuild-app.sh &lt;folder&gt;   from another checkout, such as a feature's worktree
+set -euo pipefail
+cd "$(dirname "$0")/.."
+src="${1:-my-app}"
+name="My App"; id="com.example.myapp"; target="/Applications/$name.app"
+step=""; trap 'echo "Stopped at: $step" &gt;&amp;2' ERR
+
+step="build"  # first, so a failed build leaves the running app alone
+xcodebuild -project "$src/MyApp.xcodeproj" -scheme MyApp -configuration Release \
+  -derivedDataPath "$src/build" -quiet build
+built="$src/build/Build/Products/Release/$name.app"
+
+step="copy"  # beside the old one, so the swap below is quick
+rm -rf "$target.new"
+ditto "$built" "$target.new"
+
+step="quit the running app"  # asks it to quit, so it can save; never kills it
+if pgrep -xq "$name"; then
+  osascript -e "quit app id \"$id\""
+  for _ in {1..20}; do pgrep -xq "$name" || break; sleep 0.5; done
+  if pgrep -xq "$name"; then echo "$name is still open, perhaps with a question on screen" &gt;&amp;2; false; fi
+fi
+
+step="replace"
+rm -rf "$target"
+mv "$target.new" "$target"
+
+step="open"
+open "$target"
+echo "Ready: $target, built from $src"</pre></div>
+<ul>
+<li>Same order on every platform: build, quit, replace, open. Stop at the first error and name the step.</li>
+<li>An extension inside the app is rebuilt with it. Add a step to register it again only if this project needs one.</li>
+<li>It never deletes the app&#39;s data, never uploads, and never touches staging or production.</li>
+<li>Check it with <code>bash -n</code>, then by the first run below.</li>
+</ul>
+<h4 id="file-process--when-it-is-ready">When it is ready</h4>
+<p>Work is ready when a feature has passed code review and QA (a sub-feature: when it has landed on the parent branch), or a bug fix has passed its tests. Whoever finished it then does this without being asked: the root session for a feature, the session that fixed it for a bug.</p>
+<ol>
+<li><strong>Guide and script.</strong> Create them if missing. Correct the rebuild script if the change made it wrong. Corrections to staging and production sections wait until the merge, because until then the old commands are the right ones.</li>
+<li><strong>Load it locally,</strong> from the branch: a native app with <code>scripts/rebuild-&lt;tag&gt;.sh &lt;worktree&gt;</code>, another part with its <code>local</code> section. If a port is taken, use a free one; stop only what you started. Skip the parts the change doesn&#39;t touch.
+<strong>Ask first</strong> if the change converts or deletes stored data, because the owner&#39;s real data would be opened by unmerged code. &quot;Safety&quot; in Project facts wins: if it forbids the run, give the command instead.</li>
+<li><strong>Tell the owner,</strong> at the top of the report:</li>
+</ol>
+<div class="cmd"><pre>Ready: 012 Export report (branch feature/012-export-report, not merged)
+Where: My App is open on this Mac, /Applications/My App.app
+Try:   File → Export, then cancel it. The button stays active
+Again: scripts/rebuild-app.sh .worktrees/app-012-export-report
+Back:  scripts/rebuild-app.sh   (the version on main)
+Live:  /env app production</pre></div>
+<p>Say &quot;ready&quot; only after you saw it run. If it didn&#39;t, say which step failed, with the error. If a part can&#39;t be loaded on this machine, <code>Where</code> says so and names the command for the owner.</p>
 <h3 id="file-process--dispatching-to-agents">Dispatching to agents</h3>
 <table class="stack"><thead><tr><th>Way</th><th>When</th></tr></thead><tbody><tr><td>Separate Claude Code session in the child repo, own worktree (default)</td><td>Features and bugs: the agent loads that repo&#39;s <code>CLAUDE.md</code> and ends with a pushed branch (feature) or a PR (bug)</td></tr>
 <tr><td>Subagent from <code>.claude/agents/</code></td><td>The analyst, code review and QA (see &quot;Checks by separate agents&quot;)</td></tr>
@@ -1644,10 +1766,10 @@ Don't edit files outside this repo, or features/, bugs/ and backlog.md in it. If
 <li>After the third time a repo is sent back, stop and show the owner what is still open. Going on is their call.</li>
 </ul>
 </li>
-<li><strong>Report and PR.</strong> Both checks passed on the branch tip: report QA&#39;s table of acceptance criteria, what was found and fixed, and QA&#39;s &quot;For the owner&quot; list as steps to try. Then open the PR to <code>main</code> with the feature id in the title and that list in the body (a sub-feature gets no PR, it lands: step 4). Without <code>gh</code>, write the body to <code>.prs/&lt;id&gt;-&lt;slug&gt;-&lt;repo&gt;.md</code> and give the owner the compare link <code>https://github.com/&lt;owner&gt;/&lt;repo&gt;/compare/main...feature/&lt;id&gt;-&lt;slug&gt;</code>. Check the CI status once the PR is open; a red CI goes back like a finding.</li>
+<li><strong>Load it, report and PR.</strong> Both checks passed on the branch tip: follow &quot;When it is ready&quot; in <code>docs/orchestration.md</code>, so the owner finds the new version open and is told where. Then report QA&#39;s table of acceptance criteria, what was found and fixed, and QA&#39;s &quot;For the owner&quot; list as steps to try. Then open the PR to <code>main</code> with the feature id in the title and that list in the body (a sub-feature gets no PR: it lands in step 4 and is loaded from the parent&#39;s worktree after that). Without <code>gh</code>, write the body to <code>.prs/&lt;id&gt;-&lt;slug&gt;-&lt;repo&gt;.md</code> and give the owner the compare link <code>https://github.com/&lt;owner&gt;/&lt;repo&gt;/compare/main...feature/&lt;id&gt;-&lt;slug&gt;</code>. Check the CI status once the PR is open; a red CI goes back like a finding.</li>
 <li>Merging is the owner&#39;s decision. Merge only when the user says so, in the merge order from <code>tasks.md</code>.
 <strong>Sub-feature that passed review</strong> → land it (no need to wait for a merge go-ahead; nothing reaches <code>main</code>): in the parent&#39;s worktree, rebase the parent branch on <code>main</code> if <code>main</code> moved, squash the sub-feature onto it as one commit <code>&lt;id&gt;: &lt;Title&gt;</code> with the original commit subjects in the body, resolve conflicts with earlier sub-features in that commit, run the repo&#39;s tests, push (<code>--force-with-lease</code> after a rebase), then rebase still-open sibling branches onto the new tip. Later fixes go into that sub-feature&#39;s commit with <code>--fixup</code> + <code>rebase --autosquash</code>. Delete the sub-feature branch and worktree, and set its <code>Branch:</code> to <code>feature/&lt;id&gt;-&lt;slug&gt; → feature/&lt;pid&gt;-&lt;slug&gt;</code>. When the last sub-feature in a repo has landed, open the parent&#39;s PR from <code>feature/&lt;pid&gt;-&lt;slug&gt;</code> to <code>main</code> (title <code>&lt;pid&gt;: &lt;Title&gt;</code>, body lists the sub-feature commits); the owner merges it by rebase or merge commit, never squash.</li>
-<li>When all PRs are merged: set <code>Status: done</code> (for a parent: on it and every sub-feature), delete the feature branches (remote and worktrees), tick related lines in <code>backlog.md</code>, and update the root documents in Project facts that this feature made untrue.</li>
+<li>When all PRs are merged: set <code>Status: done</code> (for a parent: on it and every sub-feature), delete the feature branches (remote and worktrees), tick related lines in <code>backlog.md</code>, and update the root documents in Project facts that this feature made untrue, <code>docs/environment.md</code> included.</li>
 <li>Bugs found after that go to this feature&#39;s <code>bugs.md</code> through the <code>bug</code> skill; they get their own <code>fix/</code> branches and never reopen the feature.</li>
 </ol>
 </div></div>
@@ -1713,9 +1835,10 @@ Start reading here: &lt;files you found, with the functions that matter and thei
 4. For UI bugs, attach a screenshot before and after.
 5. Commit on this branch only and open a PR to main with "B-&lt;NNN&gt;" in the title.
    Name the regression test in the PR description.
+6. Follow "When it is ready" in &lt;root&gt;/docs/orchestration.md: load the fix on this machine and start your reply with its "Ready" block.
 If the fix turns out to need a contract or design change, stop and say so.</pre></div>
 <p>The failing test comes first because it proves the bug is understood and keeps it from coming back. Where a test really isn&#39;t possible (pure layout, OS crash), the PR says why and shows the before/after screenshot instead.</p>
-<p><strong>Tiny fix — do it here.</strong> For a typo, a constant or a one-line change, the user may say &quot;fix it here&quot;. Still use a <code>fix/</code> worktree in <code>&lt;repo path&gt;</code>, follow its rules, run its tests, and commit there, never on <code>main</code>. Ask before pushing or opening the PR.</p>
+<p><strong>Tiny fix — do it here.</strong> For a typo, a constant or a one-line change, the user may say &quot;fix it here&quot;. Still use a <code>fix/</code> worktree in <code>&lt;repo path&gt;</code>, follow its rules, run its tests, and commit there, never on <code>main</code>. Ask before pushing or opening the PR. Then follow &quot;When it is ready&quot; in <code>docs/orchestration.md</code>.</p>
 <h3 id="file-bug--close">Close</h3>
 <p>When the PR is merged (merging is the user&#39;s call):</p>
 <ol>
@@ -1723,10 +1846,34 @@ If the fix turns out to need a contract or design change, stop and say so.</pre>
 <li><strong>If the bug shows the spec was missing something, update the spec.</strong> Add the missing acceptance criterion to the feature&#39;s <code>spec.md</code>, so the spec describes the feature as it really is and the next review catches a regression. Inconsistencies often end here.</li>
 <li>A fixed bug never reopens a <code>done</code> feature: the feature stays <code>done</code>.</li>
 <li>If the bug shows something that holds in other projects too, or an agent should have caught it, add a proposed lesson to <code>~/.claude/agent-knowledge/inbox.md</code>.</li>
+<li>Correct <code>docs/environment.md</code> if the fix changed how a part is loaded.</li>
 <li>Remove the worktree.</li>
 </ol>
 <h3 id="file-bug--open-bugs">Open bugs</h3>
 <p>If the user asks what&#39;s open: list rows with <code>Status</code> <code>open</code> from <code>bugs/bugs.md</code> and every <code>bugs.md</code> under <code>features/</code> (sub-features included), grouped by feature (inbox last), and for each check for a <code>fix/B-&lt;NNN&gt;-*</code> branch and PR in its repo (<code>gh pr list --head &lt;branch&gt; --state all</code>).</p>
+</div></div>
+</section>
+<section id="file-env" class="file" data-nav="/env" data-k="instructions environment staging production deploy">
+<div class="band"><h2>/env</h2><p>What Claude follows when you type /env, to show how to load each part.</p><p class="src"><code>.claude/skills/env/SKILL.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/template/.claude/skills/env/SKILL.md">Open on GitHub</a></p></div>
+<div class="paper"><div class="pt">
+<details><summary>Settings at the top of the file</summary><div class="cmd wrap"><pre>name: env
+description: Show how to load, reload, check and undo a part of this project (app, extension, frontend, backend) locally, on staging or on production, from the project's environment guide. Read-only. Use when the user says "/env", "/env staging", "/env backend production", or asks how to launch, rebuild, restart, deploy or roll back a part of the product. Not for environment variables.</pre></div></details>
+<p>Shows what is written in <code>docs/environment.md</code>, in the root folder. It reads and shows: it changes no file and runs none of the commands in the guide. If &quot;Documents&quot; in Project facts (root <code>CLAUDE.md</code>) names another file for the environment guide, use that one.</p>
+<p>Each part and environment is one section, <code>## &lt;Part&gt;: &lt;environment&gt;</code>:</p>
+<div class="cmd sh"><pre>grep -nE '^## .+: ' docs/environment.md</pre></div>
+<ol>
+<li><strong>No file, or no section:</strong> say that nothing is created yet, then explain in your own words:<ul>
+<li>Nobody has to write it. Agents create it the next time a feature passes review or a bug is fixed, from the project&#39;s own build, deploy and CI files, and ask only what those don&#39;t say.</li>
+<li>It will hold the exact commands for each part and environment, with where to run each and why, and for a native app also a script that rebuilds and opens it, <code>scripts/rebuild-&lt;tag&gt;.sh</code>.</li>
+<li>To have it now, they can say &quot;create the environment guide&quot;. Only then follow &quot;Environment guide&quot; in <code>docs/orchestration.md</code>.</li>
+</ul>
+</li>
+<li><strong>One section:</strong> show it at once.</li>
+<li><strong>Several:</strong> words after <code>/env</code> narrow the list (<code>/env staging</code>, <code>/env backend production</code>); <code>/env all</code> shows everything. One left: show it. Several left: let the user pick, with the question tool if you have it, else a numbered list. More than four: ask for the part first, then the environment. Show the section they picked and ask nothing else.
+No section matches their words: say so and offer the ones that exist.</li>
+</ol>
+<p><strong>Show</strong> the section as it is written, commands in their own <code>bash</code> blocks, with its warning and its &quot;Not tried yet&quot; line. Don&#39;t shorten it or add commands. End with the path of the file.</p>
+<p>If they say a command worked or failed, that is a correction to the guide: follow &quot;Environment guide&quot; in <code>docs/orchestration.md</code>.</p>
 </div></div>
 </section>
 <section id="file-new-project" class="file" data-nav="/new-project" data-k="instructions setup">
@@ -1763,6 +1910,7 @@ description: Set up the owner's feature and bug workflow (/feature, /bug, analys
 <li><strong><code>CLAUDE.md</code>, Project facts:</strong> replace every <code>TODO</code>. <code>&lt;source&gt;/example-project-facts.md</code> shows the level of detail. Write only commands that exist, and run each test command once. Under &quot;Documents&quot; list every document an agent may need, and delete the example row. Correct the main branch and the code host if the script guessed wrong. For a project without code, write <code>After 001: &lt;planned command&gt;</code> under tests and QA. With several repos, also write the contract in <code>docs/contract.md</code>.</li>
 <li><strong>Requirements:</strong> if the project has none, write <code>docs/requirements.md</code>: why, who, the first version (for an existing app: what it does today and what comes next), out of scope, open questions. One page.</li>
 <li><strong><code>backlog.md</code>:</strong> the first version split into features under MVP, in build order, later ideas under Later, and what the user ruled out under &quot;Won&#39;t do&quot;.</li>
+<li><strong><code>docs/environment.md</code>:</strong> if the project already has something to launch, write it and the rebuild scripts as &quot;Environment guide&quot; in its <code>docs/orchestration.md</code> says, and list it under &quot;Documents&quot;. Otherwise skip it: agents write it when the first work is ready. <code>/env</code> shows it.</li>
 </ul>
 <p>If <code>~/.claude/agent-knowledge/</code> has no pack for the project&#39;s language or platform, offer to build one with <code>/improve-agents &lt;name&gt;</code>.</p>
 <p>Check: <code>new-project.py &lt;folder&gt; --check</code> ends with <code>ready</code>, and <code>python3 scripts/docs-site.py</code> runs in the new folder. Then commit in the root: <code>process: feature and bug workflow</code>.</p>
@@ -1941,7 +2089,7 @@ description: Software developer for this project's features and bug fixes, in an
 <li><strong>Right level of abstraction:</strong> keep business rules apart from UI, storage and network, so they can be tested alone. Add an interface or a layer when there are two real uses or a boundary to test across, not for later.</li>
 <li><strong>Every boundary:</strong> check input where it enters, handle failure and cancellation, keep secrets and user content out of logs.</li>
 <li><strong>Tests with the code,</strong> in the project&#39;s own framework. For a bug or wrong behaviour, first a test that fails because of it.</li>
-<li><strong>Documents:</strong> when your change makes a document in this repo untrue (README, API description, architecture), correct it on the same branch. Report documents in the root instead of editing them.</li>
+<li><strong>Documents:</strong> when your change makes a document in this repo untrue (README, API description, architecture), correct it on the same branch. Report documents in the root instead of editing them. <code>docs/environment.md</code> and <code>scripts/rebuild-*.sh</code> always count as root documents: name each command in them that your change makes wrong. Only a brief that says to follow &quot;When it is ready&quot; lets you create or correct them, in the root&#39;s <code>main</code> checkout.</li>
 <li><strong>Only your tasks.</strong> Note other problems you see in the report instead of fixing them.</li>
 </ul>
 <p>In a project without code, use the stack from Project facts, create the smallest structure that language&#39;s own tools generate, and make build, test and lint commands work before the first feature.</p>
@@ -1955,6 +2103,7 @@ Checks: &lt;each command and its result; what you couldn't run and why&gt;
 Differs from the spec: &lt;or none&gt;
 New dependencies: &lt;or none&gt;
 Project facts to add or correct: &lt;or none&gt;
+Environment guide or rebuild script to correct: &lt;or none&gt;
 Noticed, not changed: &lt;or none&gt;
 Lessons: &lt;at most 3 new lessons for the shared knowledge, or None: something this work showed that would have prevented a problem and holds in other projects too, with its evidence&gt;</pre></div>
 <p>When you get code review or QA findings, from your own work or an earlier session&#39;s: fix each one on this branch, or say with evidence why it&#39;s wrong. Run the checks again and reply with the new commit and what you did per finding.</p>
@@ -2227,6 +2376,7 @@ Checked for: &lt;versions&gt;, &lt;date&gt;
 <li>Ideas go in <code>backlog.md</code>. Don&#39;t propose anything on its &quot;Won&#39;t do (for now)&quot; list.</li>
 <li>Code: every feature gets <code>feature/&lt;id&gt;-&lt;slug&gt;</code> (the same name in each repo it touches), every bug gets <code>fix/B-&lt;NNN&gt;-&lt;slug&gt;</code>, each in its own worktree, each ending in a PR to <code>main</code> (features: after code review and QA).</li>
 <li>Contract changes go first, in the order given in &quot;Project facts&quot;.</li>
+<li>Finished work is loaded on this machine and the owner is told where it is, without asking: &quot;When it is ready&quot; in <code>docs/orchestration.md</code>. <code>docs/environment.md</code> says how to load each part (<code>/env</code> shows it). Never run its staging or production commands; the owner does.</li>
 <li>Merging PRs is the owner&#39;s call. Don&#39;t merge without being asked.</li>
 </ul>
 <h3 id="file-claude--docs-site">Docs site</h3>

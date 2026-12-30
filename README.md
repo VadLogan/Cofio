@@ -28,7 +28,7 @@ Problems found by code review or QA go back to the developer and are checked aga
 - [Set up a project](#set-up-a-project): [A new project from scratch](#a-new-project-from-scratch) · [A project that already has code](#a-project-that-already-has-code) · [When documents are missing](#when-documents-are-missing) · [One repo or several](#one-repo-or-several) · [Fill in Project facts well](#fill-in-project-facts-well) · [Bring a project up to date](#bring-a-project-up-to-date)
 - [Build a feature](#build-a-feature): [`/feature`: pick a feature](#feature-pick-a-feature) · [`/feature new`: write the spec](#feature-new-write-the-spec) · [Write criteria QA can check](#write-criteria-qa-can-check) · [Add a design](#add-a-design) · [`/feature plan`: split the work](#feature-plan-split-the-work) · [`/feature dispatch`: start coding](#feature-dispatch-start-coding) · [`/feature review`: code review, then QA](#feature-review-code-review-then-qa) · [When it doesn't pass](#when-it-doesnt-pass) · [Merge and finish](#merge-and-finish) · [`/feature status`: see the board](#feature-status-see-the-board) · [Spend fewer tokens](#spend-fewer-tokens) · [Big features](#big-features) · [Keep ideas in the backlog](#keep-ideas-in-the-backlog) · [Example: one feature from start to finish](#example-one-feature-from-start-to-finish)
 - [Fix a bug](#fix-a-bug): [Bug or feature?](#bug-or-feature) · [Report a bug](#report-a-bug) · [Fix it](#fix-it) · [After the merge](#after-the-merge) · [See open bugs](#see-open-bugs)
-- [Docs and progress](#docs-and-progress): [A conversation becomes documentation](#a-conversation-becomes-documentation) · [What gets written, and when](#what-gets-written-and-when) · [See where the project stands](#see-where-the-project-stands)
+- [Docs and progress](#docs-and-progress): [A conversation becomes documentation](#a-conversation-becomes-documentation) · [What gets written, and when](#what-gets-written-and-when) · [See where the project stands](#see-where-the-project-stands) · [Load and reload the app](#load-and-reload-the-app)
 - [Agents](#agents): [Analyst](#analyst) · [Developer](#developer) · [Code reviewer](#code-reviewer) · [QA engineer](#qa-engineer) · [Use one agent on its own](#use-one-agent-on-its-own) · [Change how an agent works](#change-how-an-agent-works) · [Use an improved agent in all projects](#use-an-improved-agent-in-all-projects)
 - [Languages](#languages): [What is supported now](#what-is-supported-now) · [How an agent learns your stack](#how-an-agent-learns-your-stack) · [Add a language](#add-a-language)
 - [Teach the agents](#teach-the-agents): [From an article or best practices](#from-an-article-or-best-practices) · [A whole topic, such as Node.js](#a-whole-topic-such-as-nodejs) · [One rule you already know](#one-rule-you-already-know) · [From your own work](#from-your-own-work) · [Where a lesson belongs](#where-a-lesson-belongs) · [What makes a good lesson](#what-makes-a-good-lesson) · [Correct or remove a lesson](#correct-or-remove-a-lesson) · [Back up the packs](#back-up-the-packs)
@@ -44,6 +44,7 @@ You type to Claude in plain words or with a command. Blocks in this guide go in 
 | `/new-project` | Set up this workflow in an app, new or existing | Any folder |
 | `/feature` | Plan, build, check and finish a feature | A project that has the workflow |
 | `/bug` | Log a problem and get it fixed | A project that has the workflow |
+| `/env` | Show how to load or reload each part of the app: here, on staging, on production | A project that has the workflow |
 | `/improve-agents` | Teach the agents something new | Any folder |
 | `/app-workflow` | Show the framework's version, update it, or share an improved agent or process | Any folder |
 
@@ -77,6 +78,8 @@ You don't have to remember exact commands. Saying the same thing in your own wor
 | Report a bug | `/bug the export button stays disabled after an error` | [Report a bug](#report-a-bug) |
 | See open bugs | `/bug which bugs are open?` | [Open bugs](#see-open-bugs) |
 | Fix a typo quickly | `/bug typo in the header, fix it here` | [Fix a bug](#fix-it) |
+| **Launch and deploy** |  |  |
+| See how to load the app on staging or production | `/env staging` | [Load the app](#load-and-reload-the-app) |
 | **Languages and knowledge** |  |  |
 | Teach the agents an article | `/improve-agents https://example.com/article` | [From an article](#from-an-article-or-best-practices) |
 | Add a language, or refresh what agents know about it | `/improve-agents node` | [Add a language](#add-a-language) |
@@ -329,7 +332,7 @@ my-app/
   bugs/bugs.md           bugs that belong to no feature
   docs/                  requirements, contract, how the process works
   .claude/agents/        the agents, one file per role
-  .claude/skills/        the processes: /feature and /bug
+  .claude/skills/        the processes: /feature and /bug, and /env
 
 ~/.claude/
   skills/                /new-project, /improve-agents and /app-workflow
@@ -387,7 +390,7 @@ It ends with `ready` or with the number of required things that are missing.
 | File | What it is | Who changes it later |
 | --- | --- | --- |
 | `.claude/agents/feature-*.md` | The agents, one per role | Only the update |
-| `.claude/skills/feature/`, `bug/` | The processes | Only the update |
+| `.claude/skills/feature/`, `bug/`, `env/` | The commands | Only the update |
 | `docs/orchestration.md` | The whole process in detail | Only the update |
 | `scripts/docs-site.*`, `scripts/vendor/` | Builds a searchable page of your specs | Only the update |
 | `.claude/workflow-version` | The framework version this project has | Only the update |
@@ -406,6 +409,7 @@ A file that already exists is never overwritten.
 | `tasks.md` | `/feature plan` | Tasks, where to start reading, later the check results |
 | `bugs.md` | Review, QA and `/bug` | Empty at first, then every bug of the feature |
 | `bugs/B-017-export-button/` | `/bug` | Only if you attach something |
+| `docs/environment.md`, `scripts/rebuild-app.sh` | Agents | When the first work is ready, or at setup. `/env` shows the guide |
 | Code, tests, corrected documents | The developer, on a branch | Reach the main branch when you merge |
 | `docs.html`, `.worktrees/`, `.prs/` | Scripts and agents | Temporary, ignored by git |
 
@@ -504,7 +508,7 @@ Or run the script yourself:
 python3 ~/app-workflow/new-project.py ~/my-app --update
 ```
 
-It brings in the newest agents, `/feature`, `/bug`, the process document and the docs page. What you improved in them stays. Your `CLAUDE.md`, specs, bugs and backlog are not touched. It stops if one of the files it would replace has uncommitted changes. Knowledge packs need no update, because all projects read the same copy.
+It brings in the newest agents, `/feature`, `/bug`, `/env`, the process document and the docs page. What you improved in them stays. Your `CLAUDE.md`, specs, bugs and backlog are not touched. It stops if one of the files it would replace has uncommitted changes. Knowledge packs need no update, because all projects read the same copy.
 
 ## Build a feature
 
@@ -604,7 +608,7 @@ Dispatch needs a ready spec and a task list. If one is missing, Claude says whic
 2. **QA.** Starts only after the code review passes. It plans its tests from the spec and design and doesn't see the developer's or reviewer's reports.
 3. **Bigger findings go to a new session with more effort.** Coding starts at medium effort, and only what is sent back gets high.
 4. **Every fix starts again at code review,** because a fix is new code. Both must pass on the same commit.
-5. **The pull request opens** and you get the results.
+5. **The new version opens on your computer,** the pull request opens, and you get the results. See [Load and reload the app](#load-and-reload-the-app).
 
 | Reviewer says | Means | Goes back? |
 | --- | --- | --- |
@@ -791,6 +795,7 @@ You answer in the chat, and the answer goes into the right document as a fact ab
 | The developer builds it | Corrections to every document in the repo that the change makes untrue, on the same branch as the code | Your README, API description, architecture |
 | Review and QA check it | The result for each commit, and every wrong behaviour they find | `tasks.md`, `bugs.md` |
 | A bug is closed | The fix, its test, and the case the spec had missed | `bugs.md`, `spec.md` |
+| Work is ready for the first time, or a command changes | How to load, reload, check and undo each part, on each environment | `docs/environment.md`, `scripts/rebuild-app.sh` |
 
 Your own documents keep their place and format. For code that existed before, ask for [as-built specs](#a-project-that-already-has-code), which describe what the app does today.
 
@@ -811,6 +816,32 @@ Run it in the project's root folder, or ask Claude to. The files change with the
 | The whole project | The page above | Features from draft to done, bugs, backlog, and all documents with search |
 | What is happening right now | [`/feature status`](#feature-status-see-the-board) | Branches, checks and pull requests in every repo |
 | What it cost | [`scripts/session-cost.py`](#spend-fewer-tokens) | Sessions and cost for each branch |
+
+### Load and reload the app
+
+Finished work is loaded for you. When a feature passes its checks or a bug is fixed, the agent rebuilds the app on your computer, opens it and tells you where it is:
+
+```text
+Ready: 012 Export report (branch feature/012-export-report, not merged)
+Where: My App is open on this Mac, /Applications/My App.app
+Try:   File → Export, then cancel it. The button stays active
+Again: scripts/rebuild-app.sh .worktrees/app-012-export-report
+Back:  scripts/rebuild-app.sh   (the version on main)
+Live:  /env app production
+```
+
+- **A native app** gets its own script, `scripts/rebuild-app.sh`. It builds first, then asks the running app to quit, replaces it and opens the new one. A failed build leaves your app as it was.
+- **It asks first** when the change converts or deletes stored data. If "Safety" in Project facts forbids the run, you get the command instead.
+
+**Staging and production stay in your hands.** `/env` shows the exact commands, where to run each and why, how to check that it worked and how to undo it. Agents write them down but never run them.
+
+| You type | You get |
+| --- | --- |
+| `/env` | The guide, if it has one section. With several, a choice |
+| `/env staging` | Only the staging sections |
+| `/env backend production` | That one section |
+
+You don't write the guide. Agents create it from the project's build, deploy and CI files the first time work is ready, and correct it when a command changes. Until then `/env` says that nothing is created yet. To have it now, say "Create the environment guide". Commands nobody has tried are marked "Not tried yet". Secrets appear only by name.
 
 ## Agents
 
@@ -1124,6 +1155,7 @@ As of 28 December 2026:
 - Medium effort is based on Anthropic's published tests. On one past bug, medium and high cost the same and both fixed it.
 - `/improve-agents` hasn't been run on a real article or topic yet.
 - A workflow made for one task, and a step with an agent of your own, follow from how the files work. Nobody has tried them on a real task yet.
+- `/env`, the environment guide and the automatic rebuild are new in 1.2.0. The rebuild script was tried on a small Mac app made for the test, not yet on iOS, Android or a real project.
 - In a small test, the reviewer found a known type of problem in 3 of 3 runs with packs and 0 of 2 without. That is a good sign, not proof.
 - The installer was tested with an empty home folder on a Mac, not on Windows or Linux.
 

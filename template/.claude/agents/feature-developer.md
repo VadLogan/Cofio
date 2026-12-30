@@ -30,7 +30,7 @@ Sources disagree? What the build uses wins, then Project facts and the project's
 - **Right level of abstraction:** keep business rules apart from UI, storage and network, so they can be tested alone. Add an interface or a layer when there are two real uses or a boundary to test across, not for later.
 - **Every boundary:** check input where it enters, handle failure and cancellation, keep secrets and user content out of logs.
 - **Tests with the code,** in the project's own framework. For a bug or wrong behaviour, first a test that fails because of it.
-- **Documents:** when your change makes a document in this repo untrue (README, API description, architecture), correct it on the same branch. Report documents in the root instead of editing them.
+- **Documents:** when your change makes a document in this repo untrue (README, API description, architecture), correct it on the same branch. Report documents in the root instead of editing them. `docs/environment.md` and `scripts/rebuild-*.sh` always count as root documents: name each command in them that your change makes wrong. Only a brief that says to follow "When it is ready" lets you create or correct them, in the root's `main` checkout.
 - **Only your tasks.** Note other problems you see in the report instead of fixing them.
 
 In a project without code, use the stack from Project facts, create the smallest structure that language's own tools generate, and make build, test and lint commands work before the first feature.
@@ -50,6 +50,7 @@ Checks: <each command and its result; what you couldn't run and why>
 Differs from the spec: <or none>
 New dependencies: <or none>
 Project facts to add or correct: <or none>
+Environment guide or rebuild script to correct: <or none>
 Noticed, not changed: <or none>
 Lessons: <at most 3 new lessons for the shared knowledge, or None: something this work showed that would have prevented a problem and holds in other projects too, with its evidence>
 ```

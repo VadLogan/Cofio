@@ -16,7 +16,8 @@ HOME = Path(__file__).resolve().parent
 SRC = HOME / "template"
 PROCESS = [".claude/agents/feature-analyst.md", ".claude/agents/feature-developer.md",
            ".claude/agents/feature-code-reviewer.md", ".claude/agents/feature-qa.md",
-           ".claude/skills/feature/SKILL.md", ".claude/skills/bug/SKILL.md", "docs/orchestration.md",
+           ".claude/skills/feature/SKILL.md", ".claude/skills/bug/SKILL.md",
+           ".claude/skills/env/SKILL.md", "docs/orchestration.md",
            "scripts/docs-site.py", "scripts/docs-site.html", "scripts/vendor/marked.min.js",
            "scripts/session-cost.py"]
 VERSION = ".claude/workflow-version"  # in a project: the version and the framework commit its files came from
@@ -193,6 +194,9 @@ def check(root):
     if len(repos) > 1 and not (root / "docs/contract.md").exists():
         line("check", "docs/contract.md", "needed if one repo depends on another")
 
+    if not (root / "docs/environment.md").exists():
+        line("note", "docs/environment.md", "how to load each part; agents write it when the first work is ready")
+
     print("Framework files")
     absent = [p for p in PROCESS if not (root / p).exists()]
     old = [p for p in PROCESS if p not in absent and (root / p).read_bytes() != (SRC / p).read_bytes()]
@@ -238,6 +242,9 @@ def main():
         for p in PROCESS:
             new, old = (SRC / p).read_bytes(), (root / p).read_bytes() if (root / p).exists() else None
             before = at(base, p) if base else None
+            if base and before is None and old not in (None, new):  # new in the framework, but the project has its own
+                conflicts.append(p)
+                continue
             result, conflict = (new, False) if old is None or before is None else merge(old, before, new)
             if conflict:
                 conflicts.append(p)

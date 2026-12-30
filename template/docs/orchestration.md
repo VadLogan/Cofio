@@ -18,7 +18,8 @@ backlog.md                  ideas, not planned yet
 bugs/
   bugs.md                   inbox: bugs not related to any feature
   B-<NNN>-<slug>/           attachments of any bug, inbox or feature (screenshots, logs, videos)
-docs/                       requirements, implementation plan, contract.md, this file
+docs/                       requirements, implementation plan, contract.md, environment.md, this file
+scripts/rebuild-<tag>.sh    rebuilds and opens a native app
 features/
   <id>-<slug>/
     spec.md                 what and why, acceptance criteria, status
@@ -29,7 +30,7 @@ features/
   <id>-<slug>/              parent of a complex feature (see "Complex features")
     spec.md                 shared why, the split, order between sub-features
     <id>-<slug>/            sub-feature: same files as any feature
-.claude/skills/             /feature, /bug
+.claude/skills/             /feature, /bug, /env
 .claude/agents/             feature-analyst, feature-developer, feature-code-reviewer, feature-qa
 CLAUDE.md                   rules, and "Project facts": everything product-specific the skills and agents need
 ```
@@ -59,7 +60,7 @@ A new project starts with the first three; `/new-project` writes them from the i
 | File | Holds | Changed by |
 | --- | --- | --- |
 | `.claude/agents/feature-*.md` | the four agents | `--update`, or you: an update keeps your improvements, `/app-workflow share` sends them to all projects |
-| `.claude/skills/feature/`, `.claude/skills/bug/` | the commands | the same |
+| `.claude/skills/feature/`, `.claude/skills/bug/`, `.claude/skills/env/` | the commands | the same |
 | `docs/orchestration.md` | this document | the same |
 | `scripts/docs-site.py`, `.html`, `scripts/vendor/marked.min.js` | builds the searchable page | `--update` only |
 | `.claude/workflow-version` | the framework version this project has | `--update` only |
@@ -79,6 +80,7 @@ Setup never overwrites a file that exists.
 | `features/<id>-<slug>/tasks.md` | `/feature plan`, then `dispatch` and `review` | tasks, where to start reading, check results |
 | `features/<id>-<slug>/bugs.md` | `/feature new`, `/feature review`, `/bug` | empty at first, then every bug found in the feature |
 | `bugs/B-<NNN>-<slug>/` | `/bug` | only if you attach something |
+| `docs/environment.md`, `scripts/rebuild-<tag>.sh` | agents, see "Environment guide" | when the first work is ready, or at setup; corrected when a command changes |
 | Code, tests, corrected documents | the developer, on a branch | reach the main branch with a PR |
 | `docs.html`, `.worktrees/`, `.prs/` | scripts and agents | temporary, ignored by git |
 
@@ -236,6 +238,7 @@ new ──► analyst ⇄ owner ──► ready ──► plan ──► dispatc
 - Notes and matters of taste never send a branch back. After the third send-back of a repo the owner decides how to go on.
 - QA doesn't launch the app unless the owner allowed it for that run, because it can disturb the product they are using. What it couldn't test comes back as a short list of steps for the owner.
 - Bugs (`fix/` branches) keep their light path: failing test first, no analyst, code review or QA agent.
+- What passed is loaded on the owner's machine, and they are told where to find it ("When it is ready" under "Environment guide").
 
 ## Branches
 
@@ -282,6 +285,118 @@ Rules:
 5. PR in that repo; the root marks the row `fixed` with the PR and the regression test.
 
 A one-line fix (typo, constant) can be done directly from the root session, still on a `fix/` branch in the bug's repo and following that repo's `CLAUDE.md`.
+
+## Environment guide
+
+`docs/environment.md` tells the owner how to load and reload each part of the product, with exact commands. `/env` shows it. It lives on `main` like the specs, with the rebuild scripts, and is listed under "Documents" in Project facts.
+
+**Agents create it, nobody has to ask:** `/new-project` when there is something to launch, otherwise the first time work is ready (below).
+
+### Writing it
+
+Take the commands from the project's own files: manifests, build and deploy config, CI, scripts, readme. Ask the owner only what those don't say. Never invent a command, a host or a name; if something is unknown, write what is missing. One section per part and environment (`local`, `staging`, `production`), and none for an environment the project doesn't have:
+
+````markdown
+## Backend: production
+
+> Live users see this at once.
+
+**Load a new version**, in `my-app-api/`:
+
+```bash
+<command>
+```
+
+Why: <one line per command: what it does and why it is needed>
+
+**Reload the same version**, in <folder>:
+
+```bash
+<command>
+```
+
+Why: <one line>
+
+**Check it worked:** <a command and its expected answer, or what to look at>
+
+**Undo:** <command, or "No way back: ...">
+
+Not tried yet
+````
+
+- The heading is always `## <Part>: <environment>`, because `/env` looks for it.
+- An extension has its own sections and says whether it is loaded with its app or separately.
+- An app store release: the build and upload steps, and that review comes between upload and live.
+- Production always has the warning and "Undo".
+- Secrets appear by name, with where to find the value. Never the value.
+- `Not tried yet` stays until the owner says it worked, or an agent ran a local command and saw it work. Then it becomes `Worked on <date>`.
+
+**Agents never run a staging or production command,** also not to test the guide. The owner runs them.
+
+### Rebuild script for a native app
+
+For each part that is installed on a computer, phone, simulator or emulator, write `scripts/rebuild-<tag>.sh` in the root, with the project's real scheme, app ID and paths. The guide's `local` section uses it. macOS, as an example:
+
+```bash
+#!/bin/bash
+# Rebuilds My App, replaces the installed one and opens it. Local only.
+# scripts/rebuild-app.sh            from the main checkout
+# scripts/rebuild-app.sh <folder>   from another checkout, such as a feature's worktree
+set -euo pipefail
+cd "$(dirname "$0")/.."
+src="${1:-my-app}"
+name="My App"; id="com.example.myapp"; target="/Applications/$name.app"
+step=""; trap 'echo "Stopped at: $step" >&2' ERR
+
+step="build"  # first, so a failed build leaves the running app alone
+xcodebuild -project "$src/MyApp.xcodeproj" -scheme MyApp -configuration Release \
+  -derivedDataPath "$src/build" -quiet build
+built="$src/build/Build/Products/Release/$name.app"
+
+step="copy"  # beside the old one, so the swap below is quick
+rm -rf "$target.new"
+ditto "$built" "$target.new"
+
+step="quit the running app"  # asks it to quit, so it can save; never kills it
+if pgrep -xq "$name"; then
+  osascript -e "quit app id \"$id\""
+  for _ in {1..20}; do pgrep -xq "$name" || break; sleep 0.5; done
+  if pgrep -xq "$name"; then echo "$name is still open, perhaps with a question on screen" >&2; false; fi
+fi
+
+step="replace"
+rm -rf "$target"
+mv "$target.new" "$target"
+
+step="open"
+open "$target"
+echo "Ready: $target, built from $src"
+```
+
+- Same order on every platform: build, quit, replace, open. Stop at the first error and name the step.
+- An extension inside the app is rebuilt with it. Add a step to register it again only if this project needs one.
+- It never deletes the app's data, never uploads, and never touches staging or production.
+- Check it with `bash -n`, then by the first run below.
+
+### When it is ready
+
+Work is ready when a feature has passed code review and QA (a sub-feature: when it has landed on the parent branch), or a bug fix has passed its tests. Whoever finished it then does this without being asked: the root session for a feature, the session that fixed it for a bug.
+
+1. **Guide and script.** Create them if missing. Correct the rebuild script if the change made it wrong. Corrections to staging and production sections wait until the merge, because until then the old commands are the right ones.
+2. **Load it locally,** from the branch: a native app with `scripts/rebuild-<tag>.sh <worktree>`, another part with its `local` section. If a port is taken, use a free one; stop only what you started. Skip the parts the change doesn't touch.
+   **Ask first** if the change converts or deletes stored data, because the owner's real data would be opened by unmerged code. "Safety" in Project facts wins: if it forbids the run, give the command instead.
+3. **Tell the owner,** at the top of the report:
+
+```
+Ready: 012 Export report (branch feature/012-export-report, not merged)
+Where: My App is open on this Mac, /Applications/My App.app
+Try:   File → Export, then cancel it. The button stays active
+Again: scripts/rebuild-app.sh .worktrees/app-012-export-report
+Back:  scripts/rebuild-app.sh   (the version on main)
+Live:  /env app production
+```
+
+Say "ready" only after you saw it run. If it didn't, say which step failed, with the error. If a part can't be loaded on this machine, `Where` says so and names the command for the owner.
 
 ## Dispatching to agents
 

@@ -72,12 +72,13 @@ Start reading here: <files you found, with the functions that matter and their t
 4. For UI bugs, attach a screenshot before and after.
 5. Commit on this branch only and open a PR to main with "B-<NNN>" in the title.
    Name the regression test in the PR description.
+6. Follow "When it is ready" in <root>/docs/orchestration.md: load the fix on this machine and start your reply with its "Ready" block.
 If the fix turns out to need a contract or design change, stop and say so.
 ```
 
 The failing test comes first because it proves the bug is understood and keeps it from coming back. Where a test really isn't possible (pure layout, OS crash), the PR says why and shows the before/after screenshot instead.
 
-**Tiny fix — do it here.** For a typo, a constant or a one-line change, the user may say "fix it here". Still use a `fix/` worktree in `<repo path>`, follow its rules, run its tests, and commit there, never on `main`. Ask before pushing or opening the PR.
+**Tiny fix — do it here.** For a typo, a constant or a one-line change, the user may say "fix it here". Still use a `fix/` worktree in `<repo path>`, follow its rules, run its tests, and commit there, never on `main`. Ask before pushing or opening the PR. Then follow "When it is ready" in `docs/orchestration.md`.
 
 ## Close
 
@@ -86,7 +87,8 @@ When the PR is merged (merging is the user's call):
 2. **If the bug shows the spec was missing something, update the spec.** Add the missing acceptance criterion to the feature's `spec.md`, so the spec describes the feature as it really is and the next review catches a regression. Inconsistencies often end here.
 3. A fixed bug never reopens a `done` feature: the feature stays `done`.
 4. If the bug shows something that holds in other projects too, or an agent should have caught it, add a proposed lesson to `~/.claude/agent-knowledge/inbox.md`.
-5. Remove the worktree.
+5. Correct `docs/environment.md` if the fix changed how a part is loaded.
+6. Remove the worktree.
 
 ## Open bugs
 

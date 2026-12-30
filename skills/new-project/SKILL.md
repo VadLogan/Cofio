@@ -50,6 +50,7 @@ It creates the folders, skills, agents, `CLAUDE.md`, backlog and bug list, runs 
 - **`CLAUDE.md`, Project facts:** replace every `TODO`. `<source>/example-project-facts.md` shows the level of detail. Write only commands that exist, and run each test command once. Under "Documents" list every document an agent may need, and delete the example row. Correct the main branch and the code host if the script guessed wrong. For a project without code, write `After 001: <planned command>` under tests and QA. With several repos, also write the contract in `docs/contract.md`.
 - **Requirements:** if the project has none, write `docs/requirements.md`: why, who, the first version (for an existing app: what it does today and what comes next), out of scope, open questions. One page.
 - **`backlog.md`:** the first version split into features under MVP, in build order, later ideas under Later, and what the user ruled out under "Won't do".
+- **`docs/environment.md`:** if the project already has something to launch, write it and the rebuild scripts as "Environment guide" in its `docs/orchestration.md` says, and list it under "Documents". Otherwise skip it: agents write it when the first work is ready. `/env` shows it.
 
 If `~/.claude/agent-knowledge/` has no pack for the project's language or platform, offer to build one with `/improve-agents <name>`.
 

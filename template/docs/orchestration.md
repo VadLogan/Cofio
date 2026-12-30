@@ -62,7 +62,7 @@ A new project starts with the first three; `/new-project` writes them from the i
 | `.claude/agents/feature-*.md` | the four agents | `--update`, or you: an update keeps your improvements, `/app-workflow share` sends them to all projects |
 | `.claude/skills/feature/`, `.claude/skills/bug/`, `.claude/skills/env/` | the commands | the same |
 | `docs/orchestration.md` | this document | the same |
-| `scripts/docs-site.py`, `.html`, `scripts/vendor/marked.min.js` | builds the searchable page | `--update` only |
+| `scripts/docs-site.py`, `.html`, `scripts/vendor/marked.min.js` | builds the searchable page; `--status` prints every feature by state | `--update` only |
 | `.claude/workflow-version` | the framework version this project has | `--update` only |
 | `scripts/session-cost.py` | shows the cost per branch | `--update` only |
 | `CLAUDE.md` | rules and "Project facts" | you and the agents' reports |
@@ -189,7 +189,7 @@ main ── 023: Payments API ── 024: Checkout … ── 026: Refunds    fe
 3. **`/feature dispatch`**: for each touched repo, create the feature branch as a worktree and start a separate Claude Code session there with a short brief: link to the spec (and design), its tasks, where to start reading, what done means. Set status `in-progress`.
 4. **`/feature review`**: starts when an implementation session is done. The **code reviewer** checks the branch, then **QA** tests it. Whatever they find goes back to implementation, and the fix goes through both again. When both pass on the same commit, the PR opens (see "Checks by separate agents").
 5. **Merge** PRs in the order from `tasks.md` once the owner says so, delete the branches, set status `done`.
-6. **`/feature status`**: reads every `spec.md`, checks branches and PRs in the child repos, and shows the board.
+6. **`/feature status`**: lists every feature and backlog idea by state (`scripts/docs-site.py --status`), then checks branches and PRs in the child repos for the ones in progress.
 
 The skills live in `.claude/skills/feature/` and `.claude/skills/bug/`.
 
@@ -272,7 +272,7 @@ Rules:
 - Bugs found during `/feature review` are logged too, so the list shows all rework, not only bugs after release.
 - A bug that shows the spec was missing something adds that acceptance criterion to the spec.
 - A fixed bug never reopens a `done` feature; it has its own `fix/` branch and PR.
-- `/feature status` shows bug counts per feature.
+- `/feature status` shows the open bugs per feature, and the fixed ones too for work in progress.
 
 **As-built features.** A project that existed before this workflow gets specs written from its code (`Kind: as-built`), so bugs in what was built earlier have a home.
 

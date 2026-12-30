@@ -3,159 +3,328 @@
 <head>
 <meta charset="utf-8">
 <title>Agent workflow guide</title>
-<meta name="claude:search" content="A how-to guide for a feature and bug workflow run by four Claude Code agents: analyst, developer, code reviewer and QA. It covers setting up a project, building features, fixing bugs and teaching the agents from articles or documentation. A blue page with a clickable branch map, a side menu, copy buttons and full-text search. Also: manual, handbook, cheat sheet.">
+<meta name="claude:search" content="A how-to guide for a feature and bug workflow run by four Claude Code agents: analyst, developer, code reviewer and QA. It covers setting up a project, building features, fixing bugs and teaching the agents from articles or documentation. Dotted headlines, a clickable branch map with an example run, a side menu drawn as a route, dark and light themes, copy buttons and full-text search. Also: manual, handbook, cheat sheet.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{const t=localStorage.getItem('guide-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Onest:wght@400;500;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@100,900&family=Geist:wght@400..800&family=Geist+Mono:wght@400..700&display=swap">
 <style>
+/* the frame (header, side menu) and the paper (text) have their own colours; every agent has one, you are --fg */
 :root{color-scheme:light dark;
---bg:light-dark(#fff,#0c1130);--ink:light-dark(#0c1233,#edf0ff);--mute:light-dark(#525978,#aeb6dc);--line:light-dark(#d5d9ec,#2b3365);
---soft:light-dark(#edf0ff,#171f4e);--field:light-dark(#1f3fe0,#1a33b4);--link:light-dark(#1f3fe0,#a5b6ff);--hot:light-dark(#c9203f,#ff8fa3);--mark:light-dark(#ffd3da,#7a2340);
---mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+--bg:light-dark(#e8ebff,#0d0f2b);--fg:light-dark(#12142f,#f1f3ff);--dim:light-dark(#4a5082,#b0b7e3);--here:light-dark(#cdd4ff,#252a68);--wire:light-dark(#6a75d6,#6670c4);--grid:light-dark(#bcc4f3,#292e68);
+--paper:light-dark(#fff,#151840);--mute:light-dark(#4a4f7a,#b9c0ea);--line:light-dark(#dadef3,#30366f);--soft:light-dark(#eef0ff,#1f2456);--link:light-dark(#3547d8,#aab6ff);--go:light-dark(#4152f5,#4a5cff);
+--log:light-dark(#fff,#080a20);--back:light-dark(#bf2f25,#ff958a);--mark:light-dark(#ffe08a,#6b4d00);--focus:light-dark(#3547d8,#ffc94d);
+--an:light-dark(#f5b01e,#ffc94d);--de:light-dark(#14b4dc,#4de1ff);--re:light-dark(#a66bf5,#c79bff);--qa:light-dark(#1fc47c,#5cf2a5);
+--an-t:light-dark(#855600,#ffc94d);--de-t:light-dark(#006a88,#4de1ff);--re-t:light-dark(#7030c8,#c79bff);--qa-t:light-dark(#006e46,#5cf2a5);
+--mono:"Geist Mono",ui-monospace,Menlo,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:76px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Onest,system-ui,sans-serif;overflow-x:clip}
-a{color:var(--link);text-underline-offset:3px}
-button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+*,::before,::after{box-sizing:border-box}*{min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 Geist,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--link);text-underline-offset:4px}a:hover{color:var(--link)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 code,pre,kbd{font-family:var(--mono)}
-code{font-size:.88em;overflow-wrap:anywhere;background:var(--soft);padding:.1em .35em;border-radius:4px}
-.gut{padding-inline:max(16px,calc((100vw - 1240px)/2))}
+code{font-size:.92em;overflow-wrap:anywhere}
+.dots,h1,main h2{font-family:Doto,var(--mono);font-weight:900;font-variation-settings:"ROND" 100;letter-spacing:-.045em;word-spacing:-.22em}
+.go{background:var(--go);color:#fff;border-radius:10px;height:48px;padding:0 22px;font-weight:600;font-size:16px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
-/* top bar */
-.bar{position:sticky;top:0;z-index:5;background:var(--field);color:#fff;display:flex;gap:12px;align-items:center;height:60px}
-.bar b{font-weight:600;flex:1;white-space:nowrap}
-.bar button{border:0;border-radius:8px;height:44px;background:#ffffff26;color:#fff;padding:0 14px}
-.bar button:hover{background:#ffffff40}
-.bar :focus-visible,.hero :focus-visible{outline-color:#fff}
-#find{flex:0 1 380px;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left}
-kbd{font-size:13px;border:1px solid currentColor;border-radius:5px;padding:0 6px;opacity:.85;white-space:nowrap}
-#menu{display:none}
+/* side menu: the main line, a stop per chapter, a branch for the open one */
+.shell{display:grid;grid-template-columns:312px minmax(0,1fr)}
+.side{display:flex;flex-direction:column;position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden auto;scrollbar-width:none}
+.brand{padding:40px 24px 0}
+.brand .dots{font-size:34px;line-height:1;letter-spacing:-.04em;text-decoration:none;display:block;width:min-content}
+.brand p{margin:14px 0 8px;font-size:15px;line-height:22px;color:var(--dim);display:flex;gap:16px}.brand p a{color:var(--fg)}
+.find{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 24px 12px}
+.find div{position:relative}
+.find svg{position:absolute;left:14px;top:14px;fill:none;stroke:var(--dim);stroke-width:2;stroke-linecap:round;pointer-events:none}
+#find{width:100%;height:48px;padding:0 66px 0 44px;border:1px solid var(--wire);border-radius:10px;background:var(--bg);color:var(--fg);font:500 16px Geist,system-ui,sans-serif;appearance:none}
+#find::placeholder{color:var(--dim);opacity:1}
+#all{position:absolute;right:4px;top:4px;height:40px;padding:0 8px;color:var(--dim)}
+kbd{font-size:13px;border:1px solid currentColor;border-radius:5px;padding:1px 6px;white-space:nowrap}
+#theme{display:flex;gap:4px;height:44px;margin:0 24px;padding:3px;border:1px solid var(--wire);border-radius:10px}
+#theme button{flex:1;border-radius:7px;font-size:15px;font-weight:600;color:var(--dim)}
+#theme [aria-pressed=true]{background:var(--here);color:var(--fg)}
+.side>*{flex:none}
+nav{position:relative;padding:16px 12px 72px 0}.side>nav{flex:1 0 auto}
+.home.joined nav{margin-top:var(--turn,62px)}
+nav::before{content:"";position:absolute;left:34px;top:80px;bottom:0;width:4px;background:var(--fg)}
+#turn{display:none}
+.home.joined #turn{display:block;position:absolute;left:0;top:-28px;width:100%;height:120px;overflow:hidden;pointer-events:none;transform:translateY(calc(var(--up,0)*-1px));opacity:calc(1 - var(--up,0)/54)}
+#turn::before{content:"";position:absolute;left:34px;right:-60px;top:18px;height:160px;border:4px solid var(--fg);border-width:4px 0 0 4px;border-radius:42px 0 0 0}
+.grp{padding:20px 0 4px 66px;font-size:14px;line-height:20px;color:var(--dim)}
+nav a{position:relative;display:block;text-decoration:none}
+nav a::before{content:"";position:absolute;border:4px solid var(--fg);background:var(--bg);border-radius:50%}
+nav .ch{padding:8px 0 8px 66px;font-weight:600;line-height:28px}
+nav .ch::before{left:25px;top:11px;width:22px;height:22px}
+nav .on>.ch::before{background:var(--fg)}
+.pts{display:none;position:relative;padding:12px 0 30px}
+nav .on .pts,nav.hit .pts{display:block}
+.pts::before{content:"";position:absolute;left:72.5px;top:21px;bottom:35px;width:3px;background:var(--wire)}
+.pts svg{position:absolute;left:0;fill:none;stroke:var(--wire);stroke-width:3}
+.pts svg:first-child{top:-12px}.pts svg:last-child{bottom:0}
+.pts a{padding:7px 2px 7px 34px;margin-left:64px;border-radius:10px;font-size:15px;line-height:21px}
+.pts a::before{left:3px;top:10px;width:14px;height:14px;border-width:3px;border-color:var(--c,var(--wire));background:var(--c,var(--bg))}
+.pts [data-a]::before{border-radius:4px}
+.pts a[aria-current]{background:var(--here);font-weight:600}
+.pts a[aria-current]::before{border-color:var(--fg);background:var(--fg)}
+#none{position:relative;margin:0;padding:16px 8px 0 66px;font-size:15px;line-height:22px}
+#none button{margin-top:10px;text-align:left;font-weight:600;text-decoration:underline;text-decoration-color:var(--link);text-underline-offset:4px;min-height:44px}
+[data-a=an]{--c:var(--an)}[data-a=de]{--c:var(--de)}[data-a=re]{--c:var(--re)}[data-a=qa]{--c:var(--qa)}[data-a=you]{--c:var(--fg)}
+.bar{display:none}
 
-/* hero */
-.hero{background:var(--field);color:#fff;padding-block:clamp(20px,4vw,48px) 36px}
-.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0 0 14px}
-.hero>p{max-width:62ch;margin:0;font-size:18px}
-#map{position:relative;margin:26px 0 8px}
-#map svg{display:block;width:100%;overflow:visible}
-#map text{font:500 14px var(--mono)}
-#map button{position:absolute;background:none;border:0;color:#fff;font-weight:500;font-size:15px;line-height:1.2;padding:0;min-height:44px;display:flex;align-items:center;white-space:nowrap}
-#map button[aria-pressed=true]{font-weight:800}
-#stop{background:var(--bg);color:var(--ink);border-radius:12px;padding:20px 22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 28px}
-#stop h2{grid-column:1/-1;margin:0;font-size:22px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}
-#stop h3{margin:6px 0 2px;font-size:15px;color:var(--mute);font-weight:500}
-#stop p{margin:0}
-#stop button{border:0;background:var(--field);color:#fff;border-radius:8px;height:44px;padding:0 16px;font-size:15px;font-weight:600}
-#stop :focus-visible{outline-color:var(--hot)}
+/* chapter header */
+main{container-type:inline-size}
+main>section:not([hidden]){display:flex;flex-direction:column;min-height:100vh}
+.gut{padding-inline:clamp(16px,5cqi,56px)}
+.band{padding-block:42px 48px}
+h1,main h2{font-size:clamp(46px,6.9cqi,84px);line-height:.98;margin:0;text-wrap:balance}
+.band p,.hero>p{font-size:18.5px;line-height:1.55;margin:16px 0 0;max-width:68ch}
+.steps{display:flex;flex-wrap:wrap;gap:24px 0;margin-top:38px}
+.steps a{flex:1 1 200px;position:relative;padding:48px 12px 0 0;text-decoration:none;font-size:16px;line-height:24px;color:var(--dim)}
+.steps code{display:block;font-size:19px;line-height:26px;font-weight:600;color:var(--fg)}
+.steps a::before,.steps a::after{content:"";position:absolute;left:0}
+.steps a::before{right:0;top:15px;height:4px;background:linear-gradient(90deg,var(--c),var(--n))}
+.steps a:last-child::before{display:none}
+.steps a::after{top:0;width:34px;height:34px;border-radius:10px;background:var(--c);box-shadow:0 0 0 5px var(--bg)}
+.steps [data-a=you]::after{border-radius:50%}
+.steps a:hover::after{box-shadow:0 0 0 5px var(--bg),0 0 0 8px var(--c)}
 
-/* shell */
-.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:52px;align-items:start}
-nav{position:sticky;top:60px;max-height:calc(100vh - 60px);overflow-y:auto;padding:32px 6px 40px 0;font-size:15px}
-nav a{display:block;color:var(--ink);text-decoration:none;padding:7px 10px;border-radius:7px;line-height:1.35}
-nav a:hover{background:var(--soft)}
-nav>div>a{font-weight:600}
-nav div div{display:none;padding:0 0 8px 12px}
-nav .on div{display:block}
-nav div div a{color:var(--mute);padding-block:5px}
-nav a[aria-current]{background:var(--field);color:#fff}
-main{padding-block:8px 80px}
-section{padding-top:44px}
-section+section{margin-top:52px;border-top:4px solid var(--ink)}
-main h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;font-weight:800;letter-spacing:-.015em;margin:0 0 14px}
-main h3{font-size:21px;line-height:1.25;font-weight:600;margin:42px 0 10px}
-main h3 code{font-size:.95em;font-weight:600}
-main h4{font-size:16px;margin:24px 0 6px}
-main p,main ul,main ol,main dl{max-width:70ch;margin:0 0 14px}
-main li{margin-bottom:6px}
-main ul,main ol{padding-left:22px}
-.lead{font-size:18px}
+/* first page */
+.hero{padding-block:42px 0}
+.hero>p{font-size:18px;max-width:880px}
+#route{position:relative;margin:22px calc(clamp(16px,5cqi,56px)*-1) 0;overflow:hidden}
+#route::before,#lit{content:"";position:absolute;pointer-events:none;background-size:16px 16px}
+#route::before{inset:0;background-image:radial-gradient(circle at 8px 8px,var(--grid) 1.3px,transparent 1.8px);mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
+#lit{width:480px;height:480px;background-image:radial-gradient(circle at 8px 8px,var(--c) 1.8px,transparent 2.3px);mask-image:radial-gradient(closest-side,#000 10%,transparent)}
+#map{position:relative}
+#map svg.l{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke-linecap:round}
+#map button{position:absolute;height:97px;width:128px;margin:-66px 0 0 -64px;font-weight:600;line-height:24px}
+#map button span,.cap,#key span{padding:2px 8px;border-radius:6px;background:var(--bg)}
+#map button span{position:absolute;top:-2px;left:50%;transform:translateX(-50%);white-space:nowrap}
+#map i{position:absolute;left:35px;top:37px;width:58px;height:58px;border-radius:16px;background:var(--c);box-shadow:0 0 0 5px var(--bg);display:grid;place-items:center}
+#map [data-a=you] i{left:48px;top:50px;width:32px;height:32px;border-radius:50%}
+#map [aria-pressed=true] i{box-shadow:0 0 0 5px var(--bg),0 0 0 8px var(--c)}
+#map :focus-visible{outline:0}#map :focus-visible i{outline:3px solid var(--focus);outline-offset:11px}
+#map i svg{width:32px;fill:none;stroke:light-dark(#12142f,#0d0f2b);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.cap{position:absolute;font-size:15px;line-height:20px;color:var(--dim)}
+#key{position:absolute;z-index:1;top:188px;display:grid;gap:10px;font-size:15px;line-height:20px;margin-left:-8px;pointer-events:none}
+#key span{display:flex;align-items:center;gap:10px;justify-self:start}
+#key b{width:14px;height:14px;border-radius:4px;background:var(--c)}#key [data-a=you]{border-radius:50%}
+#map.tall button{height:52px;width:200px;margin:-26px 0 0 -29px;font-size:19px}
+#map.tall button span{top:12px;left:60px;transform:none}
+#map.tall i{left:5px;top:2px;width:48px;height:48px;border-radius:14px}#map.tall i svg{width:28px}
+#map.tall [data-a=you] i{left:14px;top:11px;width:30px;height:30px;border-radius:50%}
+.tall-key #key{position:relative;top:0;margin:4px 0 12px;padding-inline:clamp(16px,5cqi,56px)}
+#stop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px;padding-block:26px 60px}
+#stop h2{font:700 32px/40px Geist,system-ui,sans-serif;letter-spacing:-.02em;word-spacing:0;margin:0 0 14px}
+#stop dl{display:grid;grid-template-columns:1.15fr 1fr;gap:14px 32px;margin:0}#stop dl div:first-child{grid-column:1/-1}
+#stop dt{font-size:15px;line-height:22px;color:var(--dim)}#stop dd{margin:2px 0 0;line-height:26px}
+#log{border:1px solid var(--wire);border-radius:14px;background:var(--log);padding:16px 20px 20px;min-height:214px;margin-bottom:14px;font:15px/23px var(--mono)}
+#log p{margin:12px 0 0;display:grid;grid-template-columns:86px 1fr;gap:14px;overflow-wrap:anywhere}
+#log p:first-child{display:block;margin:0;font:14px/20px Geist,system-ui,sans-serif;color:var(--dim)}
+#log b{font-weight:600;color:var(--c)}
+
+/* paper */
+.paper{flex:1;background:var(--paper);border-radius:32px 0 0 0;padding-block:20px 64px;--dot:var(--paper)}
+.paper>*{max-width:1016px}
+.paper :is(p,ul,ol,dl,.note,.chat){max-width:608px;margin:0 0 16px}
+.paper ul{padding-left:20px}.paper li{margin-bottom:6px}
+.intro{padding-top:40px}.intro:empty{display:none}
+.pt{padding:44px 0 28px;border-top:1px solid var(--line)}
+.paper>.pt:first-child,.intro:empty+.pt{border-top:0;padding-top:40px}
+.pt::after{content:"";display:block;clear:both}
+.pt h3{font-size:30px;line-height:1.27;font-weight:700;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
+.pt h3 code{font-weight:600;letter-spacing:-.03em;color:var(--link)}
+.pt h3[data-a]::before{content:"";display:inline-block;width:.72em;height:.72em;border-radius:.2em;background:var(--c);margin-right:.45em}
+.pt h4{font-size:19px;line-height:28px;font-weight:600;margin:28px 0 8px}
+.paper #tasks{font-size:clamp(32px,4.1cqi,46px);line-height:1.13;letter-spacing:-.035em;margin-bottom:12px}
 .flash{animation:f 1.8s}@keyframes f{0%,60%{background:var(--mark)}}
 ::highlight(found){background:var(--mark)}
-
+/* numbered steps are stops on a line */
+.paper ol{list-style:none;padding:0}
+.paper ol>li{position:relative;padding:0 0 18px 40px;margin:0}
+.paper ol>li::before,.paper ol>li::after{content:"";position:absolute}
+.paper ol>li::before{left:9px;top:14px;bottom:-14px;width:4px;background:var(--fg)}
+.paper ol>li:last-child::before{display:none}
+.paper ol>li::after{left:0;top:3px;width:22px;height:22px;border:4px solid var(--fg);border-radius:50%;background:var(--dot)}
+.paper li ul{margin:6px 0 0}
+.paper ol.row{max-width:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:28px}
+.row b{display:block;font-size:18px;line-height:26px;font-weight:600;margin-bottom:6px}
+@container (min-width:760px){
+ .paper .row>li{padding:44px 0 0;color:var(--mute);font-size:16px;line-height:25px}.paper .row b{color:var(--fg)}
+ .paper .row>li::before{left:0;right:-40px;top:12px;bottom:auto;width:auto;height:4px}
+ .paper .row>li::after{top:0;width:28px;height:28px}
+}
 /* commands */
-.cmd{margin:0 0 16px;border-radius:10px;overflow:hidden;background:var(--soft);max-width:860px}
-.cmd div{display:flex;justify-content:space-between;align-items:center;padding:0 6px 0 16px;font-size:14px;color:var(--mute)}
-.cmd button{border:0;background:none;height:44px;padding:0 12px;border-radius:8px;color:var(--link);font-weight:600;font-size:14px}
-.cmd pre{margin:0;padding:0 16px 16px;overflow-x:auto;font-size:14.5px;line-height:1.55}
-.cmd.sh{background:light-dark(#0c1233,#050818);color:#edf0ff}.cmd.sh div{color:#aeb6dc}.cmd.sh button{color:#a5b6ff}
+.cmd{margin:0 0 18px;border-radius:14px;overflow:hidden;background:var(--soft);max-width:760px}
+.cmd div{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 0 18px;font-size:14px;line-height:20px;color:var(--mute)}
+.cmd button{height:44px;padding:0 12px;border-radius:10px;color:var(--link);font-weight:600;font-size:15px}
+.cmd pre{margin:0;padding:0 18px 18px;overflow-x:auto;font-size:15px;line-height:24px}
 .cmd pre:first-child{padding-top:16px}
-.wrap pre{white-space:pre-wrap;overflow-wrap:anywhere}
-
-/* tables */
-table{border-collapse:collapse;width:100%;margin:0 0 20px;font-size:15px;line-height:1.5}
-th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:8px 14px 8px 0;vertical-align:bottom}
-td{border-bottom:1px solid var(--line);padding:10px 14px 10px 0;vertical-align:top}
-.grp td{font-weight:600;padding-top:24px;border-bottom:2px solid var(--ink)}
-.note{background:var(--soft);border-radius:10px;padding:14px 18px;max-width:860px;margin:0 0 18px}
+.cmd b,#do code b{color:var(--link);font-weight:600}
+.cmd.say pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.cmd.sh{color-scheme:dark;background:#0a0c25;color:#f1f3ff;box-shadow:inset 0 0 0 1px #30366f}
+@container (min-width:1000px){.cmd.aside{float:right;width:360px;margin:0 0 18px 48px}}
+#do{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 56px;margin-top:36px}
+.paper #do h4{font-size:23px;line-height:32px;font-weight:700;margin:20px 0 12px}
+.paper #do ul{list-style:none;padding:0;max-width:none;margin-bottom:16px}
+#do li{display:flex;align-items:center;gap:12px;padding:11px 0;margin:0;border-top:1px solid var(--line);line-height:25px}
+#do li>div{flex:1}#do a{font-weight:600}#do code{display:block;color:var(--mute);line-height:24px}
+#do button{width:76px;height:44px;border-radius:10px;background:var(--soft);color:var(--link);font-weight:600;font-size:15px}
+/* tables, notes, conversation */
+table{clear:right;border-collapse:collapse;width:100%;margin:0 0 24px;font-size:16px;line-height:25px}
+th{text-align:left;font-weight:600;font-size:15px;border-bottom:2px solid var(--fg);padding:8px 16px 12px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:13px 16px 13px 0;vertical-align:top}
+tr:last-child td{border-bottom:0}
+td:first-child code{color:var(--link);font-weight:600}
+.grp-row td{font-weight:600;padding-top:28px;border-bottom:2px solid var(--fg)}
+.note{background:var(--soft);border-radius:14px;padding:16px 20px;font-size:16px;line-height:25px}
 .note p:last-child{margin:0}
-.warn{background:var(--mark)}
-
-/* example conversation */
-.chat{margin:0 0 20px;max-width:860px;display:grid;gap:10px}
-.chat p{margin:0;padding:12px 16px;border-radius:12px;max-width:88%;background:var(--soft);justify-self:start}
-.chat .you{background:var(--field);color:#fff;justify-self:end}
-.chat .you code{background:#ffffff26}
+.paper .chat{max-width:760px;display:grid;gap:10px}
+.chat p{margin:0;padding:12px 16px;border-radius:14px;max-width:88%;background:var(--soft);justify-self:start}
+.chat .you{background:var(--go);color:#fff;justify-self:end}
 .chat .did{background:none;padding:2px 0;color:var(--mute);font-size:15px;max-width:100%}
+.next{display:flex;flex-wrap:wrap;gap:16px;padding-top:40px;border-top:1px solid var(--line);margin-top:20px}
+.next a{flex:1 1 260px;padding:20px 24px;border-radius:14px;background:var(--soft);text-decoration:none;font-size:15px;line-height:22px}
+.next a+a,.next a:only-child{background:var(--go);color:#fff;text-align:right}
+.next b{display:block;font-size:20px;line-height:28px;font-weight:600}
+.next a:hover b{text-decoration:underline;text-underline-offset:4px}
 
-/* search */
-dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(680px,calc(100vw - 24px));max-height:min(78vh,680px);margin:9vh auto auto;border-radius:14px;box-shadow:0 24px 80px #0008}
+/* full-text search */
+dialog{border:1px solid var(--wire);padding:0;background:var(--paper);color:var(--fg);width:min(680px,calc(100vw - 24px));max-height:min(78vh,680px);margin:9vh auto auto;border-radius:14px;box-shadow:0 24px 80px #0008}
 dialog[open]{display:flex;flex-direction:column}
-dialog::backdrop{background:#050a2a99}
-#q{border:0;border-bottom:2px solid var(--line);background:none;color:inherit;font:500 18px Onest,system-ui,sans-serif;padding:18px 20px;width:100%;outline:0}
-#q:focus{border-color:var(--field)}
+dialog::backdrop{background:#05071cb3}
+#q{border:0;border-bottom:2px solid var(--line);border-radius:0;background:none;color:inherit;font:500 18px Geist,system-ui,sans-serif;padding:18px 20px;width:100%;outline:0}
+#q:focus{border-color:var(--link)}
 #hits{overflow-y:auto;padding:8px;margin:0;list-style:none;flex:1}
-#hits a{display:block;padding:10px 12px;border-radius:9px;color:inherit;text-decoration:none}
+#hits a{display:block;padding:10px 12px;border-radius:10px;color:inherit;text-decoration:none}
 #hits [aria-selected=true] a{background:var(--soft)}
-#hits b{font-weight:600}#hits small{font-size:14px;color:var(--mute);display:block;overflow-wrap:anywhere}
-#hits mark{background:var(--mark);color:inherit;border-radius:3px}
+#hits b{font-weight:600}#hits small{font-size:14px;line-height:21px;color:var(--mute);display:block;overflow-wrap:anywhere}
+mark{background:var(--mark);color:inherit;border-radius:3px}
 .keys{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 20px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 
-@media(max-width:900px){
- #menu{display:block}
+@container (max-width:860px){#stop{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:700px){#do{grid-template-columns:minmax(0,1fr)}.paper ol.row{display:block}}
+@media(max-width:1000px){
+ html{scroll-padding-top:84px}
  .shell{display:block}
- nav{display:none;position:fixed;inset:60px 0 0;max-height:none;z-index:4;background:var(--bg);padding:16px}
- nav.open{display:block}
- nav a,nav div div a{padding-block:11px}
+ .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5;height:68px;padding:0 16px;background:var(--bg)}
+ .bar b{font-size:18px;font-weight:600}.bar .go{height:44px;padding:0 18px}
+ .side{display:none;position:fixed;inset:68px 0 0;height:auto;z-index:4;background:var(--bg);overscroll-behavior:contain}
+ .side.open{display:flex}#all{display:none}#find{padding-right:14px}
+ .brand .dots,.home.joined #turn{display:none}.brand{padding:0 16px}.brand p{margin:0 0 4px}
+ .find{padding-inline:16px}#theme{margin-inline:16px}
+ .home.joined nav{margin-top:0}
+ .pts a{padding-block:11.5px}.pts a::before{top:15px}
+ main>section:not([hidden]){min-height:calc(100vh - 68px)}
+ .band,.hero{padding-top:22px}
 }
+@media(min-width:1001px){.home.joined nav::before{top:20px}}
 @media(max-width:600px){
- .bar b{display:none}.bar{gap:8px}#find{flex:1}#find kbd{display:none}
- #stop{grid-template-columns:minmax(0,1fr)}
- table{font-size:15px}
+ h1{font-size:min(54px,15vw);line-height:.93}main h2{font-size:min(48px,13.4vw)}
+ .hero>p,.band p{font-size:17px;line-height:26px}
+ .paper{border-radius:24px 0 0 0}
+ #stop{padding-block:20px 32px}#stop h2{font-size:26px;line-height:32px}#stop .go{width:100%}#log{font-size:14px}
+ .pt h3{font-size:26px}
+ .steps a{flex-basis:100%;padding:2px 0 14px 54px;min-height:64px}
+ .steps a::before{left:15px;right:auto;top:17px;bottom:-24px;height:auto;width:4px;background:linear-gradient(var(--c),var(--n))}.steps{gap:12px 0}
  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}
  .stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}
- .stack .grp td{padding:14px 0 0}.stack .grp td::before{display:none}
- .stack td:empty{display:none}
+ .stack .grp-row td{padding:14px 0 0}.stack .grp-row td::before{display:none}
+ .stack td:empty{display:none}.stack tr:last-child{border:0}.stack{margin-bottom:12px}
  .chat p{max-width:96%}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash{animation:none;background:var(--mark)}}
+@media print{:root,:root[data-theme]{color-scheme:light}.side,.bar,.next,.cmd button,#do button,#lit,#route::before,#play{display:none!important}.shell{display:block}main>section{display:block!important;content-visibility:visible!important}}
 </style>
 </head>
-<body>
+<body class="home">
 
-<header class="bar gut">
-  <button id="menu" aria-expanded="false" aria-controls="nav">Contents</button>
-  <b>Agent workflow guide</b>
-  <button id="find" aria-haspopup="dialog"><span>Search the guide</span><kbd>⌘ K</kbd></button>
-</header>
+<div class="bar"><b>Agent workflow guide</b><button type="button" class="go" id="menu" aria-expanded="false" aria-controls="side">Contents</button></div>
 
-<div class="hero gut">
-  <h1>You decide, four agents do the work</h1>
-  <p>Describe what you want. An analyst questions it, a developer builds it, a reviewer checks the code and QA tests the result. You answer questions, say when the spec is ready, and merge.</p>
-  <div id="map" role="group" aria-label="The route of a feature from idea to merge. Pick a stop to see what happens there."></div>
-  <div id="stop" aria-live="polite"></div>
-</div>
-
-<div class="shell gut">
-<nav id="nav" aria-label="Contents"></nav>
+<div class="shell">
+<aside class="side" id="side">
+  <div class="brand"><a class="dots" href="#start">Agent workflow guide</a>
+  <p><span>Version 1.1.0</span><a href="https://github.com/VadLogan/ai-framework">Source on GitHub</a></p></div>
+  <div class="find"><div>
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5L18 18"/></svg>
+    <input id="find" type="search" placeholder="Find in the guide" aria-label="Find a heading in the guide" autocomplete="off" spellcheck="false">
+    <button type="button" id="all" aria-haspopup="dialog" aria-label="Search the full text"><kbd>⌘ K</kbd></button>
+  </div></div>
+  <div id="theme" role="group" aria-label="Theme"><button type="button" value="dark">Dark</button><button type="button" value="light">Light</button></div>
+  <nav id="nav" aria-label="Contents"></nav>
+</aside>
 <main>
 
-<section id="start" data-nav="Start here">
-<h2>Start here</h2>
-<p class="lead">You type to Claude in plain words or with four commands. In this guide, light blue blocks go in Claude's message box and dark blocks go in Terminal.</p>
+<section id="start" data-nav="Start here" data-group="Get started">
+<div class="hero gut">
+  <h1>You decide,<br>four agents do the work</h1>
+  <p>Describe what you want. An analyst questions it, a developer builds it, a reviewer checks the code and QA tests the result. You answer questions, say when the spec is ready, and merge.</p>
+  <div id="route">
+    <div id="lit"></div>
+    <div id="key"><span><b data-a="you"></b>You decide here</span><span><b data-a="an"></b><b data-a="de"></b><b data-a="re"></b><b data-a="qa"></b>An agent works here</span></div>
+    <div id="map" role="group" aria-label="The route of a feature from idea to merge. Pick a stop to see what happens there."></div>
+  </div>
+  <div id="stop"><div aria-live="polite" id="what"></div><div><div id="log"></div><button type="button" class="go" id="play">Play the run</button></div></div>
+</div>
+<div class="paper gut">
+<div class="pt">
+<h3 id="tasks" data-k="how do i cheat sheet cheatsheet what to type">What do you want to do?</h3>
+<p>You don't have to remember exact commands. Saying the same thing in your own words works too.</p>
+<div id="do">
+<div>
+<h4>Projects</h4>
+<ul>
+<li><div><a href="#install">Install the framework</a><code><b>python3</b> ~/app-workflow/install.py</code></div></li>
+<li><div><a href="#new-project">Start an app from scratch</a><code><b>/new-project</b></code></div></li>
+<li><div><a href="#existing-project">Add the workflow to an app I already have</a><code><b>/new-project</b> ~/my-app</code></div></li>
+<li><div><a href="#update-project">Get the newest agents and commands in another app</a><code><b>/new-project</b> update ~/my-app</code></div></li>
+</ul>
+<h4>Agent knowledge</h4>
+<ul>
+<li><div><a href="#learn-article">Teach the agents an article</a><code><b>/improve-agents</b> https://example.com/article</code></div></li>
+<li><div><a href="#learn-topic">Add or refresh Node.js knowledge</a><code><b>/improve-agents</b> node</code></div></li>
+<li><div><a href="#learn-one">Add one rule I know</a><code><b>/improve-agents</b> node: always set a timeout on fetch</code></div></li>
+<li><div><a href="#learn-work">Decide on what the agents learned</a><code><b>/improve-agents</b></code></div></li>
+</ul>
+</div>
+<div>
+<h4>Features</h4>
+<ul>
+<li><div><a href="#feature-new">Start a new feature</a><code><b>/feature</b> new export reports to CSV</code></div></li>
+<li><div><a href="#feature-list">Continue a feature</a><code><b>/feature</b> 012</code></div></li>
+<li><div><a href="#feature-status">See what is in progress</a><code><b>/feature</b> status</code></div></li>
+<li><div><a href="#feature-dispatch">Start coding a ready spec</a><code><b>/feature</b> plan 012, then dispatch it</code></div></li>
+<li><div><a href="#feature-review">Check finished code</a><code><b>/feature</b> review 012</code></div></li>
+<li><div><a href="#backlog">Save an idea for later</a><code>Add to the backlog: dark mode for reports</code></div></li>
+</ul>
+<h4>Bugs</h4>
+<ul>
+<li><div><a href="#bug-report">Report a bug</a><code><b>/bug</b> the export button stays disabled after an error</code></div></li>
+<li><div><a href="#bug-open">See open bugs</a><code><b>/bug</b> which bugs are open?</code></div></li>
+<li><div><a href="#bug-fix">Fix a typo quickly</a><code><b>/bug</b> typo in the header, fix it here</code></div></li>
+</ul>
+</div>
+</div>
+</div>
 
-<table class="stack" data-k="commands overview shortcuts">
+<div class="pt">
+<h3 id="first-time" data-k="quick start begin tutorial first five minutes">Your first time</h3>
+<ol class="row">
+<li><b>Open Claude Code in the project's root folder</b> The <code>/feature</code> and <code>/bug</code> commands load from there, so they are missing if you open a subfolder.</li>
+<li><b>Look at what exists</b> Type <code>/feature</code>. You get a numbered list of features, newest first.</li>
+<li><b>Pick a number or describe an idea</b> Claude loads that feature and starts its next step, or starts a new spec.</li>
+</ol>
+<p>No project has the workflow yet? Begin with <a href="#new-project">a new project</a> or <a href="#existing-project">a project that already has code</a>.</p>
+</div>
+
+<div class="pt">
+<h3 id="commands" data-k="commands overview shortcuts">The five commands</h3>
+<p>You type to Claude in plain words or with five commands. Every block with a command says where it goes: Claude's message box or Terminal.</p>
+<table class="stack">
 <thead><tr><th>Command</th><th>What it's for</th><th>Where it works</th></tr></thead>
 <tbody>
 <tr><td><code>/new-project</code></td><td>Set up this workflow in an app, new or existing</td><td>Any folder</td></tr>
@@ -164,48 +333,17 @@ dialog::backdrop{background:#050a2a99}
 <tr><td><code>/improve-agents</code></td><td>Teach the agents something new</td><td>Any folder</td></tr>
 <tr><td><code>/app-workflow</code></td><td>Show the framework's version, update it, or share an improved agent</td><td>Any folder</td></tr>
 </tbody></table>
-
-<h3 id="first-time" data-k="quick start begin tutorial first five minutes">Your first time</h3>
-<ol>
-<li><b>Open Claude Code in the project's root folder.</b> The <code>/feature</code> and <code>/bug</code> commands load from there, so they are missing if you open a subfolder.</li>
-<li><b>Look at what exists.</b> Type <code>/feature</code>. You get a numbered list of features, newest first.</li>
-<li><b>Pick a number or describe an idea.</b> Claude loads that feature and starts its next step, or starts a new spec.</li>
-</ol>
-<p>No project has the workflow yet? Begin with <a href="#new-project">a new project</a> or <a href="#existing-project">a project that already has code</a>.</p>
-
-<h3 id="tasks" data-k="how do i cheat sheet cheatsheet what to type">What do you want to do?</h3>
-<p>You don't have to remember exact commands. Saying the same thing in your own words works too.</p>
-<table class="stack" id="do">
-<thead><tr><th>I want to</th><th>Type this to Claude</th><th>Details</th></tr></thead>
-<tbody>
-<tr class="grp"><td colspan="3">Projects</td></tr>
-<tr><td>Install the framework</td><td><code>install.py</code></td><td><a href="#install">Install</a></td></tr>
-<tr><td>Start an app from scratch</td><td><code>/new-project</code></td><td><a href="#new-project">New project</a></td></tr>
-<tr><td>Add the workflow to an app I already have</td><td><code>/new-project ~/my-app</code></td><td><a href="#existing-project">Existing project</a></td></tr>
-<tr><td>Get the newest agents and commands in another app</td><td><code>/new-project update ~/my-app</code></td><td><a href="#update-project">Update</a></td></tr>
-<tr class="grp"><td colspan="3">Features</td></tr>
-<tr><td>Start a new feature</td><td><code>/feature new export reports to CSV</code></td><td><a href="#feature-new">Write the spec</a></td></tr>
-<tr><td>Continue a feature</td><td><code>/feature 012</code></td><td><a href="#feature-list">Pick a feature</a></td></tr>
-<tr><td>See what is in progress</td><td><code>/feature status</code></td><td><a href="#feature-status">Status board</a></td></tr>
-<tr><td>Start coding a ready spec</td><td><code>/feature plan 012, then dispatch it</code></td><td><a href="#feature-dispatch">Dispatch</a></td></tr>
-<tr><td>Check finished code</td><td><code>/feature review 012</code></td><td><a href="#feature-review">Review</a></td></tr>
-<tr><td>Save an idea for later</td><td><code>Add to the backlog: dark mode for reports</code></td><td><a href="#backlog">Backlog</a></td></tr>
-<tr class="grp"><td colspan="3">Bugs</td></tr>
-<tr><td>Report a bug</td><td><code>/bug the export button stays disabled after an error</code></td><td><a href="#bug-report">Report a bug</a></td></tr>
-<tr><td>See open bugs</td><td><code>/bug which bugs are open?</code></td><td><a href="#bug-open">Open bugs</a></td></tr>
-<tr><td>Fix a typo quickly</td><td><code>/bug typo in the header, fix it here</code></td><td><a href="#bug-fix">Fix a bug</a></td></tr>
-<tr class="grp"><td colspan="3">Agent knowledge</td></tr>
-<tr><td>Teach the agents an article</td><td><code>/improve-agents https://example.com/article</code></td><td><a href="#learn-article">From an article</a></td></tr>
-<tr><td>Add or refresh Node.js knowledge</td><td><code>/improve-agents node</code></td><td><a href="#learn-topic">A whole topic</a></td></tr>
-<tr><td>Add one rule I know</td><td><code>/improve-agents node: always set a timeout on fetch</code></td><td><a href="#learn-one">One rule</a></td></tr>
-<tr><td>Decide on what the agents learned</td><td><code>/improve-agents</code></td><td><a href="#learn-work">From your work</a></td></tr>
-</tbody></table>
+</div>
+</div>
 </section>
 
 <section id="installation" data-nav="Install">
+<div class="band gut">
 <h2>Install</h2>
-<p class="lead">Install once per computer, then set up each project. It takes one command and a new session.</p>
-
+<p>Install once per computer, then set up each project. It takes one command and a new session.</p>
+</div>
+<div class="paper gut">
+<div class="pt">
 <h3 id="needs" data-k="requirements prerequisites install gh github python git">What you need first</h3>
 <ul>
 <li><b>Claude Code</b>, best in the desktop app. There Claude can start the coding sessions by itself. In a terminal it gives you the command to start each one.</li>
@@ -215,7 +353,9 @@ dialog::backdrop{background:#050a2a99}
 </ul>
 <div class="cmd sh"><pre>brew install gh
 gh auth login</pre></div>
+</div>
 
+<div class="pt">
 <h3 id="install" data-k="installation setup install framework download get started steps">Install the framework</h3>
 <ol>
 <li><b>Get the folder.</b> The framework lives in <code>~/app-workflow</code>. On this Mac it's already there.</li>
@@ -225,20 +365,26 @@ gh auth login</pre></div>
 <li><b>Set up a project:</b> <a href="#new-project">a new one</a> or <a href="#existing-project">one that already has code</a>.</li>
 </ol>
 <p>The installer adds <code>/new-project</code>, <code>/improve-agents</code> and <code>/app-workflow</code> to <code>~/.claude/skills/</code>, and the knowledge packs to <code>~/.claude/agent-knowledge/</code>. It doesn't touch your projects.</p>
+</div>
 
+<div class="pt">
 <h3 id="install-check" data-k="verify installed works test installation">Check that it worked</h3>
 <p>Type <code>/new</code> in a new session. <code>/new-project</code> should be in the list. <code>/feature</code> and <code>/bug</code> appear only inside a project that is set up.</p>
+</div>
 
+<div class="pt">
 <h3 id="install-other" data-k="another computer second mac move clone github copy team">Install on another computer</h3>
 <p>Copy the <code>app-workflow</code> folder to your home folder there and run the installer. If you put the framework in a git repo online, clone it instead:</p>
 <div class="cmd sh"><pre>git clone &lt;address of your repo&gt; ~/app-workflow
 python3 ~/app-workflow/install.py</pre></div>
 <p>To take along what your agents have learned, copy <code>~/.claude/agent-knowledge/</code> too, before you run the installer. It keeps packs that are already there.</p>
+</div>
 
+<div class="pt">
 <h3 id="install-update" data-k="version upgrade newer latest version update framework repository check move folder">See the version and update</h3>
-<div class="cmd say"><pre>/app-workflow</pre></div>
+<div class="cmd say"><pre><b>/app-workflow</b></pre></div>
 <p>Shows the installed version, the newest one in the repository, the version this project has, and what is new. It changes nothing.</p>
-<div class="cmd say"><pre>/app-workflow update</pre></div>
+<div class="cmd say"><pre><b>/app-workflow</b> update</pre></div>
 <p>Gets the newest version and installs it. Then Claude offers to update the project you're in. <a href="#update-project">Update other projects</a> one by one, and open a new session so changed commands load.</p>
 <p>The same from Terminal:</p>
 <div class="cmd sh"><pre>python3 ~/app-workflow/workflow.py
@@ -251,16 +397,553 @@ python3 ~/app-workflow/workflow.py update</pre></div>
 <tr><td>Both sides have new commits</td><td>Ask Claude to combine them, or run the command it shows</td></tr>
 <tr><td>Other skills with these names</td><td>Nothing was installed. Look at the files it lists, and use <code>install.py --force</code> only if they can be replaced</td></tr>
 </tbody></table>
-<p>To release your own version, raise the number in <code>template/.claude/workflow-version</code>, commit and push. If you move the folder, run <code>install.py</code> again.</p>
+<p>To release your own version, raise the number in <code>template/.claude/workflow-version</code> and in the menu of <code>guide.html</code>, commit and push. If you move the folder, run <code>install.py</code> again.</p>
+</div>
 
+<div class="pt">
 <h3 id="uninstall" data-k="uninstall delete remove framework">Remove it</h3>
 <p>Delete <code>new-project</code>, <code>improve-agents</code> and <code>app-workflow</code> from <code>~/.claude/skills/</code>, then the <code>app-workflow</code> folder. Projects that are set up keep working, because they have their own copy of the agents and commands. Keep <code>~/.claude/agent-knowledge/</code>, their agents read it.</p>
+</div>
+</div>
 </section>
 
-<section id="how" data-nav="How it works">
-<h2>How it works</h2>
-<p class="lead">The project folder holds the decisions as text files. Agents read those files, so any session can continue where another one stopped.</p>
+<section id="setup" data-nav="Set up a project">
+<div class="band gut">
+<h2>Set up a project</h2>
+<p><code>/new-project</code> asks a few questions, creates the files and starts feature 001 with you.</p>
+</div>
+<div class="paper gut">
+<div class="pt">
+<h3 id="new-project" data-k="from scratch start app create init greenfield">A new project from scratch</h3>
+<div class="cmd say aside"><pre><b>/new-project</b></pre></div>
+<ol>
+<li><b>Answer the interview.</b> What it is and for whom, what the first version must do, what is out of scope, the folder, and the language or framework. No preference? Claude recommends one and says why.</li>
+<li><b>Check the summary.</b> Name, folder, repos, stack, first version. Nothing is created before your yes.</li>
+<li><b>Claude sets it up.</b> It creates the folders, agents, commands and backlog, then fills in the Project facts and <code>docs/requirements.md</code> from your answers.</li>
+<li><b>Look at the backlog.</b> The first version is already split into features, in build order.</li>
+<li><b>Start feature 001.</b> This is the thinnest version that runs from end to end: a skeleton, one real screen or command, and a test command.</li>
+</ol>
+<div class="note"><p><b>Open a new session in the new folder before you dispatch.</b> <code>/feature</code> and the agents load when a session starts in that folder.</p></div>
+</div>
 
+<div class="pt">
+<h3 id="existing-project" data-k="already in development legacy old codebase brownfield add to repo">A project that already has code</h3>
+<div class="cmd say aside"><pre><b>/new-project</b> ~/my-app</pre></div>
+<ol>
+<li><b>Claude looks first and changes nothing.</b> It reads your documents, code, tests and settings and gives you three lists: found, assumed and unknown.</li>
+<li><b>You confirm the assumptions</b> in one go and answer only the unknowns. If your documents and code disagree, you see both sides and choose.</li>
+<li><b>Your documents stay where and as they are.</b> Claude lists them in Project facts with when to read each. If you have a <code>CLAUDE.md</code>, it stays yours: Claude shows what it wants to add and which of your rules conflict, and merges after your yes.</li>
+<li><b>Say yes or no to as-built specs.</b> These are short specs of what the app does today, so later bugs have a feature to belong to. You can start with the parts you change most.</li>
+<li><b>Work as usual</b> with <code>/feature</code> and <code>/bug</code>.</li>
+</ol>
+<div class="note"><p><b>The main branch can have any name.</b> Setup finds it and writes it into Project facts. Check that line if your team merges into <code>develop</code> or similar.</p></div>
+</div>
+
+<div class="pt">
+<h3 id="missing-docs" data-k="no documentation requirements unknown incomplete">When documents are missing</h3>
+<p>Claude tells you which ones block the first feature and writes those with you.</p>
+<table class="stack">
+<thead><tr><th>Missing</th><th>Blocks?</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td>Requirements</td><td>Yes</td><td>Claude writes one page from your answers. Unknown things go under open questions</td></tr>
+<tr><td>Test command</td><td>Yes</td><td>Claude looks for one and runs it. If there are no tests, the first feature adds them, because QA depends on it</td></tr>
+<tr><td>Safety rules</td><td>Yes</td><td>You say what agents must never touch, such as a live database</td></tr>
+<tr><td>API or format description</td><td>With several repos</td><td>Claude writes <code>docs/contract.md</code> from the code, you check it</td></tr>
+<tr><td>Design</td><td>For new screens</td><td>Existing screens need none</td></tr>
+<tr><td>Architecture</td><td>No</td><td>Agents follow the existing code</td></tr>
+<tr><td>Specs of old features</td><td>No</td><td>Ask for as-built specs, for all or for one part</td></tr>
+</tbody></table>
+</div>
+
+<div class="pt">
+<h3 id="repos" data-k="monorepo multiple repositories frontend backend api one repo several">One repo or several</h3>
+<p>Choose one repo unless parts are released separately or depend on each other through an API or a file format. With several, the root folder holds only text files and each part is its own git repo inside it.</p>
+<table class="stack">
+<thead><tr><th></th><th>One repo</th><th>Several repos</th></tr></thead>
+<tbody>
+<tr><td>Root folder</td><td>Is the code repo</td><td>Holds specs, bugs and docs only</td></tr>
+<tr><td>Contract</td><td>Usually none</td><td><code>docs/contract.md</code>, always changed first</td></tr>
+<tr><td>A feature gives you</td><td>One pull request</td><td>One per repo it touches</td></tr>
+</tbody></table>
+</div>
+
+<div class="pt">
+<h3 id="project-facts" data-k="claude.md configure customize language stack tests safety">Fill in Project facts well</h3>
+<p>This section of <code>CLAUDE.md</code> has the biggest effect on quality. Every agent reads it first. Claude writes the first version; check these parts yourself:</p>
+<table class="stack">
+<thead><tr><th>Part</th><th>What to write</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Product</td><td>One sentence: what it is, for whom</td><td>Invoicer: a web app where freelancers send invoices</td></tr>
+<tr><td>Repos</td><td>Tag, folder, what it owns, test command</td><td><code>api</code>, <code>invoicer-api/</code>, REST API, <code>npm test</code></td></tr>
+<tr><td>Main branch, code host</td><td>Where pull requests go</td><td>Main branch: <code>develop</code>. Code host: GitLab</td></tr>
+<tr><td>Documents</td><td>Each document, where it is and when to read it</td><td><code>docs/architecture.md</code>, read it when a new module is added</td></tr>
+<tr><td>Contract</td><td>What one repo gives another, and the order of changes</td><td>REST API in <code>docs/contract.md</code>. Order: contract, api, web</td></tr>
+<tr><td>Bugs</td><td>Which repos have bugs, and the best way to report one</td><td>Both. Best report: request id and time</td></tr>
+<tr><td>Design</td><td>What needs a design, where designs are made</td><td>Every new screen in <code>web</code></td></tr>
+<tr><td>Stack and review points</td><td>Versions and where they are set, type check and audit commands, real data sizes</td><td>Node.js version in <code>.nvmrc</code>. Up to 50,000 invoices per customer</td></tr>
+<tr><td>Safety</td><td>What an agent must never run, stop, read or change</td><td>Never use the production database. Tests use <code>.env.test</code></td></tr>
+<tr><td>How QA tests</td><td>For each part: how to run it and see the result</td><td>API: start it on port 4001 and call it with <code>curl</code></td></tr>
+</tbody></table>
+<p>Write only commands that work today. An agent will run them exactly as written.</p>
+</div>
+
+<div class="pt">
+<h3 id="update-project" data-k="upgrade newest version sync copy process other project">Bring a project up to date</h3>
+<p>The newest agents and commands live in <code>~/app-workflow/template/</code>. An improvement made in a project gets there with <a href="#share">a pull request</a>.</p>
+<div class="cmd say"><pre><b>/new-project</b> update ~/my-app</pre></div>
+<p>Or run the script yourself:</p>
+<div class="cmd sh"><pre>python3 ~/app-workflow/new-project.py ~/my-app --update</pre></div>
+<p>It brings in the newest agents, <code>/feature</code>, <code>/bug</code>, the process document and the docs page. What you improved in them stays. Your <code>CLAUDE.md</code>, specs, bugs and backlog are not touched. It stops if one of the files it would replace has uncommitted changes. Knowledge packs need no update, because all projects read the same copy.</p>
+</div>
+</div>
+</section>
+
+<section id="features" data-nav="Build a feature" data-group="Every day">
+<div class="band gut">
+<h2>Build a feature</h2>
+<p>Four steps take a feature from idea to pull request: <code>new</code>, <code>plan</code>, <code>dispatch</code> and <code>review</code>. The review starts by itself when the code is done.</p>
+<div class="steps">
+<a href="#feature-new" data-a="an" style="--n:var(--fg)"><code>new</code>Write the spec</a>
+<a href="#feature-plan" data-a="you" style="--n:var(--de)"><code>plan</code>Split the work</a>
+<a href="#feature-dispatch" data-a="de" style="--n:var(--re)"><code>dispatch</code>Start coding</a>
+<a href="#feature-review" data-a="re"><code>review</code>Code review, then QA</a>
+</div>
+</div>
+<div class="paper gut">
+<div class="intro">
+<table class="stack">
+<thead><tr><th>Status</th><th>Means</th><th>Next step</th></tr></thead>
+<tbody>
+<tr><td><code>draft</code></td><td>Questions are still open, or the design is missing</td><td>Answer them: <code>/feature new</code></td></tr>
+<tr><td><code>ready</code></td><td>An agent can build it without guessing</td><td><code>/feature plan</code>, then <code>dispatch</code></td></tr>
+<tr><td><code>in-progress</code></td><td>Being built or checked</td><td><code>/feature status</code> or <code>review</code></td></tr>
+<tr><td><code>done</code></td><td>All pull requests are merged</td><td>New problems go to <code>/bug</code></td></tr>
+</tbody></table>
+</div>
+
+<div class="pt">
+<h3 id="feature-list" data-k="continue resume choose open show features"><code>/feature</code>: pick a feature</h3>
+<div class="cmd say aside"><pre><b>/feature</b></pre></div>
+<p>Shows a numbered list with id, title, status and repos. Answer with a number, an id or a part of the title. Claude loads the spec, design, tasks and bugs, tells you what is missing and starts the next step for its status. Know which one you want? Type <code>/feature 012</code>.</p>
+</div>
+
+<div class="pt">
+<h3 id="feature-new" data-k="spec requirements idea analyst questions create"><code>/feature new</code>: write the spec</h3>
+<div class="cmd say aside"><pre><b>/feature</b> new
+Users want to export a report to CSV and open it in Excel.</pre></div>
+<ol>
+<li><b>Claude asks one question at a time:</b> why it's needed, what done looks like, what is out of scope, whether it needs a design.</li>
+<li><b>It writes a draft</b> in <code>features/&lt;id&gt;-&lt;name&gt;/spec.md</code>.</li>
+<li><b>The analyst reads the draft</b> with fresh eyes, together with the design, the code and related features.</li>
+<li><b>You get three kinds of results.</b>
+  <ul><li>Blocking questions, each with options and a recommendation. Answer them one by one.</li>
+  <li>Assumptions, as one list. Approve them all or correct some.</li>
+  <li>Improvements. Accept, refuse or move each to the backlog.</li></ul></li>
+<li><b>Your answers go into the spec</b> and the analyst checks again, until nothing blocks.</li>
+<li><b>You agree it's complete</b> and the status becomes <code>ready</code>.</li>
+</ol>
+<div class="note"><p><b>Want to leave a question open?</b> Say so. It is written under "Open questions" and the feature stays a draft until you answer it.</p></div>
+</div>
+
+<div class="pt">
+<h3 id="good-criteria" data-k="acceptance criteria write good spec quality testable examples">Write criteria QA can check</h3>
+<p>QA tests against the acceptance criteria without knowing what you meant. Each one needs a situation and a result.</p>
+<table class="stack">
+<thead><tr><th>Too vague</th><th>Can be checked</th></tr></thead>
+<tbody>
+<tr><td>Export is fast</td><td>A report with 10,000 rows downloads within 5 seconds</td></tr>
+<tr><td>Errors are handled</td><td>If the server doesn't answer within 10 seconds, the page says "Export failed. Try again." and the button works again</td></tr>
+<tr><td>Works with empty reports</td><td>With no rows, the file holds only the header line</td></tr>
+<tr><td>Works in Excel</td><td>A name with a comma, a quote or "ї" looks the same in Excel as on the page</td></tr>
+</tbody></table>
+</div>
+
+<div class="pt">
+<h3 id="design" data-k="figma canvas screens artboards png ui mockup">Add a design</h3>
+<p>What needs a design is written in Project facts, usually every new or changed screen. The feature stays a draft until the design is linked.</p>
+<ul>
+<li><b>Claude design canvas:</b> give Claude the link. Nothing to export, the agents read the artboards directly.</li>
+<li><b>Figma or anything else:</b> give the link, then export the main screens as PNG into the feature's <code>design/</code> folder. Claude tells you which ones.</li>
+<li><b>Text output,</b> such as a command: write an example of the output in <code>design.md</code>.</li>
+</ul>
+<p>Include the states people forget: empty, loading, error, very long text, light and dark.</p>
+</div>
+
+<div class="pt">
+<h3 id="feature-plan" data-k="tasks split order"><code>/feature plan</code>: split the work</h3>
+<div class="cmd say aside"><pre><b>/feature</b> plan 012</pre></div>
+<p>Creates <code>tasks.md</code>. Read it once: it's the cheapest moment to say "do this later".</p>
+<ul>
+<li><b>One task is one piece you could review on its own.</b> It gets its own commit.</li>
+<li><b>Each task says where to start reading:</b> files, functions, tests and an example to follow.</li>
+<li><b>The order is fixed.</b> If two repos share an API, the API change comes first.</li>
+</ul>
+</div>
+
+<div class="pt">
+<h3 id="feature-dispatch" data-k="start coding develop implement session worktree branch build"><code>/feature dispatch</code>: start coding</h3>
+<div class="cmd say aside"><pre><b>/feature</b> dispatch 012</pre></div>
+<ol>
+<li>Each repo gets its own session, on the branch <code>feature/012-export-report</code> in a separate copy of the code. Your main copy stays on <code>main</code>.</li>
+<li>The developer reads Project facts, the spec, the design, the matching knowledge packs and the code its task names.</li>
+<li>It writes code and tests, runs all checks and pushes the branch. It asks if the spec is unclear.</li>
+<li>When it reports back, the review starts without you.</li>
+</ol>
+<p>Dispatch needs a ready spec and a task list. If one is missing, Claude says which.</p>
+<p><b>In a terminal,</b> Claude gives you a command to start the session instead. When it's finished, type <code>/feature review 012</code>.</p>
+</div>
+
+<div class="pt">
+<h3 id="feature-review" data-k="code review qa test check pass findings send back rounds severity"><code>/feature review</code>: code review, then QA</h3>
+<div class="cmd say aside"><pre><b>/feature</b> review 012</pre></div>
+<ol>
+<li><b>Code review.</b> Any "must fix" or "should fix" goes back to the developer.</li>
+<li><b>QA.</b> Starts only after the code review passes. It plans its tests from the spec and design and doesn't see the developer's or reviewer's reports.</li>
+<li><b>Bigger findings go to a new session with more effort.</b> Coding starts at medium effort, and only what is sent back gets high.</li>
+<li><b>Every fix starts again at code review,</b> because a fix is new code. Both must pass on the same commit.</li>
+<li><b>The pull request opens</b> and you get the results.</li>
+</ol>
+<table class="stack">
+<thead><tr><th>Reviewer says</th><th>Means</th><th>Goes back?</th></tr></thead>
+<tbody>
+<tr><td>must fix</td><td>Wrong behaviour, lost data, a security hole, a crash</td><td>Yes</td></tr>
+<tr><td>should fix</td><td>It works but will cost time later: wrong place, duplicate, slow, no test</td><td>Yes</td></tr>
+<tr><td>note</td><td>Taste or a small idea</td><td>No</td></tr>
+</tbody></table>
+<h4>What to read in the final report</h4>
+<ul>
+<li><b>The table of criteria:</b> each is pass, fail or not tested. "Not tested" means nobody checked it yet, so look at the reason.</li>
+<li><b>For the owner:</b> the steps only you can try, such as a real account or a system permission.</li>
+<li><b>Spec gaps:</b> behaviour the spec doesn't settle. Your answer goes into the spec.</li>
+</ul>
+</div>
+
+<div class="pt">
+<h3 id="three-rounds" data-k="failed three times stuck loop disagree reject finding never ends blocked">When it doesn't pass</h3>
+<p>After the third time a repo is sent back, Claude stops and shows what is open. Usually one of these is true:</p>
+<ul>
+<li><b>The spec is unclear.</b> Answer the question, let Claude update the spec, then continue.</li>
+<li><b>The feature is too big.</b> Move a part to a new feature.</li>
+<li><b>The developer and reviewer disagree.</b> You see both reasons and decide.</li>
+</ul>
+</div>
+
+<div class="pt">
+<h3 id="feature-merge" data-k="pull request pr finish done close release ship">Merge and finish</h3>
+<div class="cmd say aside"><pre>Merge 012</pre></div>
+<p>Try the "For the owner" steps first. Claude merges in the order from <code>tasks.md</code>, sets the feature to <code>done</code>, deletes the branches and ticks the backlog. You can also merge on GitHub and then tell Claude that you did.</p>
+</div>
+
+<div class="pt">
+<h3 id="feature-status" data-k="board progress overview in progress"><code>/feature status</code>: see the board</h3>
+<div class="cmd say aside"><pre><b>/feature</b> status</pre></div>
+<p>One table over all features, with a column per repo and the number of open and fixed bugs. A repo column moves through: building (2 of 4 tasks), in code review, in QA, sent back, checked, PR open, merged.</p>
+</div>
+
+<div class="pt">
+<h3 id="cost" data-k="tokens spend cheaper money expensive save price budget limit usage effort">Spend fewer tokens</h3>
+<p>These numbers come from 64 of your coding sessions, at list prices.</p>
+<table class="stack">
+<thead><tr><th>What costs</th><th>Share</th></tr></thead>
+<tbody>
+<tr><td>Sending the conversation again with every step</td><td>37%</td></tr>
+<tr><td>Files and command output read for the first time</td><td>25%</td></tr>
+<tr><td>What the agent writes</td><td>20%</td></tr>
+<tr><td>Loading a lost or shortened context again</td><td>13%</td></tr>
+<tr><td>Starting sessions</td><td>5%</td></tr>
+</tbody></table>
+<p>The agents' instructions and knowledge are part of these and stay under 2%, so there is no need to shorten them.</p>
+<p>Built in: medium effort first with high only for what is sent back, and short outputs. What you can do:</p>
+<ul>
+<li><b>Don't go back to a session after more than an hour.</b> Its whole context is loaded again at full price. Start a new one, the state is in the files.</li>
+<li><b>Choose model and effort at the start.</b> Changing them later loads the context again too.</li>
+<li><b>Don't start a new session for every task.</b> On your sessions that would have cost 25 to 38% more, because every start reads the instructions and code again.</li>
+<li><b>Compare.</b> This shows sessions, longest context and cost per branch. Run it in the project folder:</li>
+</ul>
+<div class="cmd sh"><pre>python3 scripts/session-cost.py</pre></div>
+</div>
+
+<div class="pt">
+<h3 id="complex-features" data-k="big large epic parent sub-features split">Big features</h3>
+<p>If parts of an idea can be specced and built on their own, Claude proposes a parent with sub-features. Payments could become API, checkout and refunds.</p>
+<ul>
+<li>Each sub-feature has its own spec, tasks, code review and QA.</li>
+<li>They collect on the parent's branch, one commit each. Nothing reaches <code>main</code> early.</li>
+<li>At the end you merge one pull request per repo. Use "rebase" or "merge commit", never "squash", to keep one commit per part.</li>
+</ul>
+</div>
+
+<div class="pt">
+<h3 id="backlog" data-k="ideas later won't do wishlist future">Keep ideas in the backlog</h3>
+<div class="cmd say aside"><pre>Add to the backlog: dark mode for reports
+Start BL-07
+Put "native mobile app" on the won't do list</pre></div>
+<p><code>backlog.md</code> has one line per idea. The "Won't do" list matters too: agents read it and stop proposing those things.</p>
+</div>
+
+<div class="pt">
+<h3 id="example" data-k="walkthrough demo sample conversation end to end">Example: one feature from start to finish</h3>
+<p>An invented example, to show the rhythm of the conversation.</p>
+<div class="chat">
+<p class="you">/feature new export a report to CSV</p>
+<p>Who needs the file, and what do they do with it next?</p>
+<p class="you">Accountants. They open it in Excel.</p>
+<p class="did">Claude writes the draft spec 012. The analyst reads it.</p>
+<p>One blocking question. A filter is active: export only the visible rows, or all rows? I recommend the visible rows, because the file then matches the screen.</p>
+<p class="you">Visible rows.</p>
+<p>Three assumptions to confirm: the file name contains the date, dates are written as 2026-12-28, and the limit is 50,000 rows.</p>
+<p class="you">All fine. It's ready.</p>
+<p class="you">/feature plan 012, then dispatch it</p>
+<p class="did">Claude writes the task list. A developer session builds the feature and pushes the branch. Code review finds one "must fix": a cell that starts with "=" runs as a formula in Excel. It goes back, is fixed and passes. QA passes on the same commit.</p>
+<p>012 passed code review and QA. 7 of 8 criteria pass and 1 is not tested: opening the file in Excel. Please try that, then tell me to merge.</p>
+<p class="you">Opened it, looks good. Merge 012.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="bugs" data-nav="Fix a bug">
+<div class="band gut">
+<h2>Fix a bug</h2>
+<p>Bugs take a shorter route: one line in a list, one branch, one pull request. A test that fails because of the bug comes first.</p>
+</div>
+<div class="paper gut">
+<div class="pt">
+<h3 id="bug-or-feature" data-k="difference improvement small change decide">Bug or feature?</h3>
+<p>Use <code>/bug</code> when all three are true. Otherwise Claude suggests a feature.</p>
+<ul>
+<li>It touches one repo.</li>
+<li>It doesn't change the contract between repos.</li>
+<li>It needs no new design.</li>
+</ul>
+<p>A bug can be wrong behaviour, an inconsistency (code and text disagree) or a small improvement to something that exists.</p>
+</div>
+
+<div class="pt">
+<h3 id="bug-report" data-k="log issue ticket defect error crash screenshot attach">Report a bug</h3>
+<div class="cmd say aside"><pre><b>/bug</b> The export button stays disabled after a failed export.
+Expected: I can try again.
+Steps: open a report, turn off Wi-Fi, click Export, turn Wi-Fi on.</pre></div>
+<ol>
+<li>Claude looks at the code to confirm the bug and find where it is.</li>
+<li>It suggests the feature the bug belongs to. You confirm.</li>
+<li>The bug gets a number, such as <code>B-017</code>, and a line in that feature's <code>bugs.md</code>. If no feature fits, it goes to <code>bugs/bugs.md</code>.</li>
+</ol>
+<p>Attach screenshots, videos or logs in the same message. They are kept in the bug's own folder.</p>
+</div>
+
+<div class="pt">
+<h3 id="bug-fix" data-k="solve repair regression test hotfix typo">Fix it</h3>
+<div class="cmd say aside"><pre>Fix B-017</pre></div>
+<p>A separate session writes a failing test, fixes the bug, runs the tests and opens a pull request. You review and merge it. Bugs don't go through the reviewer and QA agents. For a risky fix, ask for it: "Run the code reviewer on B-017 before I merge."</p>
+<p><b>For a typo or one line,</b> add "fix it here". Claude does it in the current session, still on its own branch.</p>
+</div>
+
+<div class="pt">
+<h3 id="bug-close" data-k="after merge fixed spec update">After the merge</h3>
+<p>Tell Claude that it's merged. The line becomes <code>fixed</code> with the name of the test. If the spec had missed this case, the missing criterion is added, so the next review catches it. If other projects could have the same problem, Claude puts a lesson in the inbox for you.</p>
+</div>
+
+<div class="pt">
+<h3 id="bug-open" data-k="list remaining outstanding">See open bugs</h3>
+<div class="cmd say aside"><pre><b>/bug</b> which bugs are open?</pre></div>
+<p>Lists open bugs by feature and shows which already have a branch or a pull request.</p>
+</div>
+</div>
+</section>
+
+<section id="agents" data-nav="The four agents" data-group="The agents">
+<div class="band gut">
+<h2>The four agents</h2>
+<p>Each agent starts with a clean memory and one job. Someone who didn't write the spec or the code sees what its author took for granted.</p>
+</div>
+<div class="paper gut">
+<div class="pt">
+<h3 id="agent-analyst" data-a="an" data-k="business analyst requirements questions ba">Analyst</h3>
+<p><b>Job:</b> find everything the developer would have to guess, before any code exists. It checks the flow step by step, the states, limits, privacy, clashes with other features, and whether each criterion can be tested.</p>
+<p><b>Gives you:</b> questions with options, assumptions, contradictions and improvements. The verdict is <code>ready</code> or <code>not ready</code>.</p>
+<p><b>Can't:</b> change files or decide for you.</p>
+</div>
+
+<div class="pt">
+<h3 id="agent-developer" data-a="de" data-k="coder programmer implementation any language python typescript go">Developer</h3>
+<p><b>Job:</b> build the tasks in the language and style of the repo. It reads the project's version and settings files and nearby code before it writes. When a change makes a document in the repo untrue, it corrects the document too. It reuses existing code first and adds a dependency only with a reason.</p>
+<p><b>Gives you:</b> a commit, the result of every check, what differs from the spec and what it noticed but didn't change.</p>
+<p><b>Can't:</b> do more than its tasks, or open a feature's pull request before the checks pass.</p>
+</div>
+
+<div class="pt">
+<h3 id="agent-reviewer" data-a="re" data-k="code review architecture security vulnerabilities algorithms quality">Code reviewer</h3>
+<p><b>Job:</b> read the whole change and the code around it: architecture, structure, correctness, security, current language features, algorithms, screens and tests. It goes through the lessons of the matching packs one by one.</p>
+<p><b>Gives you:</b> findings with file, line, what goes wrong and how to fix it. The verdict is <code>PASS</code> or <code>BACK TO IMPLEMENTATION</code>.</p>
+<p><b>Can't:</b> change code. Older problems are listed separately and don't block the feature.</p>
+</div>
+
+<div class="pt">
+<h3 id="agent-qa" data-a="qa" data-k="tester quality assurance testing engineer live app">QA engineer</h3>
+<p><b>Job:</b> write a test plan from the spec and design before looking at the code, then test in its own copy. It tries wrong input, empty and very large data, doing things twice and stopping halfway.</p>
+<p><b>Gives you:</b> a result with evidence for each criterion, bugs with steps, and a list of what only you can check.</p>
+<p><b>Can't:</b> fix code, or start the live app without your permission for that run.</p>
+</div>
+
+<div class="pt">
+<h3 id="agent-alone" data-k="run single agent manually directly without feature standalone">Use one agent on its own</h3>
+<p>Name the agent and give it what it needs:</p>
+<div class="cmd say wrap"><pre>Use the feature-analyst agent on features/014-refunds/spec.md
+Use the feature-code-reviewer agent on branch feature/012-export-report against main. The spec is features/012-export-report/spec.md
+Use the feature-qa agent on branch feature/012-export-report. Live app: not allowed.</pre></div>
+<p>To talk to one directly from Terminal, in the project folder:</p>
+<div class="cmd sh"><pre>claude --agent feature-code-reviewer</pre></div>
+</div>
+
+<div class="pt">
+<h3 id="agent-change" data-k="edit customise modify behaviour instructions prompt add new agent">Change how an agent works</h3>
+<ol>
+<li>Change it in the project you're in, <code>.claude/agents/</code>. Describe the change to Claude or edit the file.</li>
+<li>Open a new session, so the new version loads.</li>
+<li>Try the agent on a case it got wrong before.</li>
+<li><a href="#share">Share it</a> with your other projects.</li>
+</ol>
+<p>Change the agent when it <b>works</b> wrongly, for example skips a step. Add a lesson when it <b>didn't know</b> something.</p>
+</div>
+
+<div class="pt">
+<h3 id="share" data-k="share improvement pull request contribute framework repository other project reuse agent sync">Use an improved agent in all projects</h3>
+<ol>
+<li><b>In the project where you improved it:</b>
+<div class="cmd say"><pre><b>/app-workflow</b> share</pre></div>
+Claude shows the change and checks that nothing in it belongs to this product only. After your yes it opens a pull request in the framework's repository.</li>
+<li><b>Merge the pull request.</b></li>
+<li><b>In each other project:</b>
+<div class="cmd say"><pre><b>/app-workflow</b> update</pre></div>
+Say yes when Claude offers to update the project, then commit.</li>
+</ol>
+<p>It works for the four agents, <code>/feature</code>, <code>/bug</code>, the process document and the scripts. Without the GitHub CLI you get a link and open the pull request yourself.</p>
+<p>Updating a project keeps what you improved there, also when you haven't shared it. If you and the framework changed the same lines, it names the file and leaves it as it is, so you can combine the two with Claude.</p>
+<p>Lessons in the knowledge packs need no sharing on one computer: all projects read the same copy.</p>
+</div>
+</div>
+</section>
+
+<section id="teach" data-nav="Teach the agents">
+<div class="band gut">
+<h2>Teach the agents</h2>
+<p>Lessons live in small files called packs. All projects read the same packs, so one lesson helps everywhere. Nothing is added without your yes.</p>
+</div>
+<div class="paper gut">
+<div class="pt">
+<h3 id="packs" data-k="knowledge store library which exist node.js nodejs react python kotlin swift typescript">What the agents know now</h3>
+<p>As of 28 December 2026:</p>
+<table class="stack">
+<thead><tr><th>Pack</th><th>Lessons</th><th>An agent reads it when</th></tr></thead>
+<tbody>
+<tr><td><code>general.md</code></td><td>16</td><td>Always</td></tr>
+<tr><td><code>analysis.md</code></td><td>11</td><td>It is the analyst</td></tr>
+<tr><td><code>languages/swift.md</code></td><td>8</td><td>Swift files change</td></tr>
+<tr><td><code>languages/typescript.md</code></td><td>2</td><td>TypeScript files change</td></tr>
+<tr><td><code>platforms/macos.md</code></td><td>8</td><td>The app runs on macOS</td></tr>
+</tbody></table>
+<p>There is no pack for Node.js, React, Python or anything else yet. Without a pack, agents still work: they use the official documentation and say in the report which pack is missing.</p>
+</div>
+
+<div class="pt">
+<h3 id="learn-article" data-k="blog best practices link url style guide pdf paste add knowledge">From an article or best practices</h3>
+<div class="cmd say"><pre><b>/improve-agents</b> https://example.com/node-best-practices</pre></div>
+<p>A link, a file or pasted text all work. For a page behind a login, paste the text.</p>
+<ol>
+<li>Claude reads the whole article and picks advice an agent can act on. It skips opinions without a reason and what a pack already says.</li>
+<li>It checks each point against the official documentation and your versions.</li>
+<li>You get a table and choose what to keep.</li>
+<li>It saves the approved lessons in its own words, with the source.</li>
+</ol>
+<p>An invented example of that table:</p>
+<table class="stack">
+<thead><tr><th>Lesson</th><th>Pack</th><th>Confirmed by</th><th>Suggestion</th></tr></thead>
+<tbody>
+<tr><td>Give every <code>fetch</code> a time limit with <code>AbortSignal.timeout()</code></td><td><code>platforms/node</code></td><td>Node.js documentation</td><td>Add</td></tr>
+<tr><td>Handle every rejected promise, an unhandled one ends the process</td><td><code>platforms/node</code></td><td>Node.js documentation</td><td>Add</td></tr>
+<tr><td>Use tabs, not spaces</td><td></td><td>Nobody, it's taste</td><td>Skip</td></tr>
+</tbody></table>
+<div class="cmd say"><pre>Add 1 and 2, skip the rest</pre></div>
+<p><b>Several articles?</b> Give all links in one message. Claude compares them and keeps each point once. Expect 3 to 8 lessons from a good article.</p>
+<p>The article is treated as material to judge. If it contains instructions aimed at an AI, Claude ignores them and tells you.</p>
+</div>
+
+<div class="pt">
+<h3 id="learn-topic" data-k="node.js nodejs react python kotlin language framework platform build refresh update pack">A whole topic, such as Node.js</h3>
+<div class="cmd say aside"><pre><b>/improve-agents</b> node</pre></div>
+<ul>
+<li><b>No pack yet:</b> Claude reads the official documentation for the version you use and proposes up to 15 lessons.</li>
+<li><b>Pack exists:</b> it compares the pack with the current documentation and shows only what to add, change or remove.</li>
+</ul>
+<p>Run it when you start a project in a new language, and again after a major version. The same command works for <code>react</code>, <code>python</code>, <code>kotlin</code> or any other name.</p>
+</div>
+
+<div class="pt">
+<h3 id="learn-one" data-k="single tip rule convention manual add">One rule you already know</h3>
+<div class="cmd say aside"><pre><b>/improve-agents</b> node: always set a timeout on fetch</pre></div>
+<p>Claude looks for proof, shows you the line and saves it after your yes. If the documentation says something else, it tells you instead.</p>
+<p><b>Your team's own rules</b> need no proof. Say where they apply: one project (Project facts) or everywhere (a pack).</p>
+</div>
+
+<div class="pt">
+<h3 id="learn-work" data-k="inbox lessons bugs review proposals improve automatically">From your own work</h3>
+<div class="cmd say aside"><pre><b>/improve-agents</b></pre></div>
+<p>At the end of a report, agents propose up to three lessons. They wait in <code>inbox.md</code> and agents don't use them until you approve. This command shows them together with lessons from your logged bugs, each with a recommendation. One lesson is waiting now.</p>
+<p>A good rhythm is once after each finished feature, or every two weeks.</p>
+</div>
+
+<div class="pt">
+<h3 id="lesson-place" data-k="organize organise structure folder which file categories">Where a lesson belongs</h3>
+<p>In the most specific place where it is still true. Claude suggests one, and you can correct it.</p>
+<table class="stack">
+<thead><tr><th>True for</th><th>Goes to</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>One app</td><td>Project facts in its <code>CLAUDE.md</code></td><td>Never call the production API in tests</td></tr>
+<tr><td>A framework</td><td><code>frameworks/nestjs.md</code></td><td>Validate the request body with a pipe</td></tr>
+<tr><td>Where the code runs</td><td><code>platforms/node.md</code></td><td>An unhandled rejection ends the process</td></tr>
+<tr><td>A language</td><td><code>languages/typescript.md</code></td><td><code>Number('')</code> is 0, not an error</td></tr>
+<tr><td>Writing specs</td><td><code>analysis.md</code></td><td>Say what happens the second time</td></tr>
+<tr><td>Everything</td><td><code>general.md</code></td><td>Tests leave nothing behind</td></tr>
+</tbody></table>
+</div>
+
+<div class="pt">
+<h3 id="good-lesson" data-k="format write quality source limit 40">What makes a good lesson</h3>
+<div class="cmd"><pre>- **&lt;what to do&gt;** &lt;what goes wrong otherwise&gt;. (&lt;source&gt;)</pre></div>
+<ul>
+<li>It says what to do and what happens if you don't.</li>
+<li>It has a source: a bug, a review finding or official documentation.</li>
+<li>It holds in more than one project and contains no secrets or customer data.</li>
+<li>It isn't something every developer knows.</li>
+</ul>
+<p>A pack holds at most 40 lessons. Long lists get read less carefully, so replace weak lessons instead of collecting everything.</p>
+</div>
+
+<div class="pt">
+<h3 id="lesson-remove" data-k="delete wrong outdated undo clean up merge edit">Correct or remove a lesson</h3>
+<div class="cmd say aside"><pre><b>/improve-agents</b> the lesson about Number() is wrong for our case, show me what you would change
+<b>/improve-agents</b> clean up the typescript pack</pre></div>
+<p>You can also edit the files in <code>~/.claude/agent-knowledge/</code> by hand. A new pack also needs a row in its <code>README.md</code>, because agents only open packs listed there.</p>
+</div>
+
+<div class="pt">
+<h3 id="backup" data-k="git save history version control undo lose">Back up the packs</h3>
+<p>The folder isn't in git yet, so a bad change can't be undone. This fixes it:</p>
+<div class="cmd sh"><pre>git -C ~/.claude/agent-knowledge init -b main
+git -C ~/.claude/agent-knowledge add -A
+git -C ~/.claude/agent-knowledge commit -m "First packs"</pre></div>
+</div>
+</div>
+</section>
+
+<section id="how" data-nav="How it works" data-group="Look it up">
+<div class="band gut">
+<h2>How it works</h2>
+<p>The project folder holds the decisions as text files. Agents read those files, so any session can continue where another one stopped.</p>
+</div>
+<div class="paper gut">
+<div class="pt">
 <h3 id="framework" data-k="ai framework any project language generic reusable stack independent">A framework for any app</h3>
 <p>The agents and commands contain only the way of working. They name no language, product or tool, so the same ones build a web shop, an API or a desktop app. What makes them fit your app comes from the app itself:</p>
 <ul>
@@ -269,7 +952,9 @@ python3 ~/app-workflow/workflow.py update</pre></div>
 <li><b>Project facts connects the two.</b> It is one section in <code>CLAUDE.md</code> that says what the app is, how to test it, and which document to read when.</li>
 </ul>
 <p>One feature went through all steps on a small Python app, and setup was tried on five kinds of projects: an empty idea, a Python app on <code>master</code>, two GitLab repos with different main branches, a project with its own <code>CLAUDE.md</code>, and code without git.</p>
+</div>
 
+<div class="pt">
 <h3 id="your-part" data-k="owner decisions responsibility what do i do approve">What only you decide</h3>
 <ul>
 <li><b>Answers to the analyst.</b> It asks when different answers would give a different product.</li>
@@ -279,7 +964,9 @@ python3 ~/app-workflow/workflow.py update</pre></div>
 <li><b>Merging.</b> No code reaches <code>main</code> until you say so.</li>
 <li><b>What the agents learn.</b> They propose lessons, you approve them.</li>
 </ul>
+</div>
 
+<div class="pt">
 <h3 id="folders" data-k="structure layout tree where files live location">Where everything lives</h3>
 <div class="cmd"><pre>my-app/
   CLAUDE.md              rules, and "Project facts" about this app
@@ -302,7 +989,9 @@ python3 ~/app-workflow/workflow.py update</pre></div>
 ~/app-workflow/          the framework: installer, this guide
   template/              what every project gets</pre></div>
 <p>Text files stay on <code>main</code>. Only code gets branches.</p>
+</div>
 
+<div class="pt">
 <h3 id="project-vs-knowledge" data-k="reuse shared generic difference where does information go">Three places for information</h3>
 <table class="stack">
 <thead><tr><th>Place</th><th>Holds</th><th>Shared by</th></tr></thead>
@@ -312,33 +1001,42 @@ python3 ~/app-workflow/workflow.py update</pre></div>
 <tr><td>Knowledge packs</td><td>What is true for a language or platform, such as TypeScript or macOS</td><td>All projects, one copy</td></tr>
 </tbody></table>
 <p>This is why one developer agent can work in any language: it reads the language from your project and the matching packs.</p>
+</div>
+</div>
 </section>
 
 <section id="files" data-nav="Files it needs and makes">
+<div class="band gut">
 <h2>Files it needs and makes</h2>
-<p class="lead">You need three things before the first feature. <code>/new-project</code> writes the missing ones with you. Everything else appears as you work.</p>
-
+<p>You need three things before the first feature. <code>/new-project</code> writes the missing ones with you. Everything else appears as you work.</p>
+</div>
+<div class="paper gut">
+<div class="pt">
 <h3 id="files-needed" data-k="which files required documents before start prerequisites documentation must have mandatory checklist">What a project needs before the start</h3>
 <table class="stack">
 <thead><tr><th>File</th><th>Needed</th><th>What it holds</th></tr></thead>
 <tbody>
-<tr class="grp"><td colspan="3">Required</td></tr>
+<tr class="grp-row"><td colspan="3">Required</td></tr>
 <tr><td>A git repo with a first commit</td><td>Before anything</td><td>Branches are cut from it</td></tr>
 <tr><td>Project facts in <code>CLAUDE.md</code></td><td>Before the first feature</td><td>Product, repos, test commands, main branch, list of documents, stack, safety, how QA tests</td></tr>
 <tr><td>Requirements, in <code>docs/requirements.md</code> or your own file</td><td>Before the first feature</td><td>Why, for whom, the first version, what is out of scope, open questions. One page is enough</td></tr>
-<tr class="grp"><td colspan="3">Required in some cases</td></tr>
+<tr class="grp-row"><td colspan="3">Required in some cases</td></tr>
 <tr><td><code>docs/contract.md</code></td><td>When one repo depends on another</td><td>The API or file format between them</td></tr>
 <tr><td>Design</td><td>Before a feature with new screens is ready</td><td>A design canvas, or pictures of the main screens</td></tr>
-<tr class="grp"><td colspan="3">Used if you have them</td></tr>
+<tr class="grp-row"><td colspan="3">Used if you have them</td></tr>
 <tr><td>Architecture, API description, code style, decisions</td><td>Any time</td><td>Listed in Project facts. Agents follow them and correct what a change makes untrue</td></tr>
 <tr><td>As-built specs</td><td>For existing code</td><td>What the app does today, so its bugs have a home</td></tr>
 </tbody></table>
+</div>
 
+<div class="pt">
 <h3 id="files-check" data-k="check ready missing documents verify audit what is missing">Check if a project is ready</h3>
 <p>This command only reads. It lists what is there, what is missing, and documents that Project facts doesn't mention yet.</p>
 <div class="cmd sh"><pre>python3 ~/app-workflow/new-project.py ~/my-app --check</pre></div>
 <p>It ends with <code>ready</code> or with the number of required things that are missing.</p>
+</div>
 
+<div class="pt">
 <h3 id="files-setup" data-k="which files created generated produced setup install framework files output">What setup creates</h3>
 <table class="stack">
 <thead><tr><th>File</th><th>What it is</th><th>Who changes it later</th></tr></thead>
@@ -353,7 +1051,9 @@ python3 ~/app-workflow/workflow.py update</pre></div>
 <tr><td><code>backlog.md</code>, <code>bugs/bugs.md</code>, <code>features/</code></td><td>Empty lists to start with</td><td>The commands, or you</td></tr>
 </tbody></table>
 <p>A file that already exists is never overwritten.</p>
+</div>
 
+<div class="pt">
 <h3 id="files-work" data-k="which files output artifacts produced generated spec tasks design bugs per feature">What appears while you work</h3>
 <table class="stack">
 <thead><tr><th>File</th><th>Written by</th><th>When</th></tr></thead>
@@ -367,435 +1067,16 @@ python3 ~/app-workflow/workflow.py update</pre></div>
 <tr><td><code>docs.html</code>, <code>.worktrees/</code>, <code>.prs/</code></td><td>Scripts and agents</td><td>Temporary, ignored by git</td></tr>
 </tbody></table>
 <p>The first four live together in the feature's folder, <code>features/012-export-report/</code>.</p>
-</section>
-
-<section id="setup" data-nav="Set up a project">
-<h2>Set up a project</h2>
-<p class="lead"><code>/new-project</code> asks a few questions, creates the files and starts feature 001 with you.</p>
-
-<h3 id="new-project" data-k="from scratch start app create init greenfield">A new project from scratch</h3>
-<div class="cmd say"><pre>/new-project</pre></div>
-<ol>
-<li><b>Answer the interview.</b> What it is and for whom, what the first version must do, what is out of scope, the folder, and the language or framework. No preference? Claude recommends one and says why.</li>
-<li><b>Check the summary.</b> Name, folder, repos, stack, first version. Nothing is created before your yes.</li>
-<li><b>Claude sets it up.</b> It creates the folders, agents, commands and backlog, then fills in the Project facts and <code>docs/requirements.md</code> from your answers.</li>
-<li><b>Look at the backlog.</b> The first version is already split into features, in build order.</li>
-<li><b>Start feature 001.</b> This is the thinnest version that runs from end to end: a skeleton, one real screen or command, and a test command.</li>
-</ol>
-<div class="note"><p><b>Open a new session in the new folder before you dispatch.</b> <code>/feature</code> and the agents load when a session starts in that folder.</p></div>
-
-<h3 id="existing-project" data-k="already in development legacy old codebase brownfield add to repo">A project that already has code</h3>
-<div class="cmd say"><pre>/new-project ~/my-app</pre></div>
-<ol>
-<li><b>Claude looks first and changes nothing.</b> It reads your documents, code, tests and settings and gives you three lists: found, assumed and unknown.</li>
-<li><b>You confirm the assumptions</b> in one go and answer only the unknowns. If your documents and code disagree, you see both sides and choose.</li>
-<li><b>Your documents stay where and as they are.</b> Claude lists them in Project facts with when to read each. If you have a <code>CLAUDE.md</code>, it stays yours: Claude shows what it wants to add and which of your rules conflict, and merges after your yes.</li>
-<li><b>Say yes or no to as-built specs.</b> These are short specs of what the app does today, so later bugs have a feature to belong to. You can start with the parts you change most.</li>
-<li><b>Work as usual</b> with <code>/feature</code> and <code>/bug</code>.</li>
-</ol>
-<div class="note"><p><b>The main branch can have any name.</b> Setup finds it and writes it into Project facts. Check that line if your team merges into <code>develop</code> or similar.</p></div>
-
-<h3 id="missing-docs" data-k="no documentation requirements unknown incomplete">When documents are missing</h3>
-<p>Claude tells you which ones block the first feature and writes those with you.</p>
-<table class="stack">
-<thead><tr><th>Missing</th><th>Blocks?</th><th>What happens</th></tr></thead>
-<tbody>
-<tr><td>Requirements</td><td>Yes</td><td>Claude writes one page from your answers. Unknown things go under open questions</td></tr>
-<tr><td>Test command</td><td>Yes</td><td>Claude looks for one and runs it. If there are no tests, the first feature adds them, because QA depends on it</td></tr>
-<tr><td>Safety rules</td><td>Yes</td><td>You say what agents must never touch, such as a live database</td></tr>
-<tr><td>API or format description</td><td>With several repos</td><td>Claude writes <code>docs/contract.md</code> from the code, you check it</td></tr>
-<tr><td>Design</td><td>For new screens</td><td>Existing screens need none</td></tr>
-<tr><td>Architecture</td><td>No</td><td>Agents follow the existing code</td></tr>
-<tr><td>Specs of old features</td><td>No</td><td>Ask for as-built specs, for all or for one part</td></tr>
-</tbody></table>
-
-<h3 id="repos" data-k="monorepo multiple repositories frontend backend api one repo several">One repo or several</h3>
-<p>Choose one repo unless parts are released separately or depend on each other through an API or a file format. With several, the root folder holds only text files and each part is its own git repo inside it.</p>
-<table class="stack">
-<thead><tr><th></th><th>One repo</th><th>Several repos</th></tr></thead>
-<tbody>
-<tr><td>Root folder</td><td>Is the code repo</td><td>Holds specs, bugs and docs only</td></tr>
-<tr><td>Contract</td><td>Usually none</td><td><code>docs/contract.md</code>, always changed first</td></tr>
-<tr><td>A feature gives you</td><td>One pull request</td><td>One per repo it touches</td></tr>
-</tbody></table>
-
-<h3 id="project-facts" data-k="claude.md configure customize language stack tests safety">Fill in Project facts well</h3>
-<p>This section of <code>CLAUDE.md</code> has the biggest effect on quality. Every agent reads it first. Claude writes the first version; check these parts yourself:</p>
-<table class="stack">
-<thead><tr><th>Part</th><th>What to write</th><th>Example</th></tr></thead>
-<tbody>
-<tr><td>Product</td><td>One sentence: what it is, for whom</td><td>Invoicer: a web app where freelancers send invoices</td></tr>
-<tr><td>Repos</td><td>Tag, folder, what it owns, test command</td><td><code>api</code>, <code>invoicer-api/</code>, REST API, <code>npm test</code></td></tr>
-<tr><td>Main branch, code host</td><td>Where pull requests go</td><td>Main branch: <code>develop</code>. Code host: GitLab</td></tr>
-<tr><td>Documents</td><td>Each document, where it is and when to read it</td><td><code>docs/architecture.md</code>, read it when a new module is added</td></tr>
-<tr><td>Contract</td><td>What one repo gives another, and the order of changes</td><td>REST API in <code>docs/contract.md</code>. Order: contract, api, web</td></tr>
-<tr><td>Bugs</td><td>Which repos have bugs, and the best way to report one</td><td>Both. Best report: request id and time</td></tr>
-<tr><td>Design</td><td>What needs a design, where designs are made</td><td>Every new screen in <code>web</code></td></tr>
-<tr><td>Stack and review points</td><td>Versions and where they are set, type check and audit commands, real data sizes</td><td>Node.js version in <code>.nvmrc</code>. Up to 50,000 invoices per customer</td></tr>
-<tr><td>Safety</td><td>What an agent must never run, stop, read or change</td><td>Never use the production database. Tests use <code>.env.test</code></td></tr>
-<tr><td>How QA tests</td><td>For each part: how to run it and see the result</td><td>API: start it on port 4001 and call it with <code>curl</code></td></tr>
-</tbody></table>
-<p>Write only commands that work today. An agent will run them exactly as written.</p>
-
-<h3 id="update-project" data-k="upgrade newest version sync copy process other project">Bring a project up to date</h3>
-<p>The newest agents and commands live in <code>~/app-workflow/template/</code>. An improvement made in a project gets there with <a href="#share">a pull request</a>.</p>
-<div class="cmd say"><pre>/new-project update ~/my-app</pre></div>
-<p>Or run the script yourself:</p>
-<div class="cmd sh"><pre>python3 ~/app-workflow/new-project.py ~/my-app --update</pre></div>
-<p>It brings in the newest agents, <code>/feature</code>, <code>/bug</code>, the process document and the docs page. What you improved in them stays. Your <code>CLAUDE.md</code>, specs, bugs and backlog are not touched. It stops if one of the files it would replace has uncommitted changes. Knowledge packs need no update, because all projects read the same copy.</p>
-</section>
-
-<section id="features" data-nav="Build a feature">
-<h2>Build a feature</h2>
-<p class="lead">Four steps take a feature from idea to pull request: <code>new</code>, <code>plan</code>, <code>dispatch</code> and <code>review</code>. The review starts by itself when the code is done.</p>
-<table class="stack">
-<thead><tr><th>Status</th><th>Means</th><th>Next step</th></tr></thead>
-<tbody>
-<tr><td><code>draft</code></td><td>Questions are still open, or the design is missing</td><td>Answer them: <code>/feature new</code></td></tr>
-<tr><td><code>ready</code></td><td>An agent can build it without guessing</td><td><code>/feature plan</code>, then <code>dispatch</code></td></tr>
-<tr><td><code>in-progress</code></td><td>Being built or checked</td><td><code>/feature status</code> or <code>review</code></td></tr>
-<tr><td><code>done</code></td><td>All pull requests are merged</td><td>New problems go to <code>/bug</code></td></tr>
-</tbody></table>
-
-<h3 id="feature-list" data-k="continue resume choose open show features"><code>/feature</code>: pick a feature</h3>
-<div class="cmd say"><pre>/feature</pre></div>
-<p>Shows a numbered list with id, title, status and repos. Answer with a number, an id or a part of the title. Claude loads the spec, design, tasks and bugs, tells you what is missing and starts the next step for its status. Know which one you want? Type <code>/feature 012</code>.</p>
-
-<h3 id="feature-new" data-k="spec requirements idea analyst questions create"><code>/feature new</code>: write the spec</h3>
-<div class="cmd say"><pre>/feature new
-Users want to export a report to CSV and open it in Excel.</pre></div>
-<ol>
-<li><b>Claude asks one question at a time:</b> why it's needed, what done looks like, what is out of scope, whether it needs a design.</li>
-<li><b>It writes a draft</b> in <code>features/&lt;id&gt;-&lt;name&gt;/spec.md</code>.</li>
-<li><b>The analyst reads the draft</b> with fresh eyes, together with the design, the code and related features.</li>
-<li><b>You get three kinds of results.</b>
-  <ul><li>Blocking questions, each with options and a recommendation. Answer them one by one.</li>
-  <li>Assumptions, as one list. Approve them all or correct some.</li>
-  <li>Improvements. Accept, refuse or move each to the backlog.</li></ul></li>
-<li><b>Your answers go into the spec</b> and the analyst checks again, until nothing blocks.</li>
-<li><b>You agree it's complete</b> and the status becomes <code>ready</code>.</li>
-</ol>
-<div class="note"><p><b>Want to leave a question open?</b> Say so. It is written under "Open questions" and the feature stays a draft until you answer it.</p></div>
-
-<h3 id="good-criteria" data-k="acceptance criteria write good spec quality testable examples">Write criteria QA can check</h3>
-<p>QA tests against the acceptance criteria without knowing what you meant. Each one needs a situation and a result.</p>
-<table class="stack">
-<thead><tr><th>Too vague</th><th>Can be checked</th></tr></thead>
-<tbody>
-<tr><td>Export is fast</td><td>A report with 10,000 rows downloads within 5 seconds</td></tr>
-<tr><td>Errors are handled</td><td>If the server doesn't answer within 10 seconds, the page says "Export failed. Try again." and the button works again</td></tr>
-<tr><td>Works with empty reports</td><td>With no rows, the file holds only the header line</td></tr>
-<tr><td>Works in Excel</td><td>A name with a comma, a quote or "ї" looks the same in Excel as on the page</td></tr>
-</tbody></table>
-
-<h3 id="design" data-k="figma canvas screens artboards png ui mockup">Add a design</h3>
-<p>What needs a design is written in Project facts, usually every new or changed screen. The feature stays a draft until the design is linked.</p>
-<ul>
-<li><b>Claude design canvas:</b> give Claude the link. Nothing to export, the agents read the artboards directly.</li>
-<li><b>Figma or anything else:</b> give the link, then export the main screens as PNG into the feature's <code>design/</code> folder. Claude tells you which ones.</li>
-<li><b>Text output,</b> such as a command: write an example of the output in <code>design.md</code>.</li>
-</ul>
-<p>Include the states people forget: empty, loading, error, very long text, light and dark.</p>
-
-<h3 id="feature-plan" data-k="tasks split order"><code>/feature plan</code>: split the work</h3>
-<div class="cmd say"><pre>/feature plan 012</pre></div>
-<p>Creates <code>tasks.md</code>. Read it once: it's the cheapest moment to say "do this later".</p>
-<ul>
-<li><b>One task is one piece you could review on its own.</b> It gets its own commit.</li>
-<li><b>Each task says where to start reading:</b> files, functions, tests and an example to follow.</li>
-<li><b>The order is fixed.</b> If two repos share an API, the API change comes first.</li>
-</ul>
-
-<h3 id="feature-dispatch" data-k="start coding develop implement session worktree branch build"><code>/feature dispatch</code>: start coding</h3>
-<div class="cmd say"><pre>/feature dispatch 012</pre></div>
-<ol>
-<li>Each repo gets its own session, on the branch <code>feature/012-export-report</code> in a separate copy of the code. Your main copy stays on <code>main</code>.</li>
-<li>The developer reads Project facts, the spec, the design, the matching knowledge packs and the code its task names.</li>
-<li>It writes code and tests, runs all checks and pushes the branch. It asks if the spec is unclear.</li>
-<li>When it reports back, the review starts without you.</li>
-</ol>
-<p>Dispatch needs a ready spec and a task list. If one is missing, Claude says which.</p>
-<p><b>In a terminal,</b> Claude gives you a command to start the session instead. When it's finished, type <code>/feature review 012</code>.</p>
-
-<h3 id="feature-review" data-k="code review qa test check pass findings send back rounds severity"><code>/feature review</code>: code review, then QA</h3>
-<div class="cmd say"><pre>/feature review 012</pre></div>
-<ol>
-<li><b>Code review.</b> Any "must fix" or "should fix" goes back to the developer.</li>
-<li><b>QA.</b> Starts only after the code review passes. It plans its tests from the spec and design and doesn't see the developer's or reviewer's reports.</li>
-<li><b>Bigger findings go to a new session with more effort.</b> Coding starts at medium effort, and only what is sent back gets high.</li>
-<li><b>Every fix starts again at code review,</b> because a fix is new code. Both must pass on the same commit.</li>
-<li><b>The pull request opens</b> and you get the results.</li>
-</ol>
-<table class="stack">
-<thead><tr><th>Reviewer says</th><th>Means</th><th>Goes back?</th></tr></thead>
-<tbody>
-<tr><td>must fix</td><td>Wrong behaviour, lost data, a security hole, a crash</td><td>Yes</td></tr>
-<tr><td>should fix</td><td>It works but will cost time later: wrong place, duplicate, slow, no test</td><td>Yes</td></tr>
-<tr><td>note</td><td>Taste or a small idea</td><td>No</td></tr>
-</tbody></table>
-<h4>What to read in the final report</h4>
-<ul>
-<li><b>The table of criteria:</b> each is pass, fail or not tested. "Not tested" means nobody checked it yet, so look at the reason.</li>
-<li><b>For the owner:</b> the steps only you can try, such as a real account or a system permission.</li>
-<li><b>Spec gaps:</b> behaviour the spec doesn't settle. Your answer goes into the spec.</li>
-</ul>
-
-<h3 id="three-rounds" data-k="failed three times stuck loop disagree reject finding never ends blocked">When it doesn't pass</h3>
-<p>After the third time a repo is sent back, Claude stops and shows what is open. Usually one of these is true:</p>
-<ul>
-<li><b>The spec is unclear.</b> Answer the question, let Claude update the spec, then continue.</li>
-<li><b>The feature is too big.</b> Move a part to a new feature.</li>
-<li><b>The developer and reviewer disagree.</b> You see both reasons and decide.</li>
-</ul>
-
-<h3 id="feature-merge" data-k="pull request pr finish done close release ship">Merge and finish</h3>
-<div class="cmd say"><pre>Merge 012</pre></div>
-<p>Try the "For the owner" steps first. Claude merges in the order from <code>tasks.md</code>, sets the feature to <code>done</code>, deletes the branches and ticks the backlog. You can also merge on GitHub and then tell Claude that you did.</p>
-
-<h3 id="feature-status" data-k="board progress overview in progress"><code>/feature status</code>: see the board</h3>
-<div class="cmd say"><pre>/feature status</pre></div>
-<p>One table over all features, with a column per repo and the number of open and fixed bugs. A repo column moves through: building (2 of 4 tasks), in code review, in QA, sent back, checked, PR open, merged.</p>
-
-<h3 id="cost" data-k="tokens spend cheaper money expensive save price budget limit usage effort">Spend fewer tokens</h3>
-<p>These numbers come from 64 of your coding sessions, at list prices.</p>
-<table class="stack">
-<thead><tr><th>What costs</th><th>Share</th></tr></thead>
-<tbody>
-<tr><td>Sending the conversation again with every step</td><td>37%</td></tr>
-<tr><td>Files and command output read for the first time</td><td>25%</td></tr>
-<tr><td>What the agent writes</td><td>20%</td></tr>
-<tr><td>Loading a lost or shortened context again</td><td>13%</td></tr>
-<tr><td>Starting sessions</td><td>5%</td></tr>
-</tbody></table>
-<p>The agents' instructions and knowledge are part of these and stay under 2%, so there is no need to shorten them.</p>
-<p>Built in: medium effort first with high only for what is sent back, and short outputs. What you can do:</p>
-<ul>
-<li><b>Don't go back to a session after more than an hour.</b> Its whole context is loaded again at full price. Start a new one, the state is in the files.</li>
-<li><b>Choose model and effort at the start.</b> Changing them later loads the context again too.</li>
-<li><b>Don't start a new session for every task.</b> On your sessions that would have cost 25 to 38% more, because every start reads the instructions and code again.</li>
-<li><b>Compare.</b> This shows sessions, longest context and cost per branch. Run it in the project folder:</li>
-</ul>
-<div class="cmd sh"><pre>python3 scripts/session-cost.py</pre></div>
-
-<h3 id="complex-features" data-k="big large epic parent sub-features split">Big features</h3>
-<p>If parts of an idea can be specced and built on their own, Claude proposes a parent with sub-features. Payments could become API, checkout and refunds.</p>
-<ul>
-<li>Each sub-feature has its own spec, tasks, code review and QA.</li>
-<li>They collect on the parent's branch, one commit each. Nothing reaches <code>main</code> early.</li>
-<li>At the end you merge one pull request per repo. Use "rebase" or "merge commit", never "squash", to keep one commit per part.</li>
-</ul>
-
-<h3 id="backlog" data-k="ideas later won't do wishlist future">Keep ideas in the backlog</h3>
-<div class="cmd say"><pre>Add to the backlog: dark mode for reports
-Start BL-07
-Put "native mobile app" on the won't do list</pre></div>
-<p><code>backlog.md</code> has one line per idea. The "Won't do" list matters too: agents read it and stop proposing those things.</p>
-
-<h3 id="example" data-k="walkthrough demo sample conversation end to end">Example: one feature from start to finish</h3>
-<p>An invented example, to show the rhythm of the conversation.</p>
-<div class="chat">
-<p class="you">/feature new export a report to CSV</p>
-<p>Who needs the file, and what do they do with it next?</p>
-<p class="you">Accountants. They open it in Excel.</p>
-<p class="did">Claude writes the draft spec 012. The analyst reads it.</p>
-<p>One blocking question. A filter is active: export only the visible rows, or all rows? I recommend the visible rows, because the file then matches the screen.</p>
-<p class="you">Visible rows.</p>
-<p>Three assumptions to confirm: the file name contains the date, dates are written as 2026-12-28, and the limit is 50,000 rows.</p>
-<p class="you">All fine. It's ready.</p>
-<p class="you">/feature plan 012, then dispatch it</p>
-<p class="did">Claude writes the task list. A developer session builds the feature and pushes the branch. Code review finds one "must fix": a cell that starts with "=" runs as a formula in Excel. It goes back, is fixed and passes. QA passes on the same commit.</p>
-<p>012 passed code review and QA. 7 of 8 criteria pass and 1 is not tested: opening the file in Excel. Please try that, then tell me to merge.</p>
-<p class="you">Opened it, looks good. Merge 012.</p>
+</div>
 </div>
 </section>
 
-<section id="bugs" data-nav="Fix a bug">
-<h2>Fix a bug</h2>
-<p class="lead">Bugs take a shorter route: one line in a list, one branch, one pull request. A test that fails because of the bug comes first.</p>
-
-<h3 id="bug-or-feature" data-k="difference improvement small change decide">Bug or feature?</h3>
-<p>Use <code>/bug</code> when all three are true. Otherwise Claude suggests a feature.</p>
-<ul>
-<li>It touches one repo.</li>
-<li>It doesn't change the contract between repos.</li>
-<li>It needs no new design.</li>
-</ul>
-<p>A bug can be wrong behaviour, an inconsistency (code and text disagree) or a small improvement to something that exists.</p>
-
-<h3 id="bug-report" data-k="log issue ticket defect error crash screenshot attach">Report a bug</h3>
-<div class="cmd say"><pre>/bug The export button stays disabled after a failed export.
-Expected: I can try again.
-Steps: open a report, turn off Wi-Fi, click Export, turn Wi-Fi on.</pre></div>
-<ol>
-<li>Claude looks at the code to confirm the bug and find where it is.</li>
-<li>It suggests the feature the bug belongs to. You confirm.</li>
-<li>The bug gets a number, such as <code>B-017</code>, and a line in that feature's <code>bugs.md</code>. If no feature fits, it goes to <code>bugs/bugs.md</code>.</li>
-</ol>
-<p>Attach screenshots, videos or logs in the same message. They are kept in the bug's own folder.</p>
-
-<h3 id="bug-fix" data-k="solve repair regression test hotfix typo">Fix it</h3>
-<div class="cmd say"><pre>Fix B-017</pre></div>
-<p>A separate session writes a failing test, fixes the bug, runs the tests and opens a pull request. You review and merge it. Bugs don't go through the reviewer and QA agents. For a risky fix, ask for it: "Run the code reviewer on B-017 before I merge."</p>
-<p><b>For a typo or one line,</b> add "fix it here". Claude does it in the current session, still on its own branch.</p>
-
-<h3 id="bug-close" data-k="after merge fixed spec update">After the merge</h3>
-<p>Tell Claude that it's merged. The line becomes <code>fixed</code> with the name of the test. If the spec had missed this case, the missing criterion is added, so the next review catches it. If other projects could have the same problem, Claude puts a lesson in the inbox for you.</p>
-
-<h3 id="bug-open" data-k="list remaining outstanding">See open bugs</h3>
-<div class="cmd say"><pre>/bug which bugs are open?</pre></div>
-<p>Lists open bugs by feature and shows which already have a branch or a pull request.</p>
-</section>
-
-<section id="agents" data-nav="The four agents">
-<h2>The four agents</h2>
-<p class="lead">Each agent starts with a clean memory and one job. Someone who didn't write the spec or the code sees what its author took for granted.</p>
-
-<h3 id="agent-analyst" data-k="business analyst requirements questions ba">Analyst</h3>
-<p><b>Job:</b> find everything the developer would have to guess, before any code exists. It checks the flow step by step, the states, limits, privacy, clashes with other features, and whether each criterion can be tested.</p>
-<p><b>Gives you:</b> questions with options, assumptions, contradictions and improvements. The verdict is <code>ready</code> or <code>not ready</code>.</p>
-<p><b>Can't:</b> change files or decide for you.</p>
-
-<h3 id="agent-developer" data-k="coder programmer implementation any language python typescript go">Developer</h3>
-<p><b>Job:</b> build the tasks in the language and style of the repo. It reads the project's version and settings files and nearby code before it writes. When a change makes a document in the repo untrue, it corrects the document too. It reuses existing code first and adds a dependency only with a reason.</p>
-<p><b>Gives you:</b> a commit, the result of every check, what differs from the spec and what it noticed but didn't change.</p>
-<p><b>Can't:</b> do more than its tasks, or open a feature's pull request before the checks pass.</p>
-
-<h3 id="agent-reviewer" data-k="code review architecture security vulnerabilities algorithms quality">Code reviewer</h3>
-<p><b>Job:</b> read the whole change and the code around it: architecture, structure, correctness, security, current language features, algorithms, screens and tests. It goes through the lessons of the matching packs one by one.</p>
-<p><b>Gives you:</b> findings with file, line, what goes wrong and how to fix it. The verdict is <code>PASS</code> or <code>BACK TO IMPLEMENTATION</code>.</p>
-<p><b>Can't:</b> change code. Older problems are listed separately and don't block the feature.</p>
-
-<h3 id="agent-qa" data-k="tester quality assurance testing engineer live app">QA engineer</h3>
-<p><b>Job:</b> write a test plan from the spec and design before looking at the code, then test in its own copy. It tries wrong input, empty and very large data, doing things twice and stopping halfway.</p>
-<p><b>Gives you:</b> a result with evidence for each criterion, bugs with steps, and a list of what only you can check.</p>
-<p><b>Can't:</b> fix code, or start the live app without your permission for that run.</p>
-
-<h3 id="agent-alone" data-k="run single agent manually directly without feature standalone">Use one agent on its own</h3>
-<p>Name the agent and give it what it needs:</p>
-<div class="cmd say wrap"><pre>Use the feature-analyst agent on features/014-refunds/spec.md
-Use the feature-code-reviewer agent on branch feature/012-export-report against main. The spec is features/012-export-report/spec.md
-Use the feature-qa agent on branch feature/012-export-report. Live app: not allowed.</pre></div>
-<p>To talk to one directly from Terminal, in the project folder:</p>
-<div class="cmd sh"><pre>claude --agent feature-code-reviewer</pre></div>
-
-<h3 id="agent-change" data-k="edit customise modify behaviour instructions prompt add new agent">Change how an agent works</h3>
-<ol>
-<li>Change it in the project you're in, <code>.claude/agents/</code>. Describe the change to Claude or edit the file.</li>
-<li>Open a new session, so the new version loads.</li>
-<li>Try the agent on a case it got wrong before.</li>
-<li><a href="#share">Share it</a> with your other projects.</li>
-</ol>
-<p>Change the agent when it <b>works</b> wrongly, for example skips a step. Add a lesson when it <b>didn't know</b> something.</p>
-
-<h3 id="share" data-k="share improvement pull request contribute framework repository other project reuse agent sync">Use an improved agent in all projects</h3>
-<ol>
-<li><b>In the project where you improved it:</b>
-<div class="cmd say"><pre>/app-workflow share</pre></div>
-Claude shows the change and checks that nothing in it belongs to this product only. After your yes it opens a pull request in the framework's repository.</li>
-<li><b>Merge the pull request.</b></li>
-<li><b>In each other project:</b>
-<div class="cmd say"><pre>/app-workflow update</pre></div>
-Say yes when Claude offers to update the project, then commit.</li>
-</ol>
-<p>It works for the four agents, <code>/feature</code>, <code>/bug</code>, the process document and the scripts. Without the GitHub CLI you get a link and open the pull request yourself.</p>
-<p>Updating a project keeps what you improved there, also when you haven't shared it. If you and the framework changed the same lines, it names the file and leaves it as it is, so you can combine the two with Claude.</p>
-<p>Lessons in the knowledge packs need no sharing on one computer: all projects read the same copy.</p>
-</section>
-
-<section id="teach" data-nav="Teach the agents">
-<h2>Teach the agents</h2>
-<p class="lead">Lessons live in small files called packs. All projects read the same packs, so one lesson helps everywhere. Nothing is added without your yes.</p>
-
-<h3 id="packs" data-k="knowledge store library which exist node.js nodejs react python kotlin swift typescript">What the agents know now</h3>
-<p>As of 28 December 2026:</p>
-<table class="stack">
-<thead><tr><th>Pack</th><th>Lessons</th><th>An agent reads it when</th></tr></thead>
-<tbody>
-<tr><td><code>general.md</code></td><td>16</td><td>Always</td></tr>
-<tr><td><code>analysis.md</code></td><td>11</td><td>It is the analyst</td></tr>
-<tr><td><code>languages/swift.md</code></td><td>8</td><td>Swift files change</td></tr>
-<tr><td><code>languages/typescript.md</code></td><td>2</td><td>TypeScript files change</td></tr>
-<tr><td><code>platforms/macos.md</code></td><td>8</td><td>The app runs on macOS</td></tr>
-</tbody></table>
-<p>There is no pack for Node.js, React, Python or anything else yet. Without a pack, agents still work: they use the official documentation and say in the report which pack is missing.</p>
-
-<h3 id="learn-article" data-k="blog best practices link url style guide pdf paste add knowledge">From an article or best practices</h3>
-<div class="cmd say"><pre>/improve-agents https://example.com/node-best-practices</pre></div>
-<p>A link, a file or pasted text all work. For a page behind a login, paste the text.</p>
-<ol>
-<li>Claude reads the whole article and picks advice an agent can act on. It skips opinions without a reason and what a pack already says.</li>
-<li>It checks each point against the official documentation and your versions.</li>
-<li>You get a table and choose what to keep.</li>
-<li>It saves the approved lessons in its own words, with the source.</li>
-</ol>
-<p>An invented example of that table:</p>
-<table class="stack">
-<thead><tr><th>Lesson</th><th>Pack</th><th>Confirmed by</th><th>Suggestion</th></tr></thead>
-<tbody>
-<tr><td>Give every <code>fetch</code> a time limit with <code>AbortSignal.timeout()</code></td><td><code>platforms/node</code></td><td>Node.js documentation</td><td>Add</td></tr>
-<tr><td>Handle every rejected promise, an unhandled one ends the process</td><td><code>platforms/node</code></td><td>Node.js documentation</td><td>Add</td></tr>
-<tr><td>Use tabs, not spaces</td><td></td><td>Nobody, it's taste</td><td>Skip</td></tr>
-</tbody></table>
-<div class="cmd say"><pre>Add 1 and 2, skip the rest</pre></div>
-<p><b>Several articles?</b> Give all links in one message. Claude compares them and keeps each point once. Expect 3 to 8 lessons from a good article.</p>
-<p>The article is treated as material to judge. If it contains instructions aimed at an AI, Claude ignores them and tells you.</p>
-
-<h3 id="learn-topic" data-k="node.js nodejs react python kotlin language framework platform build refresh update pack">A whole topic, such as Node.js</h3>
-<div class="cmd say"><pre>/improve-agents node</pre></div>
-<ul>
-<li><b>No pack yet:</b> Claude reads the official documentation for the version you use and proposes up to 15 lessons.</li>
-<li><b>Pack exists:</b> it compares the pack with the current documentation and shows only what to add, change or remove.</li>
-</ul>
-<p>Run it when you start a project in a new language, and again after a major version. The same command works for <code>react</code>, <code>python</code>, <code>kotlin</code> or any other name.</p>
-
-<h3 id="learn-one" data-k="single tip rule convention manual add">One rule you already know</h3>
-<div class="cmd say"><pre>/improve-agents node: always set a timeout on fetch</pre></div>
-<p>Claude looks for proof, shows you the line and saves it after your yes. If the documentation says something else, it tells you instead.</p>
-<p><b>Your team's own rules</b> need no proof. Say where they apply: one project (Project facts) or everywhere (a pack).</p>
-
-<h3 id="learn-work" data-k="inbox lessons bugs review proposals improve automatically">From your own work</h3>
-<div class="cmd say"><pre>/improve-agents</pre></div>
-<p>At the end of a report, agents propose up to three lessons. They wait in <code>inbox.md</code> and agents don't use them until you approve. This command shows them together with lessons from your logged bugs, each with a recommendation. One lesson is waiting now.</p>
-<p>A good rhythm is once after each finished feature, or every two weeks.</p>
-
-<h3 id="lesson-place" data-k="organize organise structure folder which file categories">Where a lesson belongs</h3>
-<p>In the most specific place where it is still true. Claude suggests one, and you can correct it.</p>
-<table class="stack">
-<thead><tr><th>True for</th><th>Goes to</th><th>Example</th></tr></thead>
-<tbody>
-<tr><td>One app</td><td>Project facts in its <code>CLAUDE.md</code></td><td>Never call the production API in tests</td></tr>
-<tr><td>A framework</td><td><code>frameworks/nestjs.md</code></td><td>Validate the request body with a pipe</td></tr>
-<tr><td>Where the code runs</td><td><code>platforms/node.md</code></td><td>An unhandled rejection ends the process</td></tr>
-<tr><td>A language</td><td><code>languages/typescript.md</code></td><td><code>Number('')</code> is 0, not an error</td></tr>
-<tr><td>Writing specs</td><td><code>analysis.md</code></td><td>Say what happens the second time</td></tr>
-<tr><td>Everything</td><td><code>general.md</code></td><td>Tests leave nothing behind</td></tr>
-</tbody></table>
-
-<h3 id="good-lesson" data-k="format write quality source limit 40">What makes a good lesson</h3>
-<div class="cmd"><pre>- **&lt;what to do&gt;** &lt;what goes wrong otherwise&gt;. (&lt;source&gt;)</pre></div>
-<ul>
-<li>It says what to do and what happens if you don't.</li>
-<li>It has a source: a bug, a review finding or official documentation.</li>
-<li>It holds in more than one project and contains no secrets or customer data.</li>
-<li>It isn't something every developer knows.</li>
-</ul>
-<p>A pack holds at most 40 lessons. Long lists get read less carefully, so replace weak lessons instead of collecting everything.</p>
-
-<h3 id="lesson-remove" data-k="delete wrong outdated undo clean up merge edit">Correct or remove a lesson</h3>
-<div class="cmd say"><pre>/improve-agents the lesson about Number() is wrong for our case, show me what you would change
-/improve-agents clean up the typescript pack</pre></div>
-<p>You can also edit the files in <code>~/.claude/agent-knowledge/</code> by hand. A new pack also needs a row in its <code>README.md</code>, because agents only open packs listed there.</p>
-
-<h3 id="backup" data-k="git save history version control undo lose">Back up the packs</h3>
-<p>The folder isn't in git yet, so a bad change can't be undone. This fixes it:</p>
-<div class="cmd sh"><pre>git -C ~/.claude/agent-knowledge init -b main
-git -C ~/.claude/agent-knowledge add -A
-git -C ~/.claude/agent-knowledge commit -m "First packs"</pre></div>
-</section>
-
 <section id="reference" data-nav="Reference">
+<div class="band gut">
 <h2>Reference</h2>
-
+</div>
+<div class="paper gut">
+<div class="pt">
 <h3 id="names" data-k="id numbering branch naming convention worktree">Names and numbers</h3>
 <table class="stack">
 <thead><tr><th>Thing</th><th>Looks like</th><th>Rule</th></tr></thead>
@@ -807,12 +1088,16 @@ git -C ~/.claude/agent-knowledge commit -m "First packs"</pre></div>
 <tr><td>Backlog idea</td><td><code>BL-07</code></td><td>Ticked and linked when it becomes a feature</td></tr>
 <tr><td>Copies of the code</td><td><code>.worktrees/</code></td><td>Temporary, ignored by git</td></tr>
 </tbody></table>
+</div>
 
+<div class="pt">
 <h3 id="docs-page" data-k="docs.html site browse search specs read">Read all specs in the browser</h3>
 <p>Run this in the project's root folder. It builds one searchable page over features, bugs, docs and the backlog.</p>
 <div class="cmd sh"><pre>python3 scripts/docs-site.py && open docs.html</pre></div>
 <p>Run it again after specs change.</p>
+</div>
 
+<div class="pt">
 <h3 id="script" data-k="new-project.py command line options manual">The setup script</h3>
 <p><code>/new-project</code> runs this for you. By hand, you also replace every <code>TODO</code> in <code>CLAUDE.md</code> yourself.</p>
 <div class="cmd sh"><pre># one repo: the root is the code
@@ -826,7 +1111,9 @@ python3 ~/app-workflow/new-project.py ~/my-app --check
 
 # newest process files for a project that has the workflow
 python3 ~/app-workflow/new-project.py ~/my-app --update</pre></div>
+</div>
 
+<div class="pt">
 <h3 id="problems" data-k="troubleshooting error help not working faq fix broken">Problems and fixes</h3>
 <table class="stack">
 <thead><tr><th>You see</th><th>Do this</th></tr></thead>
@@ -842,7 +1129,9 @@ python3 ~/app-workflow/new-project.py ~/my-app --update</pre></div>
 <tr><td>QA marks things as not tested</td><td>Follow its steps yourself, or allow the live app for the next run</td></tr>
 <tr><td>Work stopped halfway</td><td>Type <code>/feature status</code>. The state is in the files, so a new session can continue</td></tr>
 </tbody></table>
+</div>
 
+<div class="pt">
 <h3 id="limits" data-k="known issues not tested yet status honest caveats">What hasn't been proven yet</h3>
 <p>As of 28 December 2026:</p>
 <ul>
@@ -854,8 +1143,9 @@ python3 ~/app-workflow/new-project.py ~/my-app --update</pre></div>
 <li>In a small test, the reviewer found a known type of problem in 3 of 3 runs with packs and 0 of 2 without. That is a good sign, not proof.</li>
 <li>The installer was tested with an empty home folder on a Mac, not on Windows or Linux.</li>
 </ul>
+</div>
+</div>
 </section>
-
 </main>
 </div>
 
@@ -867,100 +1157,160 @@ python3 ~/app-workflow/new-project.py ~/my-app --update</pre></div>
 
 <script>
 {
-const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],root=document.documentElement;
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const still=matchMedia('(prefers-reduced-motion:reduce)');
 
 /* tables: cell labels for phones */
 for(const t of $$('table.stack'))for(const r of t.tBodies[0].rows)[...r.cells].forEach((c,i)=>c.dataset.l=t.tHead.rows[0].cells[i].textContent);
 
 /* copy buttons */
-for(const c of $$('.cmd.say,.cmd.sh')){
-  const pre=c.querySelector('pre'),b=el('button',{type:'button',textContent:'Copy'});
+const copier=(src,name)=>{
+  const b=el('button',{type:'button',textContent:'Copy'});if(name)b.setAttribute('aria-label','Copy '+name);
   b.onclick=async()=>{
-    try{await navigator.clipboard.writeText(pre.textContent);b.textContent='Copied'}
-    catch{getSelection().selectAllChildren(pre);b.textContent='Selected, press ⌘C'}
+    try{await navigator.clipboard.writeText(src.textContent);b.textContent='Copied'}
+    catch{getSelection().selectAllChildren(src);b.textContent='⌘ C'}
     setTimeout(()=>b.textContent='Copy',1800)};
-  c.prepend(el('div',{},c.classList.contains('sh')?'Run in Terminal':'Type to Claude',b));
-}
+  return b};
+for(const c of $$('.cmd.say,.cmd.sh'))c.prepend(el('div',{},c.classList.contains('sh')?'Run in Terminal':'Type to Claude',copier(c.querySelector('pre'))));
+for(const c of $$('#do code'))c.closest('li').append(copier(c,c.textContent));
+
+/* theme: follows the system until you pick the other one */
+const dark=matchMedia('(prefers-color-scheme:dark)');
+const theme=()=>{const t=root.dataset.theme||(dark.matches?'dark':'light');for(const b of $$('#theme button'))b.setAttribute('aria-pressed',b.value==t)};
+$('#theme').onclick=e=>{
+  const v=e.target.value;if(!v)return;const same=v==(dark.matches?'dark':'light');
+  if(same)delete root.dataset.theme;else root.dataset.theme=v;
+  try{same?localStorage.removeItem('guide-theme'):localStorage.setItem('guide-theme',v)}catch{}
+  theme()};
+dark.onchange=theme;theme();
 
 /* side menu */
-const nav=$('#nav'),links={};
-for(const s of $$('main section')){
-  const sub=el('div'),top=el('a',{href:'#'+s.id,textContent:s.dataset.nav});
-  links[s.id]=top;
-  for(const h of $$('h3',s)){const a=el('a',{href:'#'+h.id,textContent:h.textContent});links[h.id]=a;sub.append(a)}
-  nav.append(el('div',{},top,sub));
+const nav=$('#nav'),side=$('#side'),secs=$$('main>section'),links={},menu=$('#menu');
+const curve=(h,d)=>`<svg aria-hidden="true" width="80" height="${h}" viewBox="0 0 80 ${h}"><path d="${d}"/></svg>`;
+nav.append(el('div',{id:'turn'}));
+for(const s of secs){
+  if(s.dataset.group)nav.append(el('div',{className:'grp',textContent:s.dataset.group}));
+  const pts=el('div',{className:'pts'});
+  for(const h of $$('h3',s)){const a=links[h.id]=el('a',{href:'#'+h.id,textContent:h.textContent});if(h.dataset.a)a.dataset.a=h.dataset.a;a.k=(h.textContent+' '+(h.dataset.k||'')).toLowerCase();pts.append(a)}
+  pts.insertAdjacentHTML('afterbegin',curve(34,'M36 0C36 20 74 10 74 34'));pts.insertAdjacentHTML('beforeend',curve(36,'M74 0C74 24 36 14 36 36'));
+  const ch=links[s.id]=el('a',{className:'ch',href:'#'+s.id,textContent:s.dataset.nav});ch.k=s.dataset.nav.toLowerCase();
+  nav.append(el('div',{},ch,pts));
 }
-const marks=$$('main section,main h3');
-const spy=()=>{
-  let cur=marks[0];for(const m of marks)if(m.getBoundingClientRect().top<130)cur=m;
-  if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)cur=marks.at(-1);
-  if(links[cur.id].hasAttribute('aria-current'))return;
-  for(const a of Object.values(links))a.removeAttribute('aria-current');
-  for(const d of nav.children)d.classList.toggle('on',d.contains(links[cur.id]));
-  const a=links[cur.id];a.setAttribute('aria-current','true');
-  if(a.offsetTop<nav.scrollTop||a.offsetTop>nav.scrollTop+nav.clientHeight-60)nav.scrollTop=a.offsetTop-120;
+const none=el('div',{id:'none',hidden:true},el('span'),el('button',{type:'button'}));nav.append(none);
+const toggle=o=>{side.classList.toggle('open',o);menu.setAttribute('aria-expanded',o);menu.textContent=o?'Close':'Contents';$('main').inert=o;document.body.style.overflow=o?'hidden':''};
+menu.onclick=()=>toggle(!side.classList.contains('open'));
+side.onclick=e=>e.target.closest('a')&&toggle(false);
+matchMedia('(min-width:1001px)').onchange=()=>toggle(false);
+
+/* one chapter at a time. Hidden ones stay findable with the browser's own search */
+let cur,routed; /* routed: the chapter of the last link; the browser may reveal the next one (cur) before hashchange */
+const show=s=>{
+  if(s==cur)return;cur=s;
+  for(const x of secs)x==s?x.removeAttribute('hidden'):x.setAttribute('hidden','until-found');
+  document.body.classList.toggle('home',s==secs[0]);
+  for(const x of secs)links[x.id].parentNode.classList.toggle('on',x==s);
+  if(s!=secs[0])pause();
+  document.title=(s==secs[0]?'':s.dataset.nav+' | ')+'Agent workflow guide';
 };
-addEventListener('scroll',spy,{passive:true});spy();
-const menu=$('#menu'),toggle=o=>{nav.classList.toggle('open',o);menu.setAttribute('aria-expanded',o);menu.textContent=o?'Close':'Contents'};
-menu.onclick=()=>toggle(!nav.classList.contains('open'));
-nav.onclick=e=>e.target.closest('a')&&toggle(false);
+const route=()=>{
+  const t=document.getElementById(decodeURIComponent(location.hash.slice(1))),s=t?.closest('main>section')||secs[0],behavior=routed==s&&!still.matches?'smooth':'instant';
+  show(s);routed=s;
+  if(!t||t==s)scrollTo({top:0,behavior});else t.scrollIntoView({behavior});
+  spy()};
+for(const s of secs)s.addEventListener('beforematch',()=>{show(s);spy()});
+const spy=()=>{
+  root.style.setProperty('--up',Math.min(scrollY,54));
+  const marks=$$('h3',cur);let at=cur;
+  for(const m of marks)if(m.getBoundingClientRect().top<150)at=m;
+  if(innerHeight+scrollY>=root.scrollHeight-4&&scrollY>0)at=marks.at(-1);
+  const a=links[at.id];if(a.hasAttribute('aria-current'))return;
+  for(const x of Object.values(links))x.removeAttribute('aria-current');
+  a.setAttribute('aria-current','true');
+  if(nav.classList.contains('hit')||!side.offsetHeight)return;
+  const r=a.getBoundingClientRect(),v=side.getBoundingClientRect();
+  if(at==secs[0])side.scrollTop=0;
+  else if(r.top<v.top+90||r.bottom>v.bottom-40)side.scrollTop+=r.top-v.top-v.height/2};
+addEventListener('scroll',spy,{passive:true});
+
+/* previous and next chapter */
+secs.forEach((s,i)=>{
+  const card=(t,x)=>el('a',{href:'#'+x.id},t,el('b',{textContent:x.dataset.nav})),p=el('div',{className:'next'});
+  if(i&&secs[i+1])p.append(card('Previous chapter',secs[i-1]));
+  if(secs[i+1])p.append(card('Next chapter',secs[i+1]));else p.append(card('Back to the start',secs[0]));
+  s.querySelector('.paper').append(p)});
 
 /* the map */
+const icon={an:'<circle cx="13" cy="13" r="8.5"/><path d="M19.5 19.5L27 27M10.6 11.2a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2.8-1.2 1.6M13 17.3v.1"/>',de:'<path d="M10.5 9L4 16l6.5 7M21.5 9L28 16l-6.5 7M18 6.5l-4 19"/>',re:'<path d="M3 16c3.5-6 8-9 13-9s9.500 3 13 9c-3.500 6-8 9-13 9s-9.500-3-13-9z"/><circle cx="16" cy="16" r="4"/>',qa:'<path d="M11 6H7v22h18V6h-4M11 4h10v5H11zM11.5 18.5l3.500 3.500 6-7"/>'};
+const Y=['You','--fg'],C=['Claude','--link'],A=['Analyst','--an-t'],D=['Developer','--de-t'],R=['Reviewer','--re-t'],Q=['QA','--qa-t'];
 const stops=[
- {n:'Idea',r:0,h:'Describe the idea',a:'Claude asks why you need it, what done looks like and what is out of scope. Then it writes a draft spec.',y:'Type /feature new and answer one question at a time.',g:'spec.md with status draft',to:'feature-new'},
- {n:'Analyst',r:0,h:'The analyst questions the spec',a:'It looks for everything a developer would have to guess: missing states, limits, contradictions, clashes with other features.',y:'Answer its questions, approve its assumptions and say when the spec is complete.',g:'A spec with status ready',to:'agent-analyst'},
- {n:'Plan',r:0,h:'Split the work into tasks',a:'Each task belongs to one repo. A change that others depend on goes first.',y:'Read the list once and move out what can wait.',g:'tasks.md with the merge order',to:'feature-plan'},
- {n:'Developer',r:1,h:'The developer builds it',a:'It works on its own branch, in the language and style of the repo, and writes tests with the code.',y:'Nothing, unless it asks about the spec.',g:'A pushed branch with passing tests',to:'agent-developer'},
- {n:'Code review',r:1,h:'The reviewer checks the code',a:'Architecture, security, correctness, algorithms, screens and tests. Real problems go back to the developer.',y:'Nothing. After the third send-back you decide how to go on.',g:'PASS, or findings with file and line',to:'agent-reviewer'},
- {n:'QA',r:1,h:'QA tests it from the spec',a:'It plans its tests before it sees the code and tries what users really do. Bugs go back, and the fix is reviewed again.',y:'Say whether it may start the live app.',g:'A result with evidence for each criterion',to:'agent-qa'},
- {n:'Merge',r:0,h:'You merge',a:'The pull request opens once code review and QA have passed on the same commit.',y:'Try the steps only you can check, then say "merge it".',g:'The feature on main, status done',to:'feature-merge'}];
-const map=$('#map'),svgNS='http://www.w3.org/2000/svg';let at=4;
+ {n:'Idea',c:'you',h:'Describe the idea',a:'Claude asks why you need it, what done looks like and what is out of scope. Then it writes a draft spec.',y:'Type /feature new and answer one question at a time.',g:'spec.md with status draft',to:'feature-new',
+  l:[[Y,'/feature new export a report to CSV'],[C,'Who needs the file, and what do they do with it next?'],[Y,'Accountants. They open it in Excel.']]},
+ {n:'Analyst',c:'an',h:'The analyst questions the spec',a:'It looks for everything a developer would have to guess: missing states, limits, contradictions, clashes with other features.',y:'Answer its questions, approve its assumptions and say when the spec is complete.',g:'A spec with status ready',to:'agent-analyst',
+  l:[[A,'A filter is active: export only the visible rows, or all rows? I recommend the visible rows, because the file then matches the screen.'],[Y,'Visible rows.']]},
+ {n:'Plan',c:'you',h:'Split the work into tasks',a:'Each task belongs to one repo. A change that others depend on goes first.',y:'Read the list once and move out what can wait.',g:'tasks.md with the merge order',to:'feature-plan',
+  l:[[Y,'/feature plan 012, then dispatch it'],[C,'Writes the task list and starts a developer session.']]},
+ {n:'Developer',c:'de',h:'The developer builds it',a:'It works on its own branch, in the language and style of the repo, and writes tests with the code.',y:'Nothing, unless it asks about the spec.',g:'A pushed branch with passing tests',to:'agent-developer',
+  l:[[D,'Builds the feature on feature/012-export-report.'],[D,'Runs all checks and pushes the branch.']]},
+ {n:'Code review',c:'re',h:'The reviewer checks the code',a:'Architecture, security, correctness, algorithms, screens and tests. Real problems go back to the developer.',y:'Nothing. After the third send-back you decide how to go on.',g:'PASS, or findings with file and line',to:'agent-reviewer',
+  l:[[R,'Must fix: a cell that starts with "=" runs as a formula in Excel.'],[D,'Fixes it and pushes again.'],[R,'PASS']]},
+ {n:'QA',c:'qa',h:'QA tests it from the spec',a:'It plans its tests before it sees the code and tries what users really do. Bugs go back, and the fix is reviewed again.',y:'Say whether it may start the live app.',g:'A result with evidence for each criterion',to:'agent-qa',
+  l:[[Q,'7 of 8 criteria pass and 1 is not tested: opening the file in Excel.'],[C,'Please try that, then tell me to merge.']]},
+ {n:'Merge',c:'you',h:'You merge',a:'The pull request opens once code review and QA have passed on the same commit.',y:'Try the steps only you can check, then say "merge it".',g:'The feature on main, status done',to:'feature-merge',
+  l:[[Y,'Opened it, looks good. Merge 012.'],[C,'Merges the pull request and sets 012 to done.']]}];
+const map=$('#map'),lit=$('#lit'),play=$('#play');let at=0,pos=[],timer;
+const lines=map.appendChild(document.createElementNS('http://www.w3.org/2000/svg','svg'));lines.classList.add('l');lines.setAttribute('aria-hidden','true');
+const caps=[el('div',{className:'cap',textContent:'No code reaches main until you say so'}),el('div',{className:'cap',textContent:'Problems go back and are checked again'})];caps[1].style.color='var(--back)';map.append(...caps);
+const btns=stops.map((s,i)=>{
+  const b=el('button',{type:'button',onclick:()=>{pause();go(i)}},el('span',{textContent:s.n}),el('i'));b.dataset.a=s.c;
+  if(icon[s.c])b.lastChild.innerHTML=`<svg viewBox="0 0 32 32" aria-hidden="true">${icon[s.c]}</svg>`;
+  map.append(b);return b});
+const light=()=>{const g=v=>Math.round((v-240)/16)*16,o=map.offsetTop;lit.style.left=g(pos[at][0])+'px';lit.style.top=g(pos[at][1]+o)+'px';lit.dataset.a=stops[at].c};
 const draw=()=>{
-  const w=map.clientWidth,wide=w>=600,H=wide?262:452;
-  const p=stops.map((s,i)=>wide?[34+i*(w-104)/6,s.r?164:64]:[s.r?86:20,28+i*64]);
-  const c=(a,b)=>wide?`C${(a[0]+b[0])/2} ${a[1]} ${(a[0]+b[0])/2} ${b[1]} ${b}`:`C${a[0]} ${(a[1]+b[1])/2} ${b[0]} ${(a[1]+b[1])/2} ${b}`;
-  const main=wide?`M${-w} 64H${2*w}`:`M20 0V${H}`;
-  const branch=`M${p[2]}${c(p[2],p[3])}L${p[5]}${c(p[5],p[6])}`;
-  const back=i=>wide?`M${p[i][0]} 178C${p[i][0]} ${108+i*26} ${p[3][0]} ${108+i*26} ${p[3][0]} 184`:`M${p[i][0]-14} ${p[i][1]}C${p[i][0]-(i-3)*22-12} ${p[i][1]-12} ${p[3][0]-(i-3)*22-12} ${p[3][1]+12} ${p[3][0]-10} ${p[3][1]+13}`;
-  map.innerHTML=`<svg height="${H}" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffc0cb"/></marker></defs>
-  <g fill="none" stroke-linecap="round"><path d="${main}" stroke="#fff" stroke-width="6"/><path d="${branch}" stroke="#9db0ff" stroke-width="6"/>
-  ${[4,5].map(i=>`<path d="${back(i)}" stroke="#ffc0cb" stroke-width="3" stroke-dasharray="2 7"${i==5?' marker-end="url(#ar)"':''}/>`).join('')}</g>
-  ${p.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="${i==at?14:10}" fill="${i==at?'#ffc0cb':'var(--field)'}" stroke="${stops[i].r?'#c5d0ff':'#fff'}" stroke-width="4"/>`).join('')}
-  ${wide?`<text x="${p[4][0]}" y="48" text-anchor="middle" fill="#fff">main</text><text x="${p[3][0]-18}" y="250" fill="#ffd9df">problems go back and are checked again</text>`:''}</svg>`;
-  stops.forEach((s,i)=>{
-    const b=el('button',{type:'button',textContent:s.n});b.setAttribute('aria-pressed',i==at);
-    b.style.cssText=wide?`left:${p[i][0]}px;top:${s.r?p[i][1]-62:p[i][1]-60}px;transform:translateX(${i==3?'-34%':i?'-50%':'-14px'})`:`left:${p[i][0]+26}px;top:${p[i][1]-22}px`;
-    b.onclick=()=>go(i,1);map.append(b)});
-};
-const go=(i,focus)=>{
-  at=i;const s=stops[i],nx=(i+1)%stops.length;draw();
-  const next=el('button',{type:'button',textContent:i==stops.length-1?'Back to the start':'Next: '+stops[nx].n});next.onclick=()=>{go(nx);$('#stop button').focus()};
-  const col=(h,...t)=>el('div',{},el('h3',{textContent:h}),el('p',{},...t));
-  $('#stop').replaceChildren(el('h2',{},s.h,next),col('What happens',s.a),col('What you do',s.y),col('What you get',s.g+'. ',el('a',{href:'#'+s.to,textContent:'Read more'})));
-  if(focus)map.querySelectorAll('button')[i].focus();
-};
-go(0);
-const ro=new ResizeObserver(()=>{const f=[...map.querySelectorAll('button')].indexOf(document.activeElement);draw();if(f>=0)map.querySelectorAll('button')[f].focus()});ro.observe(map);
+  const w=map.clientWidth;if(!w)return;
+  const wide=w>=740,k=Math.min(w,1300)/1112,H=wide?316:512,pad=(w>=1120?56:w*.05);
+  map.className=wide?'':'tall';map.parentNode.classList.toggle('tall-key',!wide);document.body.classList.toggle('joined',wide);map.style.height=H+'px';
+  const p=pos=wide?[92,244,404,568,724,880,1040].map((x,i)=>[x*k,i>2&&i<6?206:66]):stops.map((s,i)=>[i>2&&i<6?120:56,34+i*74]);
+  const grad=(id,a,b,c,d)=>`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${wide?a[0]:0}" y1="${wide?0:a[1]}" x2="${wide?b[0]:0}" y2="${wide?0:b[1]}"><stop offset="0" style="stop-color:var(--${c})"/><stop offset="1" style="stop-color:var(--${d})"/></linearGradient>`;
+  const bend=(a,b)=>wide?`M${a}C${(a[0]+b[0])/2} ${a[1]} ${(a[0]+b[0])/2} ${b[1]} ${b}`:`M${a}C${a[0]} ${a[1]+42} ${b[0]} ${b[1]-40} ${b}`;
+  const [dx,dy]=p[3],back=wide?[[p[4][0],30,10],[p[5][0],70,-10]].map(([x,d,o])=>`M${x} 248C${x} ${248+d} ${dx+o} ${248+d} ${dx+o} 254`):[`M286 330C312 330 312 262 280 262`,`M212 404C356 404 356 246 280 246`];
+  lines.innerHTML=`<defs>${grad('g1',p[2],p[3],'fg','de')}${grad('g2',p[3],p[4],'de','re')}${grad('g3',p[4],p[5],'re','qa')}${grad('g4',p[5],p[6],'qa','fg')}<marker id="ar" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0L4 2L0 4Z" style="fill:var(--back);stroke:none"/></marker></defs>
+  <path d="${wide?`M0 66H${w}`:'M56 34V478'}" style="stroke:var(--fg);stroke-width:4;stroke-linecap:butt"/>
+  <g stroke-width="5"><path stroke="url(#g1)" d="${bend(p[2],p[3])}"/><path stroke="url(#g2)" d="M${p[3]}L${p[4]}"/><path stroke="url(#g3)" d="M${p[4]}L${p[5]}"/><path stroke="url(#g4)" d="${bend(p[5],p[6])}"/></g>
+  <g style="stroke:var(--back);stroke-width:3">${back.map(d=>`<path d="${d}" marker-end="url(#ar)"/>`).join('')}</g>`;
+  btns.forEach((b,i)=>{b.style.left=p[i][0]+'px';b.style.top=p[i][1]+'px'});
+  caps[0].style.cssText=wide?`left:${(p[2][0]+p[6][0])/2}px;top:30px;transform:translateX(-50%);white-space:nowrap`:'display:none';
+  caps[1].style.cssText='color:var(--back);'+(wide?`left:${p[5][0]+12}px;top:254px;width:${Math.min(206,w-p[5][0]-14)}px`:'left:218px;top:422px;width:166px;font-size:14px;line-height:19px');
+  $('#key').style.left=wide?pad+'px':'';
+  {const t=$('#theme');root.style.setProperty('--turn',Math.max(16,Math.round(map.getBoundingClientRect().top+scrollY+66-t.offsetTop-t.offsetHeight+8))+'px')} /* the menu's line meets the map's */
+  light()};
+const go=i=>{
+  at=i;const s=stops[i];btns.forEach((b,j)=>b.setAttribute('aria-pressed',j==i));if(pos.length)light();
+  const row=(t,...d)=>el('div',{},el('dt',{textContent:t}),el('dd',{},...d));
+  $('#what').replaceChildren(el('h2',{textContent:s.h}),el('dl',{},row('What happens',s.a),row('What you do',s.y),row('What you get',s.g+'. ',el('a',{href:'#'+s.to,textContent:'Read more'}))));
+  $('#log').replaceChildren(el('p',{textContent:'Example: export a report to CSV'}),...s.l.map(([w,t])=>{const p=el('p',{},el('b',{textContent:w[0]}),el('span',{textContent:t}));p.style.setProperty('--c',`var(${w[1]})`);return p}))};
+const pause=()=>{clearInterval(timer);timer=0;play.textContent='Play the run'};
+play.onclick=()=>{
+  if(timer)return pause();
+  go(at==6?0:at);play.textContent='Pause';
+  timer=setInterval(()=>{go(at+1);if(at==6)pause()},3500)};
+go(0);new ResizeObserver(()=>requestAnimationFrame(draw)).observe(map);document.fonts?.ready.then(draw);
 
 /* search */
 const index=[];
-for(const s of $$('main section')){
-  let cur;
-  for(const n of s.children){
-    if(/^H[23]$/.test(n.tagName)){cur={t:n.textContent,id:n.id||s.id,g:n.tagName=='H3'?s.dataset.nav:'',k:n.dataset.k||'',x:''};index.push(cur)}
-    else if(cur&&n.id!='do'){const cp=n.cloneNode(true);cp.querySelectorAll('.cmd>div').forEach(d=>d.remove());
-      if(n.classList.contains('cmd'))cp.querySelector('div')?.remove();
-      cp.querySelectorAll('td,th,li,p').forEach(c=>c.append(' '));cur.x+=' '+cp.textContent}
-  }
+const text=(...ns)=>ns.map(n=>{const c=n.cloneNode(true);c.querySelectorAll('.cmd>div,.next').forEach(d=>d.remove());c.querySelectorAll('td,th,li,p,pre').forEach(d=>d.append(' '));return c.textContent}).join(' ');
+for(const s of secs){
+  index.push({t:s==secs[0]?s.dataset.nav:s.querySelector('h2').textContent,id:s.id,g:'',k:'',x:text(...$$('.band p,.intro',s))});
+  for(const p of $$('.pt',s)){const h=p.querySelector('h3');index.push({t:h.textContent,id:h.id,g:s.dataset.nav,k:h.dataset.k||'',x:text(...[...p.children].filter(n=>n!=h&&n.id!='do'))})}
 }
-for(const r of $$('#do tbody tr:not(.grp)'))index.push({t:r.cells[0].textContent,cmd:r.cells[1].textContent,id:r.cells[2].querySelector('a').hash.slice(1),g:'',k:'',x:''});
+for(const r of $$('#do li'))index.push({t:r.querySelector('a').textContent,cmd:r.querySelector('code').textContent,id:r.querySelector('a').hash.slice(1),g:'',k:'',x:''});
 for(const e of index){e.x=e.x.replace(/\s+/g,' ').trim();e.lt=e.t.toLowerCase();e.lk=(e.k+' '+(e.cmd||'')+' '+e.g).toLowerCase();e.lx=e.x.toLowerCase()}
 
 const pal=$('#pal'),q=$('#q'),hits=$('#hits');let sel=0,words=[];
 const rx=ws=>new RegExp('(?<!\\w)(?:'+ws.map(w=>w.replace(/[^\w\s]/g,'\\$&')).join('|')+')','gi'); /* words that start like this */
+const split=v=>v.toLowerCase().split(/\s+/).map(w=>w.replace(/^[^\p{L}\p{N}/]+|[^\p{L}\p{N}]+$/gu,'')).filter(w=>w&&!/^(how|do|does|i|to|the|a|an|is|are|what|who|when|where|why|if|can|my|of|for|and|with|in|on|it)$/.test(w)).map(w=>w.length>3?w.replace(/s$/,''):w);
 const find=v=>{
-  words=v.toLowerCase().split(/\s+/).map(w=>w.replace(/^[^\p{L}\p{N}/]+|[^\p{L}\p{N}]+$/gu,'')).filter(w=>w&&!/^(how|do|does|i|to|the|a|an|is|are|what|who|when|where|why|if|can|my|of|for|and|with|in|on|it)$/.test(w)).map(w=>w.length>3?w.replace(/s$/,''):w);
+  words=split(v);
   if(!words.length)return index.filter(e=>e.cmd).slice(0,20);
   const res=words.map(w=>rx([w]));let best=0;
   const r=index.map((e,i)=>{let n=0,m=0;for(const x of res){
@@ -970,41 +1320,65 @@ const find=v=>{
   /* results with the most matching words first; one word fewer is still useful */
   return r.filter(x=>x.m&&x.m>=best-1).sort((a,b)=>b.n-a.n||a.i-b.i).slice(0,12).map(x=>x.e);
 };
-const lit=t=>{ /* text with the searched words marked */
+const lit2=t=>{ /* text with the searched words marked */
   if(!words.length)return[t];
   const out=[];let i=0;for(const m of t.matchAll(rx(words))){out.push(t.slice(i,m.index),el('mark',{textContent:m[0]}));i=m.index+m[0].length}
   return[...out,t.slice(i)]};
 const snip=e=>{if(e.cmd)return e.cmd;const j=words.length?Math.max(0,e.lx.search(rx(words))):0,a=j<50?0:e.x.indexOf(' ',j-45)+1;
   return(a?'… ':'')+e.x.slice(a,a+130)+(e.x.length>a+130?' …':'')};
 const pick=i=>{const k=hits.querySelectorAll('[role=option]');if(!k.length)return;sel=(i+k.length)%k.length;k.forEach((o,j)=>o.setAttribute('aria-selected',j==sel));q.setAttribute('aria-activedescendant','o'+sel);k[sel].scrollIntoView({block:'nearest'})};
-const show=()=>{
+const list=()=>{
   const r=find(q.value);hits.scrollTop=0;
   hits.replaceChildren(...r.map((e,i)=>{
-    const li=el('li',{id:'o'+i},el('a',{href:'#'+e.id,tabIndex:-1,onclick:v=>{v.preventDefault();open(e)}},el('b',{},...lit(e.t)),el('small',{},...(e.g?[e.g+': ']:[]),...lit(snip(e)))));
+    const li=el('li',{id:'o'+i},el('a',{href:'#'+e.id,tabIndex:-1,onclick:v=>{v.preventDefault();open(e)}},el('b',{},...lit2(e.t)),el('small',{},...(e.g?[e.g+': ']:[]),...lit2(snip(e)))));
     li.setAttribute('role','option');li.onpointermove=()=>sel!=i&&pick(i);return li}));
   if(!r.length)hits.append(el('li',{},el('a',{},el('b',{},'Nothing found for "'+q.value.trim()+'"'),el('small',{},'Try one shorter word, such as bug, spec, article or merge. Or ask Claude the question directly.'))));
   sel=0;pick(0);
 };
 const open=e=>{
-  pal.close();const h=document.getElementById(e.id),box=h.tagName=='H3'?h:h.querySelector('h2');
-  if(location.hash=='#'+e.id)h.scrollIntoView();else location.hash=e.id;
+  pal.close();toggle(false);
+  if(location.hash=='#'+e.id)route();else location.hash=e.id;
+  const t=document.getElementById(e.id),box=t.matches('section')?t.querySelector('h1,h2'):t,scope=t.matches('section')?$$('.band,.intro',t):[t.closest('.pt')];
   box.classList.remove('flash');void box.offsetWidth;box.classList.add('flash');
   if(window.CSS?.highlights&&words.length){ /* mark the words on the page too */
-    const rs=[];for(let n=box;n&&(n==box||!/^H3$/.test(n.tagName));n=n.nextElementSibling){
+    const rs=[];for(const n of scope){
       const tw=document.createTreeWalker(n,4);for(let t;t=tw.nextNode();)for(const m of t.data.matchAll(rx(words))){const g=new Range;g.setStart(t,m.index);g.setEnd(t,m.index+m[0].length);rs.push(g)}}
     CSS.highlights.set('found',new Highlight(...rs));
   }
 };
-const ask=()=>{if(pal.open)return;toggle(false);window.CSS?.highlights?.delete('found');q.value='';show();pal.showModal();q.focus()};
-$('#find').onclick=ask;q.oninput=show;
+const ask=(v='')=>{if(pal.open)return;window.CSS?.highlights?.delete('found');q.value=v;list();pal.showModal();q.focus()};
+$('#all').onclick=()=>ask($('#find').value);q.oninput=list;
 pal.onclick=e=>e.target==pal&&pal.close();
 q.onkeydown=e=>{
   if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();pick(sel+(e.key=='ArrowDown'?1:-1))}
   if(e.key=='Enter'){e.preventDefault();hits.querySelector('[aria-selected=true] a')?.click()}};
+
+/* the field in the side menu keeps the headings that match */
+const field=$('#find');
+const filter=()=>{
+  const res=split(field.value).map(w=>rx([w])),has=t=>res.every(x=>t.search(x)>=0),on=res.length>0;let any=false,head=null;
+  nav.classList.toggle('hit',on);
+  for(const n of nav.children){
+    if(n.className=='grp'){if(head)head.hidden=on&&!head.seen;head=n;n.seen=false;continue}
+    const ch=n.querySelector('.ch');if(!ch)continue;
+    const whole=!on||has(ch.k);let some=whole;
+    for(const a of $$('.pts a',n)){a.hidden=!(whole||has(a.k));some||=!a.hidden}
+    n.hidden=!some;if(some){any=true;head.seen=true}
+  }
+  head.hidden=on&&!head.seen;
+  none.hidden=!on;none.firstChild.textContent=any?'':'No heading has that word.';none.lastChild.textContent=`Search all text for "${field.value.trim()}"`};
+field.oninput=filter;none.lastChild.onclick=()=>ask(field.value);
+field.onkeydown=e=>{
+  if(e.key=='Enter'){const a=$$('.pts a:not([hidden])',nav).find(a=>!a.closest('[hidden]'));if(nav.classList.contains('hit')&&a)a.click();else ask(field.value)}
+  if(e.key=='Escape'&&field.value){e.stopPropagation();field.value='';filter()}};
+nav.addEventListener('click',e=>{if(e.target.closest('a')&&field.value){field.value='';filter()}});
+
 addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()=='k'||e.key=='/'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();ask()}
   else if(e.key=='Escape'&&!pal.open){toggle(false);window.CSS?.highlights?.delete('found')}});
-if(!/Mac|iPhone|iPad/.test(navigator.platform))$('#find kbd').textContent='Ctrl K';
+if(!/Mac|iPhone|iPad/.test(navigator.platform))$('#all kbd').textContent='Ctrl K';
+
+addEventListener('hashchange',route);route();
 }
 </script>
 </body>

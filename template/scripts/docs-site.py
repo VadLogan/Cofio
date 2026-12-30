@@ -2,12 +2,15 @@
 """Build docs.html: one searchable page over features/, bugs/, docs/ and backlog.md.
 
 Usage: python3 scripts/docs-site.py && open docs.html
+       python3 scripts/docs-site.py --status    print every feature and idea by state, build nothing
 Rerun after docs change. The page itself is scripts/docs-site.html; this file only
 collects the data and inlines it with marked, so docs.html works offline.
 """
-import json, re, subprocess
+import argparse, json, re, subprocess
+from collections import Counter
 from datetime import date
 from pathlib import Path
+from textwrap import fill, shorten
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs.html"
@@ -93,6 +96,7 @@ def read_features(docs, merged):
             "branch": branches[0] if branches else "",
             "merged": merged.get(branches[0], []) if branches else [],
             "tasks": len(re.findall(r"^\d+\w?\. ", tasks, re.M)),
+            "tasksDone": len(re.findall(r"^\d+\w?\. .*\bdone `?[0-9a-f]{7,}", tasks, re.M)),
             "updated": max(x["updated"] for p, x in docs.items() if p.startswith(folder + "/")),
         })
     # folders sort parents right before their sub-features
@@ -104,6 +108,9 @@ def read_features(docs, merged):
         # a replaced parent takes its parts with it, whatever their own spec still says
         if f["replacedBy"] or (parent and parent["replacedBy"]):
             f["replacedBy"], f["status"] = f["replacedBy"] or parent["replacedBy"], "replaced"
+        # "merged" is not a status anyone writes: the doc still says in progress, but every repo's PR is on main
+        shipped = f["repos"] and {m["repo"] for m in f["merged"]} >= set(f["repos"])
+        f["state"] = "merged" if f["status"] == "in-progress" and shipped else f["status"]
     return features
 
 
@@ -148,7 +155,8 @@ def read_backlog(docs):
     return items
 
 
-def build():
+def collect():
+    """(docs, features, bugs, backlog): everything the page and the status list are made from."""
     dates, merged, docs = last_changes(), merged_branches(), {}
     for p in [ROOT / "backlog.md", *sorted((ROOT / "docs").glob("*.md")),
               *sorted((ROOT / "bugs").rglob("*.md")), *sorted((ROOT / "features").rglob("*.md"))]:
@@ -157,9 +165,56 @@ def build():
         docs[path] = {"title": title[1].strip() if title else p.stem, "text": text, "updated": dates.get(path, "")}
 
     features = read_features(docs, merged)
+    return docs, features, read_bugs(docs, features, merged), read_backlog(docs)
+
+
+LABELS = {"in-progress": "In progress", "merged": "Merged, not closed", "ready": "Ready to build", "draft": "Planned"}
+CLOSED = ["done", "replaced"]
+
+
+def status():
+    """Every feature, and every backlog idea that isn't one yet, as text grouped by state."""
+    docs, features, bugs, backlog = collect()
+    ideas = [b for b in backlog if b["status"] == "idea" and b["feature"] not in docs and not re.match(r"won.?t do", b["section"], re.I)]
+    if not features and not ideas:
+        return "Nothing is planned yet. Start with /feature new, or add an idea to backlog.md."
+
+    def row(f):
+        parts = [p["state"] for p in features if p["parent"] == f["id"]]
+        notes = ["draft spec" if f["state"] == "draft" else "", f"part of {f['parent']}" if f["parent"] else "",
+                 f"{parts.count('done')} of {len(parts)} parts done" if parts else "",
+                 f"{f['tasksDone']} of {f['tasks']} tasks" if f["tasks"] else ""]
+        return f["id"], shorten(f["title"], 60, placeholder="…"), ", ".join(f["repos"]), ", ".join(filter(None, notes))
+
+    # a status nobody planned for keeps its own group, so no feature can disappear
+    others = sorted({f["state"] for f in features} - {*LABELS, *CLOSED})
+    rows = {s: [row(f) for f in features if f["state"] == s] for s in [*LABELS, *others]}
+    rows["draft"] += [(b["id"], shorten(b["text"], 60, placeholder="…"), ", ".join(b["repos"]), b["section"]) for b in ideas]
+    closed = {s: [f for f in features if f["state"] == s] for s in CLOSED}
+    label = lambda s: LABELS.get(s, s.capitalize())
+
+    counts = {"done": len(closed["done"]), **{s: len(r) for s, r in rows.items()}}
+    total = sum(counts.values())
+    out = [f"{total} feature{'' if total == 1 else 's'}: " + " · ".join(f"{n} {label(s).lower()}" for s, n in counts.items() if n)]
+    widths = [max((len(r[c]) for group in rows.values() for r in group), default=0) for c in range(3)]
+    for s, group in rows.items():
+        if group:
+            out += ["", label(s), *("  " + "  ".join([*(c.ljust(w) for c, w in zip(r, widths)), r[3]]).rstrip() for r in group)]
+    for s, group in closed.items():
+        if group:
+            names = " · ".join(f"{f['id']} {f['title']}" + (f" (by {f['replacedBy']})" if f["replacedBy"] else "") for f in group)
+            out += ["", label(s), fill(names, 110, initial_indent="  ", subsequent_indent="  ")]
+    still_open = Counter(b["feature"] or "inbox" for b in bugs if b["status"] == "open")
+    if still_open:
+        out += ["", f"Open bugs: {sum(still_open.values())} (" + ", ".join(f"{k}: {n}" for k, n in sorted(still_open.items())) + ")"]
+    return "\n".join(out)
+
+
+def build():
+    docs, features, bugs, backlog = collect()
     data = {
         "name": NAME, "repos": list(REPOS),
-        "docs": docs, "features": features, "bugs": read_bugs(docs, features, merged), "backlog": read_backlog(docs),
+        "docs": docs, "features": features, "bugs": bugs, "backlog": backlog,
         "attachments": {d.relative_to(ROOT).as_posix(): sorted(f.name for f in d.iterdir() if f.is_file() and f.name != ".DS_Store")
                         for d in sorted((ROOT / "bugs").iterdir()) if d.is_dir()},
         "built": date.today().isoformat(),
@@ -169,8 +224,10 @@ def build():
     # data goes in last, with "<" escaped, so nothing written in a doc can end the script or be replaced
     page = page.replace("/*DATA*/null", json.dumps(data).replace("<", "\\u003c"))
     OUT.write_text(page, encoding="utf-8")
-    print(f"{OUT.name}: {len(docs)} docs, {len(features)} features, {len(data['bugs'])} bugs, {len(data['backlog'])} backlog items")
+    print(f"{OUT.name}: {len(docs)} docs, {len(features)} features, {len(bugs)} bugs, {len(backlog)} backlog items")
 
 
 if __name__ == "__main__":
-    build()
+    cli = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    cli.add_argument("--status", action="store_true", help="print every feature and idea by state, build nothing")
+    print(status()) if cli.parse_args().status else build()

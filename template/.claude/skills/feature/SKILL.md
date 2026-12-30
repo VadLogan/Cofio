@@ -1,6 +1,6 @@
 ---
 name: feature
-description: Manage this project's features from the root folder — write a spec (with an optional design), split it into tasks per child repo, dispatch them to agents on feature branches, track status, review and close. Use this whenever the user wants to start, spec out, plan, hand off, check on, review or finish a feature, promote a backlog item, says "/feature list|new|plan|dispatch|status|review", wants to see the features and pick one to work on, or asks what is in progress across the repos — even if they don't say the word "feature".
+description: Manage this project's features from the root folder — write a spec (with an optional design), split it into tasks per child repo, dispatch them to agents on feature branches, track status, review and close. Use this whenever the user wants to start, spec out, plan, hand off, check on, review or finish a feature, promote a backlog item, says "/feature list|new|plan|dispatch|status|review", wants to see the features and pick one to work on, or asks what is planned, in progress or done across the repos — even if they don't say the word "feature".
 ---
 
 # /feature
@@ -175,13 +175,14 @@ Don't edit files outside this repo, or features/, bugs/ and backlog.md in it. If
 
 ## status
 
-Goal: one board across all features.
+Goal: the owner sees everything that is planned, in progress and done, then where the work in progress stands.
 
-1. Read every `features/*/spec.md` and `features/*/*/spec.md`: id, title, status, repos, branch. A parent's repo columns show its own branch and PR; its sub-features go indented under it, and a sub-feature whose commit is on the parent branch shows `landed` (check with `git log feature/<pid>-<slug> --grep '^<id>:'`). The parent stays `draft` until every sub-feature is ready, and becomes `done` when its PRs merge.
-2. For `in-progress` ones, look in each touched repo: does the branch exist (`git -C <repo path> branch -a --list '*feature/<id>-*'`), and is there a PR (`gh pr list --repo <owner/repo> --head feature/<id>-<slug> --state all`, owner/repo from `git remote`)? If `gh` isn't available or signed in, show branches only and say so.
-3. Read `## Checks` in `tasks.md` (format in `review`). A pass on a commit that is no longer the branch tip is out of date: the branch needs `review` again.
-4. Count bug rows per feature from its `bugs.md`: open and fixed.
-5. Show a table: id · title · status · one column per repo · bugs, where the repo columns say `—`, `building (2 of 4 tasks)`, `in code review`, `in QA`, `sent back (round n)`, `checked`, `PR open #n`, `merged`, and bugs says e.g. `3 fixed / 1 open`. Add one line for the inbox (`bugs/bugs.md` in the root): open count.
+1. Run `python3 scripts/docs-site.py --status` in the root and show its output as it is, in a code block. It has the totals, every feature by state, the backlog ideas without a spec, and the open bugs. Don't count or retype it yourself. If the user only asked what is planned or done, stop here. For one feature, skip this step.
+2. Go on with the ones under "In progress" and "Merged, not closed" only; if there are none, you're done. Read their `spec.md`: repos, branch. A parent's repo columns show its own branch and PR; its sub-features go indented under it, and a sub-feature whose commit is on the parent branch shows `landed` (check with `git log feature/<pid>-<slug> --grep '^<id>:'`). The parent stays `draft` until every sub-feature is ready, and becomes `done` when its PRs merge.
+3. Look in each touched repo: does the branch exist (`git -C <repo path> branch -a --list '*feature/<id>-*'`), and is there a PR (`gh pr list --repo <owner/repo> --head feature/<id>-<slug> --state all`, owner/repo from `git remote`)? If `gh` isn't available or signed in, show branches only and say so.
+4. Read `## Checks` in `tasks.md` (format in `review`). A pass on a commit that is no longer the branch tip is out of date: the branch needs `review` again.
+5. Count their bug rows in `bugs.md`: open and fixed.
+6. Show a table of them: id · title · one column per repo · bugs, where the repo columns say `—`, `building (2 of 4 tasks)`, `in code review`, `in QA`, `sent back (round n)`, `checked`, `PR open #n`, `merged`, and bugs says e.g. `3 fixed / 1 open`. For one that is merged but not closed, offer to close it (`review`, step 5).
 
 ## review
 

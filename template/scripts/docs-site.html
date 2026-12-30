@@ -209,8 +209,6 @@ const featureById = Object.fromEntries(D.features.map(f => [f.id, f])), bugById 
 const LABEL = { draft: 'Draft', ready: 'Ready', 'in-progress': 'In progress', merged: 'Merged, not closed', done: 'Done', replaced: 'Replaced',
   open: 'Open', 'fix-merged': 'Fix merged, not closed', fixed: 'Fixed', idea: 'Idea', 'picked-up': 'Picked up' };
 const missing = f => f.repos.filter(r => !f.merged.some(m => m.repo === r));
-// "merged" is not a status anyone writes: the doc still says in progress, but every repo's PR is on main
-for (const f of D.features) f.state = f.status === 'in-progress' && f.repos.length && !missing(f).length ? 'merged' : f.status;
 for (const b of D.bugs) b.state = b.status === 'open' && b.merged.length ? 'fix-merged' : b.status;
 for (const b of D.backlog) b.state = b.status.replace(' ', '-');
 const FILL = { draft: 0, idea: 0, ready: .25, 'in-progress': .5, merged: .78, 'fix-merged': .78, 'picked-up': .5 };

@@ -70,7 +70,7 @@ You don't have to remember exact commands. Saying the same thing in your own wor
 | **Features** |  |  |
 | Start a new feature | `/feature new export reports to CSV` | [Write the spec](#feature-new-write-the-spec) |
 | Continue a feature | `/feature 012` | [Pick a feature](#feature-pick-a-feature) |
-| See what is in progress | `/feature status` | [Status board](#feature-status-see-the-board) |
+| See what is planned, in progress and done | `/feature status` | [Status board](#feature-status-see-the-board) |
 | Start coding a ready spec | `/feature plan 012, then dispatch it` | [Dispatch](#feature-dispatch-start-coding) |
 | Check finished code | `/feature review 012` | [Review](#feature-review-code-review-then-qa) |
 | Save an idea for later | `Add to the backlog: dark mode for reports` | [Backlog](#keep-ideas-in-the-backlog) |
@@ -392,7 +392,7 @@ It ends with `ready` or with the number of required things that are missing.
 | `.claude/agents/feature-*.md` | The agents, one per role | Only the update |
 | `.claude/skills/feature/`, `bug/`, `env/` | The commands | Only the update |
 | `docs/orchestration.md` | The whole process in detail | Only the update |
-| `scripts/docs-site.*`, `scripts/vendor/` | Builds a searchable page of your specs | Only the update |
+| `scripts/docs-site.*`, `scripts/vendor/` | Builds a searchable page of your specs, or lists every feature by state | Only the update |
 | `.claude/workflow-version` | The framework version this project has | Only the update |
 | `scripts/session-cost.py` | Shows the cost per branch | Only the update |
 | `CLAUDE.md` | Rules and Project facts | You, and facts that agents report |
@@ -644,7 +644,38 @@ Try the "For the owner" steps first. Claude merges in the order from `tasks.md`,
 /feature status
 ```
 
-One table over all features, with a column per repo and the number of open and fixed bugs. A repo column moves through: building (2 of 4 tasks), in code review, in QA, sent back, checked, PR open, merged.
+First, everything in one list: features by state, and the backlog ideas that have no spec yet. An idea that became a feature is listed once, and the "Won't do" list is left out.
+
+```text
+9 features: 3 done · 2 in progress · 1 ready to build · 3 planned
+
+In progress
+  006    Payments        app, api  3 of 5 tasks
+  007    Reminders       app       1 of 2 tasks
+
+Ready to build
+  009    Export report   app
+
+Planned
+  010    Dark mode       app       draft spec
+  BL-07  Weekly summary  app       MVP
+  BL-11  PDF export      api       Later
+
+Done
+  001 Sign in · 002 Reports · 003 Search
+
+Open bugs: 1 (002: 1)
+```
+
+Then a table for the work in progress, with a column per repo and the number of open and fixed bugs. A repo column moves through: building (2 of 4 tasks), in code review, in QA, sent back, checked, PR open, merged.
+
+The list alone also works without Claude. Run it in the project's root folder:
+
+**Terminal:**
+
+```bash
+python3 scripts/docs-site.py --status
+```
 
 ### Spend fewer tokens
 
@@ -814,7 +845,7 @@ Run it in the project's root folder, or ask Claude to. The files change with the
 | You want to see | Use | It shows |
 | --- | --- | --- |
 | The whole project | The page above | Features from draft to done, bugs, backlog, and all documents with search |
-| What is happening right now | [`/feature status`](#feature-status-see-the-board) | Branches, checks and pull requests in every repo |
+| What is happening right now | [`/feature status`](#feature-status-see-the-board) | Every feature and idea by state, then branches, checks and pull requests for the work in progress |
 | What it cost | [`scripts/session-cost.py`](#spend-fewer-tokens) | Sessions and cost for each branch |
 
 ### Load and reload the app
@@ -1168,3 +1199,4 @@ As of 28 December 2026:
 | `skills/` | `/new-project`, `/improve-agents` and `/app-workflow` |
 | `knowledge/` | starter packs. Yours grow in `~/.claude/agent-knowledge/` |
 | `example-project-facts.md` | well-filled Project facts |
+| `tests/test_status.py` | checks the list `/feature status` starts with |

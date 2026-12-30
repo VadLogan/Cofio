@@ -18,4 +18,5 @@ Control plane for the product described in "Project facts". This folder holds re
 ## Docs site
 
 - `python3 scripts/docs-site.py && open docs.html`: one searchable page over features, bugs, docs and the backlog. Rerun after docs change; `docs.html` is gitignored.
+- `python3 scripts/docs-site.py --status`: every feature and idea by state (planned, in progress, done), as text.
 

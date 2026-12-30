@@ -182,7 +182,7 @@ table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.5}th{text
     <button type="button" class="open-find" data-find><span>Search</span><kbd>/</kbd></button>
     <nav id="nav" aria-label="Documentation"></nav>
     <button type="button" id="theme">Dark theme</button>
-    <p id="version">Version 1.2.0</p>
+    <p id="version">Version 1.3.0</p>
   </aside>
   <main id="book">
 <section id="start" data-nav="Start here" data-group="Get started">
@@ -213,7 +213,7 @@ table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.5}th{text
 <ul>
 <li><div><a href="#feature-new">Start a new feature</a><code><b>/feature</b> new export reports to CSV</code></div></li>
 <li><div><a href="#feature-list">Continue a feature</a><code><b>/feature</b> 012</code></div></li>
-<li><div><a href="#feature-status">See what is in progress</a><code><b>/feature</b> status</code></div></li>
+<li><div><a href="#feature-status">See what is planned, in progress and done</a><code><b>/feature</b> status</code></div></li>
 <li><div><a href="#docs-page">See the whole project on one page</a><code>Build the docs page and open it</code></div></li>
 <li><div><a href="#docs-env">See how to load the app on staging or production</a><code><b>/env</b> staging</code></div></li>
 <li><div><a href="#feature-dispatch">Start coding a ready spec</a><code><b>/feature</b> plan 012, then dispatch it</code></div></li>
@@ -686,9 +686,30 @@ Users want to export a report to CSV and open it in Excel.</pre></div>
 <p>Try the "For the owner" steps first. Claude merges in the order from <code>tasks.md</code>, sets the feature to <code>done</code>, deletes the branches and ticks the backlog. You can also merge on GitHub and then tell Claude that you did.</p>
 </div>
 <div class="pt">
-<h3 id="feature-status" data-k="board progress overview in progress"><code>/feature status</code>: see the board</h3>
+<h3 id="feature-status" data-k="board progress overview in progress planned done all features list ideas"><code>/feature status</code>: see the board</h3>
 <div class="cmd say aside"><pre><b>/feature</b> status</pre></div>
-<p>One table over all features, with a column per repo and the number of open and fixed bugs. A repo column moves through: building (2 of 4 tasks), in code review, in QA, sent back, checked, PR open, merged.</p>
+<p>First, everything in one list: features by state, and the backlog ideas that have no spec yet. An idea that became a feature is listed once, and the "Won't do" list is left out.</p>
+<div class="cmd"><pre>9 features: 3 done · 2 in progress · 1 ready to build · 3 planned
+
+In progress
+  006    Payments        app, api  3 of 5 tasks
+  007    Reminders       app       1 of 2 tasks
+
+Ready to build
+  009    Export report   app
+
+Planned
+  010    Dark mode       app       draft spec
+  BL-07  Weekly summary  app       MVP
+  BL-11  PDF export      api       Later
+
+Done
+  001 Sign in · 002 Reports · 003 Search
+
+Open bugs: 1 (002: 1)</pre></div>
+<p>Then a table for the work in progress, with a column per repo and the number of open and fixed bugs. A repo column moves through: building (2 of 4 tasks), in code review, in QA, sent back, checked, PR open, merged.</p>
+<p>The list alone also works without Claude. Run it in the project's root folder:</p>
+<div class="cmd sh"><pre>python3 scripts/docs-site.py --status</pre></div>
 </div>
 <div class="pt">
 <h3 id="cost" data-k="tokens spend cheaper money expensive save price budget limit usage effort">Spend fewer tokens</h3>
@@ -843,7 +864,7 @@ Steps: open a report, turn off Wi-Fi, click Export, turn Wi-Fi on.</pre></div>
 <thead><tr><th>You want to see</th><th>Use</th><th>It shows</th></tr></thead>
 <tbody>
 <tr><td>The whole project</td><td>The page above</td><td>Features from draft to done, bugs, backlog, and all documents with search</td></tr>
-<tr><td>What is happening right now</td><td><a href="#feature-status"><code>/feature status</code></a></td><td>Branches, checks and pull requests in every repo</td></tr>
+<tr><td>What is happening right now</td><td><a href="#feature-status"><code>/feature status</code></a></td><td>Every feature and idea by state, then branches, checks and pull requests for the work in progress</td></tr>
 <tr><td>What it cost</td><td><a href="#cost"><code>scripts/session-cost.py</code></a></td><td>Sessions and cost for each branch</td></tr>
 </tbody></table>
 </div>
@@ -1172,7 +1193,7 @@ git -C ~/.claude/agent-knowledge commit -m "First packs"</pre></div>
 <tr><td><code>.claude/agents/feature-*.md</code></td><td>The agents, one per role</td><td>Only the update</td></tr>
 <tr><td><code>.claude/skills/feature/</code>, <code>bug/</code>, <code>env/</code></td><td>The commands</td><td>Only the update</td></tr>
 <tr><td><code>docs/orchestration.md</code></td><td>The whole process in detail</td><td>Only the update</td></tr>
-<tr><td><code>scripts/docs-site.*</code>, <code>scripts/vendor/</code></td><td>Builds a searchable page of your specs</td><td>Only the update</td></tr>
+<tr><td><code>scripts/docs-site.*</code>, <code>scripts/vendor/</code></td><td>Builds a searchable page of your specs, or lists every feature by state</td><td>Only the update</td></tr>
 <tr><td><code>.claude/workflow-version</code></td><td>The framework version this project has</td><td>Only the update</td></tr>
 <tr><td><code>scripts/session-cost.py</code></td><td>Shows the cost per branch</td><td>Only the update</td></tr>
 <tr><td><code>CLAUDE.md</code></td><td>Rules and Project facts</td><td>You, and facts that agents report</td></tr>
@@ -1310,7 +1331,7 @@ CLAUDE.md                   rules, and "Project facts": everything product-speci
 <table class="stack"><thead><tr><th>File</th><th>Holds</th><th>Changed by</th></tr></thead><tbody><tr><td><code>.claude/agents/feature-*.md</code></td><td>the four agents</td><td><code>--update</code>, or you: an update keeps your improvements, <code>/app-workflow share</code> sends them to all projects</td></tr>
 <tr><td><code>.claude/skills/feature/</code>, <code>.claude/skills/bug/</code>, <code>.claude/skills/env/</code></td><td>the commands</td><td>the same</td></tr>
 <tr><td><code>docs/orchestration.md</code></td><td>this document</td><td>the same</td></tr>
-<tr><td><code>scripts/docs-site.py</code>, <code>.html</code>, <code>scripts/vendor/marked.min.js</code></td><td>builds the searchable page</td><td><code>--update</code> only</td></tr>
+<tr><td><code>scripts/docs-site.py</code>, <code>.html</code>, <code>scripts/vendor/marked.min.js</code></td><td>builds the searchable page; <code>--status</code> prints every feature by state</td><td><code>--update</code> only</td></tr>
 <tr><td><code>.claude/workflow-version</code></td><td>the framework version this project has</td><td><code>--update</code> only</td></tr>
 <tr><td><code>scripts/session-cost.py</code></td><td>shows the cost per branch</td><td><code>--update</code> only</td></tr>
 <tr><td><code>CLAUDE.md</code></td><td>rules and &quot;Project facts&quot;</td><td>you and the agents&#39; reports</td></tr>
@@ -1407,7 +1428,7 @@ Branch: feature/022-payments
 <li><strong><code>/feature dispatch</code></strong>: for each touched repo, create the feature branch as a worktree and start a separate Claude Code session there with a short brief: link to the spec (and design), its tasks, where to start reading, what done means. Set status <code>in-progress</code>.</li>
 <li><strong><code>/feature review</code></strong>: starts when an implementation session is done. The <strong>code reviewer</strong> checks the branch, then <strong>QA</strong> tests it. Whatever they find goes back to implementation, and the fix goes through both again. When both pass on the same commit, the PR opens (see &quot;Checks by separate agents&quot;).</li>
 <li><strong>Merge</strong> PRs in the order from <code>tasks.md</code> once the owner says so, delete the branches, set status <code>done</code>.</li>
-<li><strong><code>/feature status</code></strong>: reads every <code>spec.md</code>, checks branches and PRs in the child repos, and shows the board.</li>
+<li><strong><code>/feature status</code></strong>: lists every feature and backlog idea by state (<code>scripts/docs-site.py --status</code>), then checks branches and PRs in the child repos for the ones in progress.</li>
 </ol>
 <p>The skills live in <code>.claude/skills/feature/</code> and <code>.claude/skills/bug/</code>.</p>
 <h4 id="file-process--the-developer-agent">The developer agent</h4>
@@ -1464,7 +1485,7 @@ Branch: feature/022-payments
 <li>Bugs found during <code>/feature review</code> are logged too, so the list shows all rework, not only bugs after release.</li>
 <li>A bug that shows the spec was missing something adds that acceptance criterion to the spec.</li>
 <li>A fixed bug never reopens a <code>done</code> feature; it has its own <code>fix/</code> branch and PR.</li>
-<li><code>/feature status</code> shows bug counts per feature.</li>
+<li><code>/feature status</code> shows the open bugs per feature, and the fixed ones too for work in progress.</li>
 </ul>
 <p><strong>As-built features.</strong> A project that existed before this workflow gets specs written from its code (<code>Kind: as-built</code>), so bugs in what was built earlier have a home.</p>
 <p><code>/bug</code> flow:</p>
@@ -1586,7 +1607,7 @@ Live:  /env app production</pre></div>
 <div class="band"><h2>/feature</h2><p>What Claude follows when you type /feature, with the templates for a spec, a design and tasks.</p><p class="src"><code>.claude/skills/feature/SKILL.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/template/.claude/skills/feature/SKILL.md">Open on GitHub</a></p></div>
 <div class="paper"><div class="pt">
 <details><summary>Settings at the top of the file</summary><div class="cmd wrap"><pre>name: feature
-description: Manage this project's features from the root folder — write a spec (with an optional design), split it into tasks per child repo, dispatch them to agents on feature branches, track status, review and close. Use this whenever the user wants to start, spec out, plan, hand off, check on, review or finish a feature, promote a backlog item, says "/feature list|new|plan|dispatch|status|review", wants to see the features and pick one to work on, or asks what is in progress across the repos — even if they don't say the word "feature".</pre></div></details>
+description: Manage this project's features from the root folder — write a spec (with an optional design), split it into tasks per child repo, dispatch them to agents on feature branches, track status, review and close. Use this whenever the user wants to start, spec out, plan, hand off, check on, review or finish a feature, promote a backlog item, says "/feature list|new|plan|dispatch|status|review", wants to see the features and pick one to work on, or asks what is planned, in progress or done across the repos — even if they don't say the word "feature".</pre></div></details>
 <p>The root folder is the control plane for the child repos. It holds specs, designs, tasks, bugs, <code>backlog.md</code> and <code>docs/contract.md</code>; the code lives in the children. Read <code>docs/orchestration.md</code> once if you need the full rationale — this skill is the operational version of it.</p>
 <p><strong>Read &quot;Project facts&quot; in the root <code>CLAUDE.md</code> first.</strong> It has everything specific to the product: the repos with their tags, paths and tests, the contract and its order, which repos have bugs, what needs a design, how QA tests and what is unsafe on the owner&#39;s machine. Below, <code>&lt;repo&gt;</code> is a tag and <code>&lt;repo path&gt;</code> a path from its table. The child repos are separate git repos. If a section is missing or still says <code>TODO</code>, fill it in with the user before going on.</p>
 <p><code>main</code> below is the project&#39;s main branch: Project facts names it, and it can have another name. PR steps use GitHub&#39;s <code>gh</code>; if Project facts names another code host, do the same there (GitLab: merge request, <code>glab</code>).</p>
@@ -1737,13 +1758,14 @@ Don't edit files outside this repo, or features/, bugs/ and backlog.md in it. If
 <li>When a session reports that it&#39;s done, note <code>done &lt;commit&gt;</code> at the end of each task&#39;s line and go on to <code>review</code> without being asked.</li>
 </ol>
 <h3 id="file-feature--status">status</h3>
-<p>Goal: one board across all features.</p>
+<p>Goal: the owner sees everything that is planned, in progress and done, then where the work in progress stands.</p>
 <ol>
-<li>Read every <code>features/*/spec.md</code> and <code>features/*/*/spec.md</code>: id, title, status, repos, branch. A parent&#39;s repo columns show its own branch and PR; its sub-features go indented under it, and a sub-feature whose commit is on the parent branch shows <code>landed</code> (check with <code>git log feature/&lt;pid&gt;-&lt;slug&gt; --grep &#39;^&lt;id&gt;:&#39;</code>). The parent stays <code>draft</code> until every sub-feature is ready, and becomes <code>done</code> when its PRs merge.</li>
-<li>For <code>in-progress</code> ones, look in each touched repo: does the branch exist (<code>git -C &lt;repo path&gt; branch -a --list &#39;*feature/&lt;id&gt;-*&#39;</code>), and is there a PR (<code>gh pr list --repo &lt;owner/repo&gt; --head feature/&lt;id&gt;-&lt;slug&gt; --state all</code>, owner/repo from <code>git remote</code>)? If <code>gh</code> isn&#39;t available or signed in, show branches only and say so.</li>
+<li>Run <code>python3 scripts/docs-site.py --status</code> in the root and show its output as it is, in a code block. It has the totals, every feature by state, the backlog ideas without a spec, and the open bugs. Don&#39;t count or retype it yourself. If the user only asked what is planned or done, stop here. For one feature, skip this step.</li>
+<li>Go on with the ones under &quot;In progress&quot; and &quot;Merged, not closed&quot; only; if there are none, you&#39;re done. Read their <code>spec.md</code>: repos, branch. A parent&#39;s repo columns show its own branch and PR; its sub-features go indented under it, and a sub-feature whose commit is on the parent branch shows <code>landed</code> (check with <code>git log feature/&lt;pid&gt;-&lt;slug&gt; --grep &#39;^&lt;id&gt;:&#39;</code>). The parent stays <code>draft</code> until every sub-feature is ready, and becomes <code>done</code> when its PRs merge.</li>
+<li>Look in each touched repo: does the branch exist (<code>git -C &lt;repo path&gt; branch -a --list &#39;*feature/&lt;id&gt;-*&#39;</code>), and is there a PR (<code>gh pr list --repo &lt;owner/repo&gt; --head feature/&lt;id&gt;-&lt;slug&gt; --state all</code>, owner/repo from <code>git remote</code>)? If <code>gh</code> isn&#39;t available or signed in, show branches only and say so.</li>
 <li>Read <code>## Checks</code> in <code>tasks.md</code> (format in <code>review</code>). A pass on a commit that is no longer the branch tip is out of date: the branch needs <code>review</code> again.</li>
-<li>Count bug rows per feature from its <code>bugs.md</code>: open and fixed.</li>
-<li>Show a table: id · title · status · one column per repo · bugs, where the repo columns say <code>—</code>, <code>building (2 of 4 tasks)</code>, <code>in code review</code>, <code>in QA</code>, <code>sent back (round n)</code>, <code>checked</code>, <code>PR open #n</code>, <code>merged</code>, and bugs says e.g. <code>3 fixed / 1 open</code>. Add one line for the inbox (<code>bugs/bugs.md</code> in the root): open count.</li>
+<li>Count their bug rows in <code>bugs.md</code>: open and fixed.</li>
+<li>Show a table of them: id · title · one column per repo · bugs, where the repo columns say <code>—</code>, <code>building (2 of 4 tasks)</code>, <code>in code review</code>, <code>in QA</code>, <code>sent back (round n)</code>, <code>checked</code>, <code>PR open #n</code>, <code>merged</code>, and bugs says e.g. <code>3 fixed / 1 open</code>. For one that is merged but not closed, offer to close it (<code>review</code>, step 5).</li>
 </ol>
 <h3 id="file-feature--review">review</h3>
 <p>Goal: a branch that has passed code review and QA on the same commit, then a decision by the owner.</p>
@@ -2382,6 +2404,7 @@ Checked for: &lt;versions&gt;, &lt;date&gt;
 <h3 id="file-claude--docs-site">Docs site</h3>
 <ul>
 <li><code>python3 scripts/docs-site.py &amp;&amp; open docs.html</code>: one searchable page over features, bugs, docs and the backlog. Rerun after docs change; <code>docs.html</code> is gitignored.</li>
+<li><code>python3 scripts/docs-site.py --status</code>: every feature and idea by state (planned, in progress, done), as text.</li>
 </ul>
 </div></div>
 </section>

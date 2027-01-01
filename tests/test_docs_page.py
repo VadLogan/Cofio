@@ -20,7 +20,7 @@ CONNECTIONS = """# How it connects
 | Library | database | SQLite | On your Mac | | Keeps the pages |
 | Sync API | entry point | Amazon API Gateway | AWS, Frankfurt | `api` | Lets requests in |
 | Lists | database | Amazon DynamoDB | AWS, Frankfurt | `api` | Who saved what |
-| Page files | files | Amazon S3 | AWS, Frankfurt | `api` | Text and pictures |
+| Page files | files | Amazon S3 | AWS, Frankfurt | `api-repo/` | Text and pictures |
 | Email delivery | messages | Postmark | | | Brings the email |
 | Oven | toaster | Acme | Kitchen | | Unknown kind and place |
 
@@ -125,7 +125,7 @@ def render(page, data, hash, box):
     start = page.index("const D = ") + len("const D = ")
     _, end = json.JSONDecoder().raw_decode(page, start)
     stub = """const els = {}, el = () => ({ classList: { remove() {}, toggle() {} }, setAttribute() {}, querySelector: () => el(), querySelectorAll: () => [], textContent: 'x', getBoundingClientRect: () => ({ top: 0 }) });
-      const document = { querySelector: s => els[s] ??= el(), querySelectorAll: () => [], createTreeWalker: () => ({ nextNode: () => false }) }, NodeFilter = {}, location = { hash: HASH }, scrollTo = () => {}, innerWidth = 1200, innerHeight = 800, addEventListener = () => {};"""
+      const document = { querySelector: s => els[s] ??= el(), querySelectorAll: () => [], getElementById: () => null, createTreeWalker: () => ({ nextNode: () => false }) }, NodeFilter = {}, location = { hash: HASH }, scrollTo = () => {}, innerWidth = 1200, innerHeight = 800, addEventListener = () => {};"""
     changed = page[:start] + json.dumps(data).replace("<", "\\u003c") + page[end:]
     code = stub.replace("HASH", json.dumps(hash)) + "\n".join(re.findall(r"<script>(.*?)</script>", changed, re.S)) + f"\nconsole.log(els[{json.dumps(box)}].innerHTML)"
     code = f"require('vm').runInNewContext({json.dumps(code)}, {{ console, URLSearchParams }})"  # like a browser: no module, no require
@@ -141,7 +141,7 @@ def ideas(page, data):
     assert ranks(render(page, data, "#ideas?q=dark", "#list")) == [("2", "BL-02")], "a search changes the priority"
 
     one = render(page, data, "#idea/BL-03", "#main")
-    for text in ("Sync the list", "Nothing is lost", "Number 1 of 3", "App, Api", "contract 5.4, 7, 001", "/feature new BL-03",
+    for text in ("Sync the list", "Nothing is lost", "Number 1 of 3", "Mac app, Sync API", "contract 5.4, 7, 001", "/feature new BL-03",
                  "5.4 Messages", "Each message has a number.", "# not a heading", "The last line of it.", "7. Storage"):
         assert text in one, (text, one)
     assert "An error has a code" not in one, "the next section got in"
@@ -165,10 +165,60 @@ def feature_list(page, data):
         return re.findall(r"<h3>(.*?) <small>|>Feature (\d+)</a>", html)
 
     flat = lambda found: [a or b for a, b in found]
-    assert flat(show(some)) == ["App", "105", "103", "101", "Api", "102", "App and Api", "104", "No app", "106"], show(some)
-    assert flat(show(some, "#features?app=api")) == ["Api", "102", "App and Api", "104"]
+    assert flat(show(some)) == ["Mac app", "105", "103", "101", "Sync API", "102", "Mac app and Sync API", "104", "No app", "106"], show(some)
+    assert flat(show(some, "#features?app=api")) == ["Sync API", "102", "Mac app and Sync API", "104"]
     assert flat(show([x for x in some if x["repos"] == ["app"]])) == ["105", "103", "101"], "one app needs no sections"
-    assert flat(show([{**x, "group": "built"} for x in some[:3]])) == ["App", "103", "101", "Api", "102"]
+    assert flat(show([{**x, "group": "built"} for x in some[:3]])) == ["Mac app", "103", "101", "Sync API", "102"]
+
+
+def apps(page, data):
+    """Each app says what it is, what works, what comes and how it looks, and the page says how the apps work together."""
+    done = next(x for x in data["features"] if x["id"] == "002")
+    some = [{**done, "id": "101", "title": "First", "repos": ["app"], "updated": "2026-12-01", "folder": "features/101-first", "screens": ["app-main-window.png", "app-settings.png"]},
+            {**done, "id": "102", "title": "Second", "repos": ["app", "api"], "updated": "2026-12-02", "folder": "features/102-second", "screens": ["app-main-window.png"]},
+            {**done, "id": "103", "title": "Third", "repos": ["app"], "updated": "2026-12-03", "folder": "features/103-third", "screens": ["app-secret.png"], "state": "in-progress", "group": "turn"}]
+    data = {**data, "features": some, "bugs": []}
+    everything = render(page, data, "#features", "#apps")
+    cards = everything.split('<article class="card">')[1:]
+    assert len(cards) == 2, "not one card per app"
+    mac, api = cards
+    for text in ("Mac app</a></h2>", "<dt>Its job</dt><dd>The reading list, all windows</dd>", "<dt>Today</dt><dd>Shows the list</dd>", "2 done, 1 waiting for you, 2 ideas to come",
+                 "features/102-second/screens/app-main-window.png", "Sync the list", "Dark mode", "#features?app=app"):
+        assert text in mac, (text, mac)
+    assert "Its job" not in api and "Lets requests in" in api, "a TODO in Project facts reached the page"
+    how = everything.split("How they work together")[1]
+    for text in ("Mac app → Sync API", "New pages", "HTTPS", "Save a page, step by step", "It sends a copy, and the list changes.", "#connects?v=flow:0"):
+        assert text in how, (text, how)
+    assert "Library" not in how and "Lists" not in how, "a connection inside one app is listed between the apps"
+
+    one = render(page, data, "#features?app=app", "#apps")
+    for text in ("The reading list, all windows", "What it works with", "To <a href=\"#connects?v=part:1\">Library</a>", "features/101-first/screens/app-settings.png", "<figcaption>Main window</figcaption>"):
+        assert text in one, (text, one)
+    assert "101-first/screens/app-main-window.png" not in one, "an old picture of the same screen is shown"
+    assert "app-secret" not in one, "a picture of unfinished work is shown as today's app"
+    server = render(page, data, "#features?app=api", "#apps")
+    assert "What is under the hood" in server and "Who saved what" in server and "How it looks" not in server, server
+    to_come = render(page, data, "#features?app=app", "#list")
+    assert "Still to come <small>2</small>" in to_come and "#idea/BL-05" not in to_come and "#idea/BL-01" not in to_come, to_come
+
+    bare = [{**x, "screens": []} for x in some]
+    assert 'Add pictures of the Mac app' in render(page, {**data, "features": bare}, "#features?app=app", "#apps")
+    no_map = render(page, {**data, "map": None}, "#features", "#apps")
+    assert ">App</a></h2>" in no_map and "Write docs/connections.md" in no_map, no_map
+    assert render(page, data, "#features?q=first", "#apps").strip() == "", "a search shows the cards above its results"
+    assert render(page, {**data, "features": some[:1], "backlog": []}, "#features", "#apps").strip() == "", "a project with one app needs no cards"
+
+
+def how_to(page, data):
+    """What the owner asked before has its own shelf, says whether it was tried, and the search finds it by the words they used."""
+    shelf = render(page, data, "#docs", "#main").split('id="g-how-to"')[1].split("</section>")[0]
+    for text in ("Put the app on your iPhone for the first time</a>", "After this, My App runs on your own iPhone", "<small>Not tried yet</small>", "<small>Worked on 30 Dec"):
+        assert text in shelf, (text, shelf)
+    assert "How to</a>" in render(page, data, "#docs", "#nav")
+    one = render(page, data, "#docs/how-to/first-iphone-build.md", "#main")
+    assert "Press Run in Xcode" in one and "first iOS build" in one and "From now on" in one, one
+    found = render(page.replace("\nroute();\n</script>", "\nroute(); $('#q').value = 'first ios build'; search();\n</script>"), data, "#docs", "#hits")
+    assert "#docs/how-to/first-iphone-build.md" in found.split("</a>")[0], found
 
 
 GUIDE = """
@@ -214,6 +264,7 @@ def main():
 
         facts = (root / "CLAUDE.md").read_text(encoding="utf-8")
         facts = facts.replace("Demo: TODO one sentence: what it is and for whom", "Demo: saves pages, for people who read later.")
+        facts = facts.replace("| `app` | `app-repo/` | TODO |", "| `app` | `app-repo/` | Mac app: the reading list, all windows |")
         facts = re.sub(r"\| TODO architecture.*", "| Words we use | `docs/words.md` | naming something | Product |\n| Outside | `../secret.md` | never | |", facts)
         (root / "CLAUDE.md").write_text(facts, encoding="utf-8")
         (root.parent / "secret.md").write_text("# Secret\n", encoding="utf-8")
@@ -223,6 +274,14 @@ def main():
         (root / "backlog.md").write_text(BACKLOG, encoding="utf-8")
         (root / "docs/connections.md").write_text(CONNECTIONS, encoding="utf-8")
 
+        (root / "features/002-done/screens").mkdir(parents=True)
+        for name in ("app-main-window.png", "notes.txt"):
+            (root / "features/002-done/screens" / name).write_bytes(b"")
+        # the example article agents copy from, once as it stands and once tried
+        article = re.search(r"### How-to articles.*?````markdown\n(.*?)````", (HOME / "template/docs/orchestration.md").read_text(encoding="utf-8"), re.S)[1]
+        (root / "docs/how-to").mkdir()
+        (root / "docs/how-to/first-iphone-build.md").write_text(article, encoding="utf-8")
+        (root / "docs/how-to/api-key.md").write_text("# Get an API key\n\nThe app can sync.\n\nAsked as: token\n\nWorked on 2026-12-30\n", encoding="utf-8")
         both, tasks = ("Repos: app, api", "Branch: feature/x"), "1. [app] One — app done a1b2c3d\n2. [api] Two — api done b1b2c3d\n"
         checks = lambda *lines: tasks + "\n## Checks\n" + "\n".join("- " + x for x in lines) + "\n"
         spec(root, "001-old", "001 Old", "superseded by [002](../002-done/spec.md)")
@@ -272,9 +331,12 @@ def main():
         assert f["007"]["criteria"] == {"1": "passed", "2": "passed", "3": "passed", "5": "passed", "4": "owner", "6": "failed"}, f["007"]["criteria"]
         assert f["007"]["checks"]["api"]["qa"][0] == "skipped"
 
+        assert data["owns"] == {"app": "Mac app: the reading list, all windows", "api": ""}, data["owns"]
+        assert f["002"]["screens"] == ["app-main-window.png"] and f["003"]["screens"] == []
+
         groups = {d["path"]: d["group"] for d in data["documents"]}
         assert groups == {"CLAUDE.md": "How we work", "docs/requirements.md": "Product", "docs/words.md": "Product", "docs/contract.md": "Technical",
-                          "docs/environment.md": "Running it", "docs/orchestration.md": "How we work"}, groups
+                          "docs/how-to/api-key.md": "How to", "docs/how-to/first-iphone-build.md": "How to", "docs/environment.md": "Running it", "docs/orchestration.md": "How we work"}, groups
         assert "../secret.md" not in data["docs"], "a document outside the project got in"
         assert data["about"] == "saves pages, for people who read later."
 
@@ -283,6 +345,7 @@ def main():
 
         m = data["map"]
         assert [p["name"] for p in m["places"]] == ["On your Mac", "AWS, Frankfurt"] and m["places"][1]["cloud"]
+        assert next(p for p in m["parts"] if p["name"] == "Page files")["code"] == "api", "a folder under Code is not read as its repo"
         assert len(m["parts"]) == 7 and len(m["lines"]) == 5
         assert [s["lines"] for s in m["flows"][0]["steps"]] == [[0], [1, 2], [], []], m["flows"]
         assert m["flows"][0]["steps"][2]["text"] == "Done (nothing moves)"
@@ -301,6 +364,8 @@ def main():
             layout(m)
             legend(m)
             feature_list(page, data)
+            apps(page, data)
+            how_to(page, data)
             ideas(page, data)
             goals_and_guides(page, data)
         else:

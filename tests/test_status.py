@@ -11,7 +11,7 @@ def run(*args):
 
 
 def spec(root, folder, title, status, *lines, tasks=""):
-    (root / "features" / folder).mkdir(parents=True)
+    (root / "features" / folder).mkdir(parents=True, exist_ok=True)
     (root / "features" / folder / "spec.md").write_text("\n".join([f"# {title}", f"Status: {status}", *lines, "", "## Why", ""]), encoding="utf-8")
     if tasks:
         (root / "features" / folder / "tasks.md").write_text(f"# Tasks: {title}\n{tasks}", encoding="utf-8")

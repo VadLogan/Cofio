@@ -91,7 +91,7 @@ When the PR is merged (merging is the user's call):
 2. **If the bug shows the spec was missing something, update the spec.** Add the missing acceptance criterion to the feature's `spec.md`, so the spec describes the feature as it really is and the next review catches a regression. Inconsistencies often end here.
 3. A fixed bug never reopens a `done` feature: the feature stays `done`.
 4. If the bug shows something that holds in other projects too, or an agent should have caught it, add a proposed lesson to `~/.claude/agent-knowledge/inbox.md`.
-5. Correct `docs/environment.md` if the fix changed how a part is loaded.
+5. Correct `docs/environment.md` if the fix changed how a part is loaded, and the article in `docs/how-to/` if it changed how something is set up.
 6. Follow "After the merge" in `docs/orchestration.md`: close the stage, update the stable version, load the next finished one. Then remove the worktree.
 
 ## Open bugs

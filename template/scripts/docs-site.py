@@ -17,11 +17,12 @@ OUT = ROOT / "docs.html"
 
 
 def project_facts():
-    """(product name, what it is, {repo tag: path}, {repo tag: main branch}, its documents) from "Project facts" in CLAUDE.md."""
+    """(product name, what it is, {repo tag: path}, {repo tag: what it owns}, {repo tag: main branch}, its documents) from "Project facts" in CLAUDE.md."""
     text = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
     product = re.search(r"^### Product\s+([^:\n]+):?[ \t]*(.*)", text, re.M)
     section = re.search(r"^### Repos\n(.*?)(?=^##|\Z)", text, re.M | re.S)
-    repos = re.findall(r"^\| `(\w+)` \| `([^`]+)`", section[1] if section else "", re.M)
+    table = re.findall(r"^\| `(\w+)` \| `([^`]+)`[^|\n]*(?:\|([^|\n]*))?", section[1] if section else "", re.M)
+    repos, owns = [(tag, path) for tag, path, _ in table], {tag: "" if "TODO" in what else what.strip() for tag, _, what in table}
     main = re.search(r"^Main branch: `([^`]+)`(.*)", text, re.M)
     own = dict(re.findall(r"in `(\w+)`: `([^`]+)`", main[2] if main else ""))
     listed = re.search(r"^### Documents\n(.*?)(?=^##|\Z)", text, re.M | re.S)
@@ -31,10 +32,10 @@ def project_facts():
         if m := re.fullmatch(r"`([^`]+)`", cells[1]):
             documents[m[1]] = {"name": cells[0], "when": cells[2], "group": cells[3]}
     about = product[2].strip() if product and "TODO" not in product[2] else ""
-    return (product[1].strip() if product else ROOT.name), about, dict(repos), {r: own.get(r, main[1] if main else "main") for r, _ in repos}, documents
+    return (product[1].strip() if product else ROOT.name), about, dict(repos), owns, {r: own.get(r, main[1] if main else "main") for r, _ in repos}, documents
 
 
-NAME, ABOUT, REPOS, MAIN, DOCUMENTS = project_facts()
+NAME, ABOUT, REPOS, OWNS, MAIN, DOCUMENTS = project_facts()
 
 
 def git(*args, cwd=ROOT):
@@ -205,6 +206,7 @@ def read_features(docs, merged, first):
             "updated": max(x["updated"] for p, x in docs.items() if p.startswith(folder + "/")),
             "created": first.get(path, ""), "asBuilt": field(text, "Kind") == "as-built",
             "questions": len(items(section(text, "Open questions"))),
+            "screens": sorted(p.name for p in (ROOT / folder / "screens").glob("*") if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".gif", ".webp")),
             "checks": checks, "criteria": criteria, "owner": [i for i in items(guide) if re.search(r"\bOnly you:", i)] if guide else items(section(tasks, "For the owner")),
         })
     # folders sort parents right before their sub-features
@@ -265,7 +267,7 @@ def read_backlog(docs):
     return items
 
 
-GROUPS = ["Product", "Technical", "Running it", "How we work"]
+GROUPS = ["Product", "Technical", "How to", "Running it", "How we work"]
 
 
 def doc_group(path):
@@ -273,6 +275,8 @@ def doc_group(path):
     own = DOCUMENTS.get(path, {}).get("group", "")
     if own:
         return next((g for g in GROUPS if g.lower() == own.lower()), own)
+    if path.startswith("docs/how-to/"):
+        return "How to"
     name = path.rsplit("/", 1)[-1].lower()
     for group, known in {"How we work": r"orchestration|claude|contributing|workflow|process", "Running it": r"environment|setup|release|deploy|install|runbook",
                          "Product": r"requirement|product|design|roadmap|plan|legal|privacy|vision"}.items():
@@ -296,6 +300,7 @@ def read_connections(docs):
     text = docs.get("docs/connections.md", {}).get("text", "")
     warn = lambda why: print(f"warning: docs/connections.md: {why}")
     get = lambda row, n: (row + [""] * n)[:n]
+    tags = {path.rstrip("/"): tag for tag, path in REPOS.items()}  # Code is a repo's tag or its folder
     places = [{"name": n, "cloud": where.lower() == "cloud"} for n, where in (get(r, 2) for r in rows(section(text, "Places")))]
     parts, known = [], {p["name"] for p in places}
     for name, kind, product, place, code, what in (get(r, 6) for r in rows(section(text, "Parts"))):
@@ -307,7 +312,7 @@ def read_connections(docs):
         if place and place not in known:
             warn(f'"{name}" stands on "{place}", which is not under Places')
             place = ""
-        parts.append({"name": name, "kind": kind.lower(), "product": product, "place": place, "code": code.strip("`"), "what": what})
+        parts.append({"name": name, "kind": kind.lower(), "product": product, "place": place, "code": tags.get(code.strip("`").rstrip("/"), code.strip("`")), "what": what})
     names, lines, flows = {p["name"] for p in parts}, [], []
     for a, b, say, how in (get(r, 4) for r in rows(section(text, "Connections"))):
         if a in names and b in names and a != b:
@@ -333,7 +338,7 @@ def collect():
     """(docs, features, bugs, backlog): everything the page and the status list are made from."""
     (dates, first), merged, docs = last_changes(), merged_branches(), {}
     listed = [ROOT / p for p in ["CLAUDE.md", *DOCUMENTS] if p.endswith(".md") and (ROOT / p).is_file() and (ROOT / p).resolve().is_relative_to(ROOT)]
-    for p in [ROOT / "backlog.md", *dict.fromkeys([*listed, *sorted((ROOT / "docs").glob("*.md"))]),
+    for p in [ROOT / "backlog.md", *dict.fromkeys([*listed, *sorted((ROOT / "docs").glob("*.md")), *sorted((ROOT / "docs/how-to").glob("*.md"))]),
               *sorted((ROOT / "bugs").rglob("*.md")), *sorted((ROOT / "features").rglob("*.md"))]:
         path, text = p.relative_to(ROOT).as_posix(), p.read_text(encoding="utf-8")
         title = re.search(r"^# (.+)$", text, re.M)
@@ -388,7 +393,7 @@ def status():
 def build():
     docs, features, bugs, backlog = collect()
     data = {
-        "name": NAME, "about": ABOUT, "repos": list(REPOS), "map": read_connections(docs), "groups": GROUPS,
+        "name": NAME, "about": ABOUT, "repos": list(REPOS), "owns": OWNS, "map": read_connections(docs), "groups": GROUPS,
         "documents": [{"path": p, "group": doc_group(p), "name": DOCUMENTS.get(p, {}).get("name", ""), "when": DOCUMENTS.get(p, {}).get("when", "")}
                       for p in docs if not re.match(r"(features|bugs)/|backlog\.md$|docs/connections\.md$", p)],
         "docs": docs, "features": features, "bugs": bugs, "backlog": backlog,

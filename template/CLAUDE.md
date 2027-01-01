@@ -15,11 +15,12 @@ Control plane for the product described in "Project facts". This folder holds re
 - Code: every feature gets `feature/<id>-<slug>` (the same name in each repo it touches), every bug gets `fix/B-<NNN>-<slug>`, each in its own worktree, each ending in a PR to `main` (features: after code review and QA).
 - Contract changes go first, in the order given in "Project facts".
 - Finished work is loaded on the stage, a second copy next to the stable version, and the owner is told what to try, without asking: "Stage" in `docs/orchestration.md`. It stays in its PR until the owner has tested it; a problem they find is fixed on the same branch. `docs/environment.md` says how to load each part (`/env` shows it). Never run its staging or production commands; the owner does.
+- The owner never has to ask the same "how do I…" twice. They ask how to set up, install, connect or release something, such as a first iPhone build: look in `docs/how-to/` and `docs/environment.md` first. Nothing there: work it out, and in the same turn save the answer as an article in `docs/how-to/`, link it in `docs/environment.md`, and put the question with the article's path in your memory ("How-to articles" in `docs/orchestration.md`).
 - Merging PRs is the owner's call. Don't merge without being asked.
 
 ## Docs site
 
-- `python3 scripts/docs-site.py && open docs.html`: one page with what waits for the owner, features, bugs, ideas, documents and the map of the system. Rerun after docs change; `docs.html` is gitignored.
+- `python3 scripts/docs-site.py && open docs.html`: one page with what waits for the owner, what each app is and how the apps work together, features, bugs, ideas, documents and the map of the system. Rerun after docs change; `docs.html` is gitignored.
 - `python3 scripts/docs-site.py --status`: every feature and idea by state (planned, in progress, done), as text.
 - `docs/connections.md` is the map: which apps, services and databases there are and what talks to what. A change that adds, removes or reconnects one updates it ("Map of the system" in `docs/orchestration.md`).
 

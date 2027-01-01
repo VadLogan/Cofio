@@ -80,6 +80,9 @@ Tested: <repo> <branch> @ <commit>, round <n>
 ### Put it back
 - <how to undo what was changed. Leave it out if nothing was>
 
+## Pictures
+<only with PASS, one per screen this feature adds or changes: <path> → <repo>-<screen>.png. Its usual state, invented data only. Rules: "Pictures" in docs/orchestration.md. Or None>
+
 ## Lessons
 <At most 3 new lessons for the shared knowledge, or None: something this work showed that would have prevented a problem and holds in other projects too, with its evidence>
 ```

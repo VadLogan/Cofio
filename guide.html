@@ -181,7 +181,7 @@ table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.5}th{text
     <button type="button" class="open-find" data-find><span>Search</span><kbd>/</kbd></button>
     <nav id="nav" aria-label="Documentation"></nav>
     <button type="button" id="theme">Dark theme</button>
-    <p id="version">Version 1.7.0</p>
+    <p id="version">Version 1.8.0</p>
   </aside>
   <main id="book">
 <section id="start" data-nav="Start here" data-group="Get started">
@@ -364,7 +364,7 @@ Show me the agent and the changed process before you save anything.</pre></div>
 <tr><td><b>Build</b></td><td>Developer</td><td>Project facts, the spec, the packs for the language, the code its tasks name</td><td>A pushed branch and the result of every check</td><td>All its tasks are done</td></tr>
 <tr><td><b>Review</b></td><td>Code reviewer</td><td>The whole change, the code around it, the packs</td><td><code>PASS</code>, or findings with file and line</td><td>No "must fix" or "should fix" is left</td></tr>
 <tr><td><b>Test</b></td><td>QA</td><td>The spec and design first, never the other reports</td><td>A result with evidence for each criterion</td><td>Nothing failed, on the same commit that passed the review</td></tr>
-<tr><td><b>Merge</b></td><td>You</td><td>The results, and the steps only you can try</td><td>The feature on the main branch</td><td></td></tr>
+<tr><td><b>Merge</b></td><td>You</td><td>The results, and the test guide</td><td>The feature on the main branch</td><td></td></tr>
 </tbody></table>
 </div>
 <div class="pt">
@@ -526,7 +526,7 @@ python3 ~/app-workflow/workflow.py update</pre></div>
 <li><b>You answer one question at a time.</b> Each has options and a recommendation. Places where your design and documents disagree come first. Say "you decide" and the recommendation is saved, marked as an assumption.</li>
 <li><b>Every answer is saved at once</b> in the requirements, Project facts or the contract. You can stop at any time: the rest waits under "Open questions", and the next <code>/discover</code> goes on there.</li>
 <li><b>The analyst checks your answers</b> and asks about what they opened up, until nothing blocking is left.</li>
-<li><b>You approve the feature list.</b> It goes into <code>backlog.md</code> in build order. Each line names its section in the requirements, with the feature's screens, what was decided, and what its spec still has to ask.</li>
+<li><b>You approve the feature list.</b> It goes into <code>backlog.md</code> in build order. Each line names its section in the requirements, with the feature's goal and screens, what was decided, and what its spec still has to ask.</li>
 </ol>
 <p>It asks only what changes which features exist, their order, the first version, or something several features share. Details of one feature wait for <a href="#feature-new"><code>/feature new</code></a>. If you have your own requirements document, it keeps its form, and you see each change before it is written.</p>
 </div>
@@ -617,6 +617,7 @@ python3 ~/app-workflow/workflow.py update</pre></div>
 <div class="cmd say aside"><pre><b>/feature</b> new
 Users want to export a report to CSV and open it in Excel.</pre></div>
 <ol>
+<li><b>You agree on the goal first,</b> in one sentence, and on <a href="#feature-goal">what it connects to</a>.</li>
 <li><b>Claude asks one question at a time:</b> why it's needed, what done looks like, what is out of scope, whether it needs a design.</li>
 <li><b>It writes a draft</b> in <code>features/&lt;id&gt;-&lt;name&gt;/spec.md</code>.</li>
 <li><b>The analyst reads the draft</b> with fresh eyes, together with the design, the code and related features.</li>
@@ -628,6 +629,26 @@ Users want to export a report to CSV and open it in Excel.</pre></div>
 <li><b>You agree it's complete</b> and the status becomes <code>ready</code>.</li>
 </ol>
 <div class="note"><p><b>Want to leave a question open?</b> Say so. It is written under "Open questions" and the feature stays a draft until you answer it.</p></div>
+</div>
+<div class="pt">
+<h3 id="feature-goal" data-k="goal purpose connects related features reuse next iteration links uses helps">The goal, and what it connects to</h3>
+<p>Every feature starts with these two parts of its spec. Nothing is built before you agreed on both and the analyst checked them.</p>
+<div class="cmd"><pre>## Goal
+A shop owner sends a report to their accountant without copying numbers.
+## Connects to
+- Uses: 008 Reports, the finished table
+- Helps: 015 Monthly email, the same goal: less work at the end of the month
+- Others can use: the export file, the progress window</pre></div>
+<table class="stack">
+<thead><tr><th>Line</th><th>Answers</th><th>Why it helps</th></tr></thead>
+<tbody>
+<tr><td><b>Goal</b></td><td>Who can do what after it?</td><td>Everyone builds and tests for the same result</td></tr>
+<tr><td><b>Uses</b></td><td>What does it take from features that exist?</td><td>Nothing is built twice</td></tr>
+<tr><td><b>Helps</b></td><td>Which other goals does it serve?</td><td>You see what gets easier next</td></tr>
+<tr><td><b>Others can use</b></td><td>What can a later feature take from it?</td><td>The next feature starts from here</td></tr>
+</tbody></table>
+<p>You don't fill this in. Claude reads the goals of your other features and ideas, proposes the lines, and you correct them. When the feature is done, they are corrected to what was really built. "Others can use" never adds work for something nobody planned.</p>
+<p>A bug has a goal too, in one sentence: what works again after the fix.</p>
 </div>
 <div class="pt">
 <h3 id="good-criteria" data-k="acceptance criteria write good spec quality testable examples">Write criteria QA can check</h3>
@@ -693,7 +714,7 @@ Users want to export a report to CSV and open it in Excel.</pre></div>
 <h4>What to read in the final report</h4>
 <ul>
 <li><b>The table of criteria:</b> each is pass, fail or not tested. "Not tested" means nobody checked it yet, so look at the reason.</li>
-<li><b>For the owner:</b> the steps only you can try, such as a real account or a system permission.</li>
+<li><b>How to test:</b> <a href="#test-guide">your guide</a>, with what to set up, each step and what you should see.</li>
 <li><b>Spec gaps:</b> behaviour the spec doesn't settle. Your answer goes into the spec.</li>
 </ul>
 </div>
@@ -709,7 +730,7 @@ Users want to export a report to CSV and open it in Excel.</pre></div>
 <div class="pt">
 <h3 id="feature-merge" data-k="pull request pr finish done close release ship">Merge and finish</h3>
 <div class="cmd say aside"><pre>Merge 012</pre></div>
-<p>Try the "For the owner" steps on the stage first. If something is wrong, say it: the fix goes in the same pull request. Claude merges in the order from <code>tasks.md</code>, updates your stable version, sets the feature to <code>done</code>, deletes the branches and ticks the backlog. You can also merge on GitHub and then tell Claude that you did.</p>
+<p>Follow <a href="#test-guide">the test guide</a> on the stage first. If something is wrong, say the number of the step and what you saw: the fix goes in the same pull request. Claude merges in the order from <code>tasks.md</code>, updates your stable version, sets the feature to <code>done</code>, deletes the branches and ticks the backlog. You can also merge on GitHub and then tell Claude that you did.</p>
 </div>
 <div class="pt">
 <h3 id="feature-status" data-k="board progress overview in progress planned done all features list ideas"><code>/feature status</code>: see the board</h3>
@@ -783,6 +804,8 @@ Put "native mobile app" on the won't do list</pre></div>
 <p class="you">/feature new export a report to CSV</p>
 <p>Who needs the file, and what do they do with it next?</p>
 <p class="you">Accountants. They open it in Excel.</p>
+<p>The goal, in one sentence: a shop owner sends a report to their accountant without copying numbers. It uses the table from 008 Reports. 015 Monthly email could attach the same file later. Is that right?</p>
+<p class="you">Yes.</p>
 <p class="did">Claude writes the draft spec 012. The analyst reads it.</p>
 <p>One blocking question. A filter is active: export only the visible rows, or all rows? I recommend the visible rows, because the file then matches the screen.</p>
 <p class="you">Visible rows.</p>
@@ -790,8 +813,8 @@ Put "native mobile app" on the won't do list</pre></div>
 <p class="you">All fine. It's ready.</p>
 <p class="you">/feature plan 012, then dispatch it</p>
 <p class="did">Claude writes the task list. A developer session builds the feature and pushes the branch. Code review finds one "must fix": a cell that starts with "=" runs as a formula in Excel. It goes back, is fixed and passes. QA passes on the same commit.</p>
-<p>012 passed code review and QA. 7 of 8 criteria pass and 1 is not tested: opening the file in Excel. Please try that, then tell me to merge.</p>
-<p class="you">Opened it, looks good. Merge 012.</p>
+<p>012 passed code review and QA. 7 of 8 criteria pass and 1 is not tested: opening the file in Excel. It is open on the stage, and the guide has four steps. Step 3 is only for you: open the file in Excel.</p>
+<p class="you">All four steps work. Merge 012.</p>
 </div>
 </div>
 </div>
@@ -815,19 +838,19 @@ Put "native mobile app" on the won't do list</pre></div>
 <div class="pt">
 <h3 id="bug-report" data-k="log issue ticket defect error crash screenshot attach">Report a bug</h3>
 <div class="cmd say aside"><pre><b>/bug</b> The export button stays disabled after a failed export.
-Expected: I can try again.
+Goal: I can try again right after the error.
 Steps: open a report, turn off Wi-Fi, click Export, turn Wi-Fi on.</pre></div>
 <ol>
 <li>Claude looks at the code to confirm the bug and find where it is.</li>
 <li>It suggests the feature the bug belongs to. You confirm.</li>
-<li>The bug gets a number, such as <code>B-017</code>, and a line in that feature's <code>bugs.md</code>. If no feature fits, it goes to <code>bugs/bugs.md</code>.</li>
+<li>The bug gets a number, such as <code>B-017</code>, and a line in that feature's <code>bugs.md</code>, with its goal: what works after the fix. If no feature fits, it goes to <code>bugs/bugs.md</code>.</li>
 </ol>
 <p>Attach screenshots, videos or logs in the same message. They are kept in the bug's own folder.</p>
 </div>
 <div class="pt">
 <h3 id="bug-fix" data-k="solve repair regression test hotfix typo">Fix it</h3>
 <div class="cmd say aside"><pre>Fix B-017</pre></div>
-<p>A separate session writes a failing test, fixes the bug, runs the tests and opens a pull request. You review and merge it. Bugs don't go through the reviewer and QA agents. For a risky fix, ask for it: "Run the code reviewer on B-017 before I merge."</p>
+<p>A separate session writes a failing test, fixes the bug, runs the tests and opens a pull request. You get <a href="#test-guide">a test guide</a> with the steps that used to show the bug, and merge it. Bugs don't go through the reviewer and QA agents. For a risky fix, ask for it: "Run the code reviewer on B-017 before I merge."</p>
 <p><b>For a typo or one line,</b> add "fix it here". Claude does it in the current session, still on its own branch.</p>
 </div>
 <div class="pt">
@@ -851,7 +874,7 @@ Steps: open a report, turn off Wi-Fi, click Export, turn Wi-Fi on.</pre></div>
 <h3 id="docs-talk" data-k="automatic documentation discussion conversation decisions answers spec writes itself">A conversation becomes documentation</h3>
 <p>You answer in the chat, and the answer goes into the right document as a fact about the product, not as a chat log. An invented example:</p>
 <ul class="turns">
-<li><q>Accountants need it. They open it in Excel.</q><i></i><div><small>spec.md, why</small><b>+</b> Accountants work with the report in Excel.</div></li>
+<li><q>Accountants need it. They open it in Excel.</q><i></i><div><small>spec.md, goal</small><b>+</b> A shop owner sends a report to their accountant without copying numbers.</div></li>
 <li><q>With a filter on, only the visible rows.</q><i></i><div><small>spec.md, acceptance criteria</small><b>+</b> With a filter on, the file holds only the rows on the page.</div></li>
 <li><q>PDF is a good idea, but later.</q><i></i><div><small>backlog.md, later</small><b>+</b> BL-14 Export a report to PDF</div></li>
 <li><q>Looks good. Merge 012.</q><i></i><div><small>spec.md, status</small><b>+</b> Status: done</div></li>
@@ -863,12 +886,12 @@ Steps: open a report, turn off Wi-Fi, click Export, turn Wi-Fi on.</pre></div>
 <thead><tr><th>When</th><th>What is written down</th><th>Where</th></tr></thead>
 <tbody>
 <tr><td>You set up a project</td><td>What the app is, how to test it, what agents must not touch, one page of requirements, and the first features in build order</td><td><code>CLAUDE.md</code>, <code>docs/requirements.md</code>, <code>backlog.md</code></td></tr>
-<tr><td>You talk about a feature</td><td>Why it's needed, what it does, how to check it, what is out of scope, its screens and states</td><td><code>spec.md</code>, <code>design.md</code></td></tr>
+<tr><td>You talk about a feature</td><td>Its goal, what it connects to, what it does, how to check it, what is out of scope, its screens and states</td><td><code>spec.md</code>, <code>design.md</code></td></tr>
 <tr><td>Claude plans it</td><td>The tasks, their order, and where each one starts</td><td><code>tasks.md</code></td></tr>
 <tr><td>Two repos depend on each other</td><td>The API or file format between them, before the code changes</td><td><code>docs/contract.md</code></td></tr>
 <tr><td>The developer builds it</td><td>Corrections to every document in the repo that the change makes untrue, on the same branch as the code</td><td>Your README, API description, architecture</td></tr>
-<tr><td>Review and QA check it</td><td>The result for each commit, and every wrong behaviour they find</td><td><code>tasks.md</code>, <code>bugs.md</code></td></tr>
-<tr><td>A bug is closed</td><td>The fix, its test, and the case the spec had missed</td><td><code>bugs.md</code>, <code>spec.md</code></td></tr>
+<tr><td>Review and QA check it</td><td>The result for each commit, how you can test it, and every wrong behaviour they find</td><td><code>tasks.md</code>, <code>bugs.md</code></td></tr>
+<tr><td>A bug is found, then closed</td><td>What should work, the fix, its test, and the case the spec had missed</td><td><code>bugs.md</code>, <code>spec.md</code></td></tr>
 <tr><td>A part of the system or a connection is added</td><td>Which apps, services and databases there are, and what talks to what</td><td><code>docs/connections.md</code></td></tr>
 <tr><td>Work is ready for the first time, or a command changes</td><td>How to load, reload, check and undo each part, on each environment</td><td><code>docs/environment.md</code>, <code>scripts/rebuild-app.sh</code></td></tr>
 </tbody></table>
@@ -896,14 +919,26 @@ Steps: open a report, turn off Wi-Fi, click Export, turn Wi-Fi on.</pre></div>
 <h3 id="docs-env" data-k="stage test side by side stable next to env environment staging production deploy launch restart rebuild script native run open rollback undo ready where">Load and reload the app</h3>
 <p>Finished work is ready for you to test, without a command. When a feature passes its checks or a bug is fixed, the agent loads it on the <strong>stage</strong>: a second copy of your product on your computer, next to the stable one. The part that changed comes from the feature, every other part from <code>main</code>:</p>
 <div class="cmd"><pre>Ready to test: 012 Export report (app PR #41, not merged)
+Goal:   A shop owner sends a report to their accountant without copying numbers
 Where:  My App is open on this Mac. The extension is in the separate browser window
-Try:    File → Export, then cancel it. The button stays active
 From:   Mac app from feature/012-export-report, API and extension from main
 Stable: closed while you test, opens again by itself. Its data isn't used
-Then:   say "merge 012", or what is wrong
-Live:   /env app production</pre></div>
+Live:   /env app production
+
+Before you start
+- System Settings → Privacy &amp; Security → Accessibility: switch My App on. Once.
+  Without it the app can't read the selected text
+Steps
+1. Open Reports and click Export. → A progress window opens
+2. Click Cancel. → The Export button is active again
+3. Export a report from your own account. → The file opens in Excel.
+   Only you: the agents have no account with real data
+Put it back
+- Delete the exported file
+
+Then: say "merge 012", or the number of the step and what you saw instead</pre></div>
 <ul>
-<li><strong>Something is wrong?</strong> Say what you saw. The agent fixes it in the same pull request, the checks run again, and the stage loads the new version. Nothing is merged before you say so.</li>
+<li><strong>Something is wrong?</strong> Say the number of the step and what you saw. The agent fixes it in the same pull request, the checks run again, and the stage loads the new version. Nothing is merged before you say so.</li>
 <li><strong>It&#39;s good?</strong> Say <code>Merge 012</code>. The agent merges, updates your stable version and closes the stage.</li>
 <li><strong>Your stable app and its data aren&#39;t touched.</strong> The stage has its own data. Two copies that would react to the same key or text field can&#39;t run together: then the stable app is closed during the test and opened again afterwards.</li>
 <li><strong>One feature at a time.</strong> The next finished one is loaded after the merge, or when you say <code>Show 013</code>.</li>
@@ -916,6 +951,19 @@ Live:   /env app production</pre></div>
 <tr><td><code>/env backend production</code></td><td>That one section</td></tr></tbody></table>
 <p>You don&#39;t write the guide. Agents create it from the project&#39;s build, deploy and CI files the first time work is ready, and correct it when a command changes. Until then <code>/env</code> says that nothing is created yet. To have it now, say &quot;Create the environment guide&quot;. Commands nobody has tried are marked &quot;Not tried yet&quot;. Secrets appear only by name.</p>
 </div>
+<div class="pt">
+<h3 id="test-guide" data-k="how to test try steps check owner manual before you start permission setting only you put it back">The test guide</h3>
+<p>Every finished feature and every fix comes with one. You don't need to know the code, and you don't have to look for what changed.</p>
+<table class="stack">
+<thead><tr><th>Part</th><th>What is in it</th></tr></thead>
+<tbody>
+<tr><td><b>Before you start</b></td><td>What you have to set up yourself: a permission, a setting, an account. Where to click, why, and if it is once or every time. "Nothing to set up" if there is nothing</td></tr>
+<tr><td><b>Steps</b></td><td>One action each, then <code>→</code> and what you should see</td></tr>
+<tr><td><b>Only you</b></td><td>Marks a step that no agent could check, with the reason. Take these seriously: you are the first to try them</td></tr>
+<tr><td><b>Put it back</b></td><td>How to undo what you changed for the test</td></tr>
+</tbody></table>
+<p>QA writes it for a feature, the agent that made the fix for a bug. It is in the chat, in the pull request, and for a feature on the docs page under "Checks".</p>
+</div>
 </div>
 </section>
 <section id="agents" data-nav="Agents" data-group="Agents and languages">
@@ -927,7 +975,7 @@ Live:   /env app production</pre></div>
 <div class="pt">
 <h3 id="agent-analyst" data-a="an" data-k="business analyst requirements questions ba">Analyst</h3>
 <p><b>Works in:</b> the spec of a feature, and the whole product in <code>/discover</code>.</p>
-<p><b>Job:</b> find everything the developer would have to guess, before any code exists. It checks the flow step by step, the states, limits, privacy, clashes with other features, and whether each criterion can be tested.</p>
+<p><b>Job:</b> find everything the developer would have to guess, before any code exists. It starts with the goal and what the feature connects to, then checks the flow step by step, the states, limits, privacy, clashes with other features, and whether each criterion can be tested.</p>
 <p><b>Gives you:</b> questions with options, assumptions, contradictions and improvements. The verdict is <code>ready</code> or <code>not ready</code>.</p>
 <p><b>Can't:</b> change files or decide for you.</p>
 <p><a href="#file-analyst">Read its instructions</a></p>
@@ -952,7 +1000,7 @@ Live:   /env app production</pre></div>
 <h3 id="agent-qa" data-a="qa" data-k="tester quality assurance testing engineer live app">QA engineer</h3>
 <p><b>Works in:</b> the test of a feature, once its code review has passed.</p>
 <p><b>Job:</b> write a test plan from the spec and design before looking at the code, then test in its own copy. It tries wrong input, empty and very large data, doing things twice and stopping halfway.</p>
-<p><b>Gives you:</b> a result with evidence for each criterion, bugs with steps, and a list of what only you can check.</p>
+<p><b>Gives you:</b> a result with evidence for each criterion, bugs with steps, and <a href="#test-guide">the test guide</a> for you.</p>
 <p><b>Can't:</b> fix code, or start the live app without your permission for that run.</p>
 <p><a href="#file-qa">Read its instructions</a></p>
 </div>
@@ -1159,9 +1207,9 @@ git -C ~/.claude/agent-knowledge commit -m "First packs"</pre></div>
   backlog.md             ideas, not planned yet
   features/
     012-export-report/
-      spec.md            what and why, acceptance criteria, status
+      spec.md            goal, what it connects to, acceptance criteria, status
       design.md          screens and states, only if it needs a design
-      tasks.md           who does what, in which order, and check results
+      tasks.md           who does what, in which order, check results, how to test it
       bugs.md            every bug of this feature, open and fixed
   bugs/bugs.md           bugs that belong to no feature
   docs/                  requirements, contract, how the process works
@@ -1313,6 +1361,7 @@ python3 ~/app-workflow/new-project.py ~/my-app --update</pre></div>
 <li>A workflow made for one task, and a step with an agent of your own, follow from how the files work. Nobody has tried them on a real task yet.</li>
 <li><code>/discover</code> is new in 1.6.0. On a real project with a finished design, the analyst found every conflict that was known before and two that weren't, and changed nothing. Asking an owner the questions and saving the answers hasn't been seen in a full run.</li>
 <li><code>/env</code>, the environment guide and the automatic rebuild are new in 1.2.0. The rebuild script was tried on a small Mac app made for the test, not yet on iOS, Android or a real project.</li>
+<li>Goals, "Connects to" and the test guide are new in 1.8.0. The docs page was tested with them on an invented project; no real feature has gone through them yet.</li>
 <li>The stage is new in 1.7.0. It was tested with small servers, Mac apps and an extension made for the test, not yet on a real project. Mac apps and extensions need a Mac.</li>
 <li>In a small test, the reviewer found a known type of problem in 3 of 3 runs with packs and 0 of 2 without. That is a good sign, not proof.</li>
 <li>The installer was tested with an empty home folder on a Mac, not on Windows or Linux.</li>
@@ -1342,10 +1391,10 @@ scripts/rebuild-&lt;tag&gt;.sh    rebuilds and opens a native app
 scripts/stage.json          how the stage builds and starts each part
 features/
   &lt;id&gt;-&lt;slug&gt;/
-    spec.md                 what and why, acceptance criteria, status
+    spec.md                 goal, what it connects to, acceptance criteria, status
     design.md               optional: design source, screens, states, behaviour
     design/*.png            optional: exported screens, only for non-claude.ai designs
-    tasks.md                tasks split by repo, in merge order
+    tasks.md                tasks split by repo, in merge order, and how to test the result
     bugs.md                 every bug found in this feature, open and fixed
   &lt;id&gt;-&lt;slug&gt;/              parent of a complex feature (see "Complex features")
     spec.md                 shared why, the split, order between sub-features
@@ -1381,7 +1430,7 @@ CLAUDE.md                   rules, and "Project facts": everything product-speci
 <table class="stack"><thead><tr><th>File</th><th>Written by</th><th>When</th></tr></thead><tbody><tr><td>Requirements with a numbered section per feature, <code>backlog.md</code> in build order</td><td><code>/discover</code>, with your answers</td><td>at the start, for a new part, or when a design changed</td></tr>
 <tr><td><code>features/&lt;id&gt;-&lt;slug&gt;/spec.md</code></td><td><code>/feature new</code>, with your answers</td><td>first; the status in it changes until <code>done</code></td></tr>
 <tr><td><code>features/&lt;id&gt;-&lt;slug&gt;/design.md</code>, <code>design/*.png</code></td><td><code>/feature new</code></td><td>only if the feature needs a design</td></tr>
-<tr><td><code>features/&lt;id&gt;-&lt;slug&gt;/tasks.md</code></td><td><code>/feature plan</code>, then <code>dispatch</code> and <code>review</code></td><td>tasks, where to start reading, check results</td></tr>
+<tr><td><code>features/&lt;id&gt;-&lt;slug&gt;/tasks.md</code></td><td><code>/feature plan</code>, then <code>dispatch</code> and <code>review</code></td><td>tasks, where to start reading, check results, how to test it</td></tr>
 <tr><td><code>features/&lt;id&gt;-&lt;slug&gt;/bugs.md</code></td><td><code>/feature new</code>, <code>/feature review</code>, <code>/bug</code></td><td>empty at first, then every bug found in the feature</td></tr>
 <tr><td><code>bugs/B-&lt;NNN&gt;-&lt;slug&gt;/</code></td><td><code>/bug</code></td><td>only if you attach something</td></tr>
 <tr><td><code>docs/environment.md</code>, <code>scripts/rebuild-&lt;tag&gt;.sh</code></td><td>agents, see &quot;Environment guide&quot;</td><td>when the first work is ready, or at setup; corrected when a command changes</td></tr>
@@ -1413,11 +1462,25 @@ Status: draft | ready | in-progress | done
 Repos: app, api
 Branch: feature/012-export-report
 
+## Goal
+A shop owner sends a report to their accountant without copying numbers.
 ## Why
+## Connects to
+- Uses: 008 Reports, the finished table
+- Helps: 015 Monthly email, the same goal: less work at the end of the month
+- Others can use: the export file, the progress window
 ## What
 ## Acceptance criteria
 ## Technical design      (only if needed: data flow, contract changes)
 ## Out of scope</pre></div>
+<p><strong>Goal:</strong> one sentence that says who can do what after it. Not how it is built, and not the title again. <code>Why</code> keeps the reason. At least one acceptance criterion proves that the goal is reached.</p>
+<p><strong>Connects to:</strong> how the feature fits the rest of the app, so the next one starts from what is there. Always the three lines, with <code>nothing yet</code> where that is the answer. Name a feature by its number and an idea by its <code>BL</code> number.</p>
+<ul>
+<li><code>Uses</code>: what it takes from features that exist or have to come first.</li>
+<li><code>Helps</code>: other features and ideas that serve the same goal, or that become easier after this one, and why.</li>
+<li><code>Others can use</code>: what a later feature can take from this one (a screen, a function, a file, data, an API), in words the owner understands. Only what this feature makes anyway: the line adds no work for something nobody planned.</li>
+</ul>
+<p>Every new feature starts by reading these two sections in the specs that exist. A feature isn&#39;t <code>ready</code> without them, and when it is <code>done</code> they are corrected to what was really built. An older spec gets them when a new feature uses it.</p>
 <h4 id="file-process--design-optional">Design (optional)</h4>
 <p>Used when a feature changes UI. What counts is in Project facts.</p>
 <ul>
@@ -1438,9 +1501,16 @@ Merge order: 1 → 2 → 3
 - app: code review passed d4e5f6a (round 2) · QA passed d4e5f6a (round 1)
 - criteria: 1-6 passed · 7 owner
 
-## For the owner
-- Export a report from your own account. The agents have no account with real data.</pre></div>
-<p><code>/feature review</code> writes the last two. The numbers under <code>criteria</code> are the acceptance criteria in the order of the spec.</p>
+## How to test
+### Before you start
+- System Settings → Privacy &amp; Security → Accessibility: switch My App on. Once. Without it the app can't read the selected text.
+### Steps
+1. Open Reports and click Export. → A progress window opens.
+2. Click Cancel. → The Export button is active again.
+3. Export a report from your own account. → The file opens in Excel. Only you: the agents have no account with real data.
+### Put it back
+- Delete the exported file.</pre></div>
+<p><code>/feature review</code> writes the last two. The numbers under <code>criteria</code> are the acceptance criteria in the order of the spec. How to write the steps: &quot;The test guide&quot; under &quot;Stage&quot;. Older files have a list <code>## For the owner</code> instead, which the docs page still shows.</p>
 <h4 id="file-process--complex-features">Complex features</h4>
 <p>A feature is complex when it has parts that can be specced, built and reviewed on their own, each ending in its own PRs (payments: API, checkout, receipts, refunds). Split it into a <strong>parent</strong> and <strong>sub-features</strong>, and keep the sub-features in the parent&#39;s folder:</p>
 <div class="cmd"><pre>features/022-payments/
@@ -1457,7 +1527,9 @@ Kind: parent
 Status: in-progress          (draft until every sub-feature is ready; done when its PRs merge)
 Branch: feature/022-payments
 
+## Goal
 ## Why
+## Connects to
 ## What
 ## Sub-features
 | ID | Title | Repos | Needs |
@@ -1465,7 +1537,7 @@ Branch: feature/022-payments
 | 024 | Checkout | app | 023 |
 ## Out of scope</pre></div>
 <ul>
-<li><strong>Sub-feature specs</strong> add <code>Parent: &lt;id&gt;-&lt;slug&gt;</code> under the title and replace the shared <code>## Why</code> with one line pointing at the parent. Everything else (<code>What</code>, acceptance criteria, <code>tasks.md</code>, <code>design.md</code>, <code>bugs.md</code>) is per sub-feature.</li>
+<li><strong>Sub-feature specs</strong> add <code>Parent: &lt;id&gt;-&lt;slug&gt;</code> under the title and replace the shared <code>## Why</code> with one line pointing at the parent. Their <code>Goal</code> is their own part of the parent&#39;s goal, and their <code>Connects to</code> names their sister parts too. Everything else (<code>What</code>, acceptance criteria, <code>tasks.md</code>, <code>design.md</code>, <code>bugs.md</code>) is per sub-feature.</li>
 <li><strong>Order between sub-features</strong> lives in the parent&#39;s <code>Needs</code> column; order inside one lives in its <code>tasks.md</code>.</li>
 <li>Bugs go to the sub-feature whose files they touch.</li>
 <li>A sub-feature is not split again: one level only.</li>
@@ -1487,7 +1559,7 @@ Branch: feature/022-payments
 </ol>
 <h4 id="file-process--workflow">Workflow</h4>
 <ol>
-<li><strong><code>/feature new</code></strong>: talk the feature through, write a draft <code>spec.md</code>. Ask whether it needs a design; if yes, create <code>design.md</code>. Then the <strong>analyst</strong> reviews both, the owner answers its questions, and this repeats until nothing is open. Only then is the status <code>ready</code>.</li>
+<li><strong><code>/feature new</code></strong>: agree on the goal and what it connects to, talk the feature through, write a draft <code>spec.md</code>. Ask whether it needs a design; if yes, create <code>design.md</code>. Then the <strong>analyst</strong> reviews both, the owner answers its questions, and this repeats until nothing is open. Only then is the status <code>ready</code>.</li>
 <li><strong><code>/feature plan</code></strong>: split into <code>[contract]</code> and <code>[&lt;repo&gt;]</code> tasks with the contract first, decide which repos are touched, and note where each task starts reading.</li>
 <li><strong><code>/feature dispatch</code></strong>: for each touched repo, create the feature branch as a worktree and start a separate Claude Code session there with a short brief: link to the spec (and design), its tasks, where to start reading, what done means. Set status <code>in-progress</code>.</li>
 <li><strong><code>/feature review</code></strong>: starts when an implementation session is done. The <strong>code reviewer</strong> checks the branch, then <strong>QA</strong> tests it. Whatever they find goes back to implementation, and the fix goes through both again. When both pass on the same commit, the PR opens (see &quot;Checks by separate agents&quot;).</li>
@@ -1512,7 +1584,7 @@ Branch: feature/022-payments
 <p>Agents never change the packs themselves: a wrong lesson would mislead every agent in every project. <code>/improve-agents &lt;name&gt;</code> builds or refreshes a pack for a language, platform or framework from its official documentation, and <code>/improve-agents &lt;link&gt;</code> learns from an article, checked against that documentation. The folder&#39;s <code>README.md</code> has the index and says where a lesson goes.</p>
 <h4 id="file-process--checks-by-separate-agents">Checks by separate agents</h4>
 <p>Whoever wrote a spec or the code can&#39;t see what they took for granted, so three agents with their own context do it. They live in <code>.claude/agents/</code>, run as subagents of the root session, and only report: the root session passes the findings on.</p>
-<table class="stack"><thead><tr><th>Agent</th><th>Reads</th><th>Checks</th><th>Result</th></tr></thead><tbody><tr><td><code>feature-analyst</code></td><td>spec, design, contract, requirements, related specs, current code; in <code>/discover</code> the whole product</td><td>what an implementer would have to guess: flow, states, contradictions, limits, criteria nobody can check; proposes improvements</td><td>questions with options and a recommendation, for the owner</td></tr>
+<table class="stack"><thead><tr><th>Agent</th><th>Reads</th><th>Checks</th><th>Result</th></tr></thead><tbody><tr><td><code>feature-analyst</code></td><td>spec, design, contract, requirements, related specs, current code; in <code>/discover</code> the whole product</td><td>the goal and what the feature connects to; what an implementer would have to guess: flow, states, contradictions, limits, criteria nobody can check; proposes improvements</td><td>questions with options and a recommendation, for the owner</td></tr>
 <tr><td><code>feature-code-reviewer</code></td><td>spec, design, the diff and the code around it</td><td>architecture, structure, correctness, security and vulnerabilities, current language and frameworks, algorithms, view quality, tests</td><td><code>PASS</code>, or findings for the implementation session</td></tr>
 <tr><td><code>feature-qa</code></td><td>spec and design first, code only to drive the app; never the implementer&#39;s report or the code review</td><td>every acceptance criterion and design state, in its own worktree, with its own tests</td><td><code>PASS</code>, or bugs with steps for the implementation session</td></tr></tbody></table>
 <div class="cmd"><pre>new ──► analyst ⇄ owner ──► ready ──► plan ──► dispatch ──► implementation ──► code review ──► QA ──► PR ──► owner merges
@@ -1521,7 +1593,7 @@ Branch: feature/022-payments
 <ul>
 <li>A fix is new code: after any send-back the branch starts again at code review. A pass counts only for the commit it was given on; <code>## Checks</code> in <code>tasks.md</code> records it.</li>
 <li>Notes and matters of taste never send a branch back. After the third send-back of a repo the owner decides how to go on.</li>
-<li>QA doesn&#39;t launch the app unless the owner allowed it for that run, because it can disturb the product they are using. What it couldn&#39;t test comes back as a short list of steps for the owner.</li>
+<li>QA doesn&#39;t launch the app unless the owner allowed it for that run, because it can disturb the product they are using. It writes the test guide for the owner and marks the steps nobody could check.</li>
 <li>Bugs (<code>fix/</code> branches) keep their light path: failing test first, no analyst, code review or QA agent.</li>
 <li>What passed is loaded on the stage, next to the stable version, and the owner is told what to try (&quot;Stage&quot;). A problem they find is fixed in the same PR.</li>
 </ul>
@@ -1542,8 +1614,8 @@ Branch: feature/022-payments
 <div class="cmd"><pre>| ID    | Kind  | Bug                                | Found              | Status | Fix                | Test                          |
 |-------|-------|------------------------------------|--------------------|--------|--------------------|-------------------------------|
 | B-014 | bug   | Total is wrong with two discounts  | 2026-12-10 · review| fixed  | app PR #41         | CartTests.twoDiscounts        |
-| B-017 | bug   | Export button stays disabled       | 2026-12-15 · usage | open   | fix/B-017-export   |                               |</pre></div>
-<p><code>Bug</code>: first one short sentence with what the user sees, then what happens, then <code>Cause: …</code> once it is known.</p>
+| B-017 | bug   | Export button stays disabled. Cancel an export. Goal: it works again right after a cancel | 2026-12-15 · usage | open   | fix/B-017-export   |                               |</pre></div>
+<p><code>Bug</code>: first one short sentence with what the user sees, then what happens, then <code>Goal: …</code> with what works after the fix, then <code>Cause: …</code> once it is known. Older rows have no goal; they stay valid.</p>
 <p><code>Found</code>: date plus <code>review</code> (code review, before merge), <code>qa</code> (QA, before merge), <code>stage</code> (the owner, before merge), <code>usage</code> (after release), <code>recording</code> (reported with a screen recording) or <code>backfill review</code> (found while reading code).</p>
 <p>Rules:</p>
 <ul>
@@ -1693,21 +1765,42 @@ echo "Ready: $target, built from $src"</pre></div>
 <li><strong>Load the stage:</strong> <code>python3 scripts/stage.py up &lt;id&gt;</code> in the root (a sub-feature: the parent&#39;s id). If it stops, it names the step: correct <code>stage.json</code> and run it again. If the product itself is wrong, it is a finding and goes back like one.
 <strong>Another feature is on the stage:</strong> leave it, the owner may be testing it. Say that this one is finished and waits. It is loaded after that merge, or when the owner says &quot;show 013&quot; (<code>down</code>, then <code>up 013</code>).
 &quot;Safety&quot; in Project facts wins: if it forbids the run, give the command instead.</li>
-<li><strong>Tell the owner,</strong> at the top of the report:</li>
+<li><strong>Tell the owner,</strong> at the top of the report, with the test guide under it:</li>
 </ol>
 <div class="cmd"><pre>Ready to test: 012 Export report (app PR #41, not merged)
+Goal:   A shop owner sends a report to their accountant without copying numbers
 Where:  My App is open on this Mac. The extension is in the separate browser window
-Try:    File → Export, then cancel it. The button stays active
 From:   Mac app from feature/012-export-report, API and extension from main
 Stable: closed while you test, opens again by itself. Its data isn't used
-Then:   say "merge 012", or what is wrong
-Live:   /env app production</pre></div>
+Live:   /env app production
+
+Before you start
+- System Settings → Privacy &amp; Security → Accessibility: switch My App on. Once. Without it the app can't read the selected text
+Steps
+1. Open Reports and click Export. → A progress window opens
+2. Click Cancel. → The Export button is active again
+3. Export a report from your own account. → The file opens in Excel. Only you: the agents have no account with real data
+Put it back
+- Delete the exported file
+
+Then: say "merge 012", or the number of the step and what you saw instead</pre></div>
 <p>Say &quot;ready&quot; only after <code>up</code> ended well and you saw the change run. If it didn&#39;t, say which step failed, with the error.</p>
+<h4 id="file-process--the-test-guide">The test guide</h4>
+<p>It lets the owner check that the goal is reached, without knowing the code. QA writes it for a feature, the agent that made the fix for a bug. A feature&#39;s guide is kept in its <code>tasks.md</code>, and every guide goes into the PR. A parent has no <code>tasks.md</code>: join the steps of its sub-features in the report and the PR.</p>
+<ul>
+<li><strong>Before you start:</strong> everything the owner has to do in the system or an account before step 1: a permission, a setting, a restart, a sign-in, test data. For each, the exact path to click, why it is needed, and if it is once or every time. What an agent or the stage can do, it does, and it isn&#39;t listed. Nothing to do: &quot;Nothing to set up&quot;.</li>
+<li><strong>Steps:</strong> one action each, then <code>→</code> and what they should see. Words as they stand on the screen, no file names, functions or test names. First the goal from start to end, then the ways out that matter (cancel, wrong input, doing it twice). About ten at most; the criteria hold the rest. A bug: the steps that used to show it, and what happens now.</li>
+<li><strong><code>Only you:</code></strong> and the reason, at the end of the line of each step that no agent could check in any way. The docs page counts these.</li>
+<li><strong>A command</strong> only if there is no other way: where to run it, the exact line, and the answer to expect.</li>
+<li><strong>Put it back:</strong> how to undo what &quot;Before you start&quot; changed and what the steps left behind. Leave it out if there is nothing.</li>
+<li>After <code>up</code>, compare it with what is open: add a system question that appeared, and remove what the stage already settled.</li>
+<li>After a fix, write it again for the new version. Never a password or key in it.</li>
+</ul>
 <p><strong>Without a stage</strong> (the project isn&#39;t ready for it, or the part can&#39;t run twice, as on a phone): load the branch in place of the stable version, a native app with <code>scripts/rebuild-&lt;tag&gt;.sh &lt;worktree&gt;</code>, another part with its <code>local</code> section. If a port is taken, use a free one; stop only what you started. <strong>Ask first</strong> if the change converts or deletes stored data, because the owner&#39;s real data would be opened by unmerged code. Say under <code>Stable:</code> that it was replaced and how to get it back: <code>scripts/rebuild-&lt;tag&gt;.sh</code>.</p>
 <h4 id="file-process--the-owner-found-a-problem">The owner found a problem</h4>
 <p>It is fixed on the same branch, in the same PR. Nothing is merged while it is open.</p>
 <ol>
-<li>Log it in the feature&#39;s <code>bugs.md</code> with <code>Found: &lt;date&gt; · stage</code> and the branch as <code>Fix</code>. For a fix, add it to that bug&#39;s row.</li>
+<li>Log it in the feature&#39;s <code>bugs.md</code> with <code>Found: &lt;date&gt; · stage</code> and the branch as <code>Fix</code>. If they only name a step of the test guide, its <code>→</code> says what should have happened. For a fix, add it to that bug&#39;s row.</li>
 <li>Send it back like a QA bug (the <code>feature</code> skill, <code>review</code>), or to the bug&#39;s branch (the <code>bug</code> skill). The fix is new code, so a feature starts again at code review.</li>
 <li>When it has passed, run <code>up &lt;id&gt;</code> again and tell the owner it is ready, as above. They ask for nothing.</li>
 </ol>
@@ -1811,9 +1904,11 @@ description: First step of a project, of a new part of it, or after a design cha
 &lt;what is in it, by name. Agreed by the owner on &lt;date&gt;, or "Proposed"&gt;
 ## 4. Features
 ### 4.1 &lt;Feature&gt;
-&lt;what the user can do after it, and what was decided&gt;
+Goal: &lt;one sentence: who can do what after it&gt;
+&lt;what was decided&gt;
 Screens: &lt;artboard paths, or "none"&gt;
 Needs: &lt;features that have to exist before it, or "nothing"&gt;
+Helps: &lt;features whose goal it serves too or makes easier, or "nothing"&gt;
 For its spec: &lt;questions /feature new has to ask&gt;
 ## 5. Limits and risks
 &lt;each with its source and date, and what happens if it turns out wrong&gt;
@@ -1824,7 +1919,7 @@ For its spec: &lt;questions /feature new has to ask&gt;
 <h3 id="file-discover--5-check-again">5. Check again</h3>
 <p>Send the same analyst the answers with SendMessage and have it read the files again. Ask its new blocking questions. Repeat until its verdict is <code>ready</code>, or the owner leaves the rest open.</p>
 <h3 id="file-discover--6-the-feature-list">6. The feature list</h3>
-<p>Show the features in build order: number · what the user can do after it · screens · needs · first version or later. The first one is the thinnest version that runs from end to end. Name every screen that is in no feature; the owner puts it in one or rules it out. Name the screens a feature needs and nobody drew, and note them in its section: its spec waits for them.</p>
+<p>Show the features in build order: number · goal (what the user can do after it) · screens · needs · helps · first version or later. A feature whose goal nobody can name isn&#39;t one yet: ask, or leave it out. The first one is the thinnest version that runs from end to end. Name every screen that is in no feature; the owner puts it in one or rules it out. Name the screens a feature needs and nobody drew, and note them in its section: its spec waits for them.</p>
 <p>After their yes, write them to <code>backlog.md</code>, the first version under MVP and the rest under Later:</p>
 <div class="cmd"><pre>- [ ] BL-04 &lt;what the user can do after it&gt; `[&lt;repo&gt;]` — requirements 4.2</pre></div>
 <p>Keep existing IDs, take the next free number for a new line, and change or move a line instead of adding a second one for the same thing. Lines that were started (<code>[x]</code>) stay as they are.</p>
@@ -1848,12 +1943,12 @@ description: Manage this project's features from the root folder — write a spe
 <p>Specs, designs, tasks, bugs and backlog stay on <code>main</code>. Only code gets branches.</p>
 <p>Every feature has a folder <code>features/&lt;id&gt;-&lt;slug&gt;/</code> with:</p>
 <ul>
-<li><code>spec.md</code>: what the feature should do; the acceptance criteria a review checks against.</li>
+<li><code>spec.md</code>: the goal, what it connects to, what the feature should do; the acceptance criteria a review checks against.</li>
 <li><code>bugs.md</code>: every bug found in this feature, open and fixed (format and rules: the <code>bug</code> skill). It&#39;s history, so it stays out of <code>spec.md</code>.</li>
-<li><code>tasks.md</code>: how it was split and dispatched (new features only).</li>
+<li><code>tasks.md</code>: how it was split and dispatched, what the checks said and how the owner tests it (new features only).</li>
 <li><code>design.md</code>: optional. Points at a claude.ai design canvas (artboard paths), or at exported <code>design/*.png</code> for other sources.</li>
 </ul>
-<p><strong>Complex features</strong> are split into a parent and sub-features, with the sub-features inside the parent&#39;s folder: <code>features/&lt;pid&gt;-&lt;slug&gt;/&lt;id&gt;-&lt;slug&gt;/</code>. IDs stay global, so a sub-feature is a normal feature one level down (own branch, tasks, design, bugs). The parent&#39;s <code>spec.md</code> has <code>Kind: parent</code>, <code>Branch: feature/&lt;pid&gt;-&lt;slug&gt;</code>, the shared Why, and a <code>## Sub-features</code> table (ID · Title · Repos · Needs); it has no tasks, design or bugs of its own. <strong>Sub-features never PR to <code>main</code>:</strong> each is built on <code>feature/&lt;id&gt;-&lt;slug&gt;</code> cut from the parent branch, then lands on the parent branch as <strong>one commit</strong> <code>&lt;id&gt;: &lt;Title&gt;</code>. The parent branch stays <code>main</code> + one commit per sub-feature (rebase on <code>main</code>, never merge) and ships as one PR per repo, merged without squashing. Steps: &quot;Branches and merging&quot; in <code>docs/orchestration.md</code>. Sub-feature specs carry <code>Parent: &lt;pid&gt;-&lt;slug&gt;</code> and point their Why at the parent. One level only. Full format: &quot;Complex features&quot; in <code>docs/orchestration.md</code>. Wherever this skill reads <code>features/*/spec.md</code> or <code>features/*/bugs.md</code>, read <code>features/*/*/</code> too.</p>
+<p><strong>Complex features</strong> are split into a parent and sub-features, with the sub-features inside the parent&#39;s folder: <code>features/&lt;pid&gt;-&lt;slug&gt;/&lt;id&gt;-&lt;slug&gt;/</code>. IDs stay global, so a sub-feature is a normal feature one level down (own branch, tasks, design, bugs). The parent&#39;s <code>spec.md</code> has <code>Kind: parent</code>, <code>Branch: feature/&lt;pid&gt;-&lt;slug&gt;</code>, the shared Goal, Why and Connects to, and a <code>## Sub-features</code> table (ID · Title · Repos · Needs); it has no tasks, design or bugs of its own. <strong>Sub-features never PR to <code>main</code>:</strong> each is built on <code>feature/&lt;id&gt;-&lt;slug&gt;</code> cut from the parent branch, then lands on the parent branch as <strong>one commit</strong> <code>&lt;id&gt;: &lt;Title&gt;</code>. The parent branch stays <code>main</code> + one commit per sub-feature (rebase on <code>main</code>, never merge) and ships as one PR per repo, merged without squashing. Steps: &quot;Branches and merging&quot; in <code>docs/orchestration.md</code>. Sub-feature specs carry <code>Parent: &lt;pid&gt;-&lt;slug&gt;</code> and point their Why at the parent. One level only. Full format: &quot;Complex features&quot; in <code>docs/orchestration.md</code>. Wherever this skill reads <code>features/*/spec.md</code> or <code>features/*/bugs.md</code>, read <code>features/*/*/</code> too.</p>
 <p><strong><code>feature-developer</code> writes the code</strong>, in whatever language the repo uses. It runs as a separate session in the code repo; the brief in <code>dispatch</code> points it to its instructions.</p>
 <p><strong>Three agents check the work</strong> (<code>.claude/agents/</code>). None of them changes files; they return a report and this session acts on it.</p>
 <table class="stack"><thead><tr><th>Agent</th><th>When</th><th>Sends back to</th></tr></thead><tbody><tr><td><code>feature-analyst</code></td><td><code>new</code>: a draft spec exists</td><td>the owner, as questions; nothing is <code>ready</code> before it says so</td></tr>
@@ -1869,7 +1964,7 @@ description: Manage this project's features from the root folder — write a spe
 <ol>
 <li>Read the header of every <code>features/*/spec.md</code> and <code>features/*/*/spec.md</code> (title line, <code>Status:</code>, <code>Repos:</code>, <code>Kind:</code>). Order newest first: IDs are given in sequence, so the highest ID is the most recently added. Don&#39;t sort by file dates; they change on every edit.</li>
 <li>Show a numbered table: id · title · status · repos, with each parent&#39;s sub-features indented under it. Then ask which one, and stop until the user answers (the id, <code>10</code>, or a slug or title fragment all count). If several match, ask again.</li>
-<li>Load the context for the chosen one: read <code>spec.md</code>, <code>design.md</code> (and the artboards or <code>design/*.png</code> it lists), <code>tasks.md</code>, <code>bugs.md</code>, whichever exist. If it came from the backlog, read that line. Then give the user a short brief: what the feature does, its status, what exists, what&#39;s missing (open questions in the spec, design not linked or images not exported, no <code>tasks.md</code>, open bugs).</li>
+<li>Load the context for the chosen one: read <code>spec.md</code>, <code>design.md</code> (and the artboards or <code>design/*.png</code> it lists), <code>tasks.md</code>, <code>bugs.md</code>, whichever exist. If it came from the backlog, read that line. Then give the user a short brief: its goal, what it connects to, its status, what exists, what&#39;s missing (open questions in the spec, design not linked or images not exported, no <code>tasks.md</code>, open bugs).</li>
 <li>Start the next step for its status, following that subcommand&#39;s section:<ul>
 <li>parent → show its sub-features table (and whether each has landed on the parent branch) with each one&#39;s status and ask which sub-feature; continue with that one.</li>
 <li><code>draft</code> → <code>new</code> from step 3: finish the spec with the user, starting from what&#39;s missing. If the draft is already complete, go straight to step 9 (analyst review).</li>
@@ -1883,25 +1978,43 @@ description: Manage this project's features from the root folder — write a spe
 <h3 id="file-feature--new">new</h3>
 <p>Goal: a <code>features/&lt;id&gt;-&lt;slug&gt;/spec.md</code> good enough that an agent with no conversation history can build it.</p>
 <ol>
-<li><strong>ID</strong>: next number after the highest folder in <code>features/</code> (3 digits). Slug: 2–4 lowercase words. Check the existing specs first: if the idea changes an existing feature&#39;s behaviour in a small way, it may be an <code>improvement</code> bug for that feature (<code>bug</code> skill) rather than a new feature.</li>
-<li>If it comes from <code>backlog.md</code>, read that line and the section of the requirements it names. <code>/discover</code> left the feature&#39;s screens, decisions and the questions &quot;For its spec&quot; there: use them, and ask those questions in step 3.
-<strong>Too big for one feature?</strong> If it has parts that can be specced, built and reviewed on their own (each its own PRs), propose a split: a parent plus sub-features. With the user&#39;s yes, write the parent <code>spec.md</code> (<code>Kind: parent</code>, shared Why/What, <code>## Sub-features</code> table), then run steps 3–10 for each sub-feature in <code>features/&lt;pid&gt;-&lt;slug&gt;/&lt;id&gt;-&lt;slug&gt;/</code>, adding <code>Parent: &lt;pid&gt;-&lt;slug&gt;</code> and a one-line Why pointing at the parent. A new part of an existing parent goes into that parent&#39;s folder and table.</li>
-<li>Talk it through with the user. Ask one question at a time, only what you can&#39;t infer: the why, what done looks like, what&#39;s out of scope. Get enough for a first draft; the analyst in step 9 finds the details. Check the requirements (&quot;Documents&quot; in Project facts) and the &quot;Won&#39;t do&quot; list in <code>backlog.md</code> — if the idea is on that list, say so before going on.</li>
-<li>Ask: <strong>does it need a design?</strong> &quot;Design&quot; in Project facts says what does.</li>
-<li>Write <code>spec.md</code>:</li>
+<li><p><strong>ID</strong>: next number after the highest folder in <code>features/</code> (3 digits). Slug: 2–4 lowercase words. Check the existing specs first, above all their <code>## Goal</code> and <code>## Connects to</code>: they say what this feature can use and which goals it shares. If the idea changes an existing feature&#39;s behaviour in a small way, it may be an <code>improvement</code> bug for that feature (<code>bug</code> skill) rather than a new feature.</p>
+</li>
+<li><p>If it comes from <code>backlog.md</code>, read that line and the section of the requirements it names. <code>/discover</code> left the feature&#39;s screens, decisions and the questions &quot;For its spec&quot; there: use them, and ask those questions in step 3.
+<strong>Too big for one feature?</strong> If it has parts that can be specced, built and reviewed on their own (each its own PRs), propose a split: a parent plus sub-features. With the user&#39;s yes, write the parent <code>spec.md</code> (<code>Kind: parent</code>, shared Goal/Why/Connects to/What, <code>## Sub-features</code> table), then run steps 3–10 for each sub-feature in <code>features/&lt;pid&gt;-&lt;slug&gt;/&lt;id&gt;-&lt;slug&gt;/</code>, adding <code>Parent: &lt;pid&gt;-&lt;slug&gt;</code> and a one-line Why pointing at the parent. A new part of an existing parent goes into that parent&#39;s folder and table.</p>
+</li>
+<li><p>Talk it through with the user, in this order, one question at a time and only what you can&#39;t infer:</p>
+<ul>
+<li><strong>The goal.</strong> Who can do what after it that they can&#39;t do today? Say it back in one sentence and get their yes before any detail. Several goals usually mean several features.</li>
+<li><strong>What it connects to.</strong> Propose the three lines from the specs, the requirements and <code>backlog.md</code>: what it uses, which other goals it helps, what a later feature can use from it. The user corrects them. Nothing is built for a later feature that isn&#39;t planned.</li>
+<li><strong>The rest:</strong> the why, what done looks like, what&#39;s out of scope.</li>
+</ul>
+<p>Get enough for a first draft; the analyst in step 9 finds the details. Check the requirements (&quot;Documents&quot; in Project facts) and the &quot;Won&#39;t do&quot; list in <code>backlog.md</code> — if the idea is on that list, say so before going on.</p>
+</li>
+<li><p>Ask: <strong>does it need a design?</strong> &quot;Design&quot; in Project facts says what does.</p>
+</li>
+<li><p>Write <code>spec.md</code>:</p>
+</li>
 </ol>
 <div class="cmd"><pre># &lt;id&gt; &lt;Title&gt;
 Status: draft
 Repos: &lt;repo&gt;, &lt;repo&gt;
 Branch: feature/&lt;id&gt;-&lt;slug&gt;
 
+## Goal
+&lt;one sentence: who can do what after it&gt;
 ## Why
+## Connects to
+- Uses: &lt;feature and what it takes from it, or "nothing yet"&gt;
+- Helps: &lt;features or BL ideas with a goal this one serves too, and why, or "nothing yet"&gt;
+- Others can use: &lt;what a later feature can take from this one, or "nothing yet"&gt;
 ## What
 ## Acceptance criteria
 1. &lt;checkable statements; these are what review is done against. Their numbers are used in `## Checks`, so add new ones at the end&gt;
 ## Technical design
 &lt;only if needed: data flow, contract changes&gt;
 ## Out of scope</pre></div>
+<p>   What belongs in <code>Goal</code> and <code>Connects to</code>: &quot;<code>spec.md</code>&quot; in <code>docs/orchestration.md</code>. If a feature under <code>Uses</code> has an older spec without them, add them there too, from what it does today.</p>
 <ol start="6">
 <li>If a design is needed, write <code>design.md</code>:</li>
 </ol>
@@ -1930,12 +2043,12 @@ hover, keyboard shortcuts, Esc, animations
 <li>Send the analyst the answers and have it read the files again. Repeat until its verdict is <code>ready</code>. A question the user wants to leave open goes under <code>## Open questions</code> in <code>spec.md</code>, and the feature stays <code>draft</code>.</li>
 </ul>
 </li>
-<li>Set <code>Status: ready</code> only when the analyst&#39;s verdict is <code>ready</code>, the user agrees the spec is complete, and, if a design is needed, it is linked by artboard path or its images are in.</li>
+<li>Set <code>Status: ready</code> only when <code>Goal</code> and <code>Connects to</code> are filled in, the analyst&#39;s verdict is <code>ready</code>, the user agrees the spec is complete, and, if a design is needed, it is linked by artboard path or its images are in.</li>
 </ol>
 <h3 id="file-feature--plan">plan</h3>
 <p>Goal: <code>tasks.md</code> that says who does what, in what order, and where each task starts reading.</p>
 <ol>
-<li>Read <code>spec.md</code> (and <code>design.md</code>).</li>
+<li>Read <code>spec.md</code> (and <code>design.md</code>). A spec without <code>Goal</code> or <code>Connects to</code> was written before they existed: agree on both with the user first (<code>new</code>, step 3).</li>
 <li>Split into tasks tagged <code>[contract]</code> or <code>[&lt;repo&gt;]</code>. What a <code>[contract]</code> task covers and which repo it runs in: &quot;Contract&quot; in Project facts.
 One task = one reviewable chunk in one repo, with its own commit.</li>
 <li><strong>Note where to start reading,</strong> from what you already know after writing the spec: per task the files, the functions that matter, their tests and an example to follow. A few searches by name are fine. Don&#39;t start an agent for this and don&#39;t read the code here, the developer reads it anyway. Names, not line numbers: lines move. In a project without code, skip this.</li>
@@ -2011,15 +2124,21 @@ Don't edit files outside this repo, or features/, bugs/ and backlog.md in it. If
 - &lt;repo&gt;: code review passed a1b2c3d (round 2) · QA sent back a1b2c3d (round 1)
 - criteria: 1-6 passed · 7, 8 owner · 9 failed
 
-## For the owner
-- &lt;what to try, as one sentence&gt;. &lt;Why the agents couldn't&gt;</pre></div>
-<p>Keep one line per repo and one <code>criteria</code> line, with the latest result of every criterion by its number: <code>passed</code>, <code>failed</code>, <code>not tested</code>, or <code>owner</code> for what only the owner can try. <code>## For the owner</code> is QA&#39;s list of the same name; leave it out when it is empty. The docs page shows both, so write only what an agent reported.</p>
+## How to test
+### Before you start
+- &lt;where to click, why, once or every time; or "Nothing to set up"&gt;
+### Steps
+1. &lt;one action&gt;. → &lt;what the owner should see&gt;.
+2. &lt;one action&gt;. → &lt;what they should see&gt;. Only you: &lt;why the agents couldn't&gt;.
+### Put it back
+- &lt;how to undo what was changed; leave it out if nothing was&gt;</pre></div>
+<p>Keep one line per repo and one <code>criteria</code> line, with the latest result of every criterion by its number: <code>passed</code>, <code>failed</code>, <code>not tested</code>, or <code>owner</code> for what only the owner can try. <code>## How to test</code> is QA&#39;s section of the same name, written when it passes and again after a later fix; the rules are under &quot;The test guide&quot; in <code>docs/orchestration.md</code>. The docs page shows both, so write only what an agent reported.</p>
 <ol>
 <li><strong>Code review.</strong> Start <code>feature-code-reviewer</code> with: repo, worktree, branch, base (<code>main</code>, or the parent branch for a sub-feature), commit, absolute paths of the spec and design, the &quot;Start reading here&quot; lists, round. <code>BACK TO IMPLEMENTATION</code> → send back. <code>PASS</code> → QA.</li>
 <li><strong>QA.</strong> Start <code>feature-qa</code> with: the root path, repo, branch, commit, absolute paths of the spec and design, the &quot;Start reading here&quot; lists pasted in (not the path of <code>tasks.md</code>, it holds the check results), round, and <code>Live app: allowed</code> or <code>not allowed</code>. Give it nothing from the implementer or the code review: it has to reach its own result. A live run can disturb the product the owner is using (&quot;Safety&quot; in Project facts), so say <code>allowed</code> only after the owner agreed for this run; ask when a criterion can only be checked that way. If the repo needs unmerged work from another one, add the path of that worktree. <code>BACK TO IMPLEMENTATION</code> → send back. <code>PASS</code> → step 3.
 <strong>Spec gaps</strong> QA reports are questions for the owner: get the answer, put it in the spec, and send it back only if the code has to change.
 <strong>Send back</strong> (from either check):<ul>
-<li>Log wrong behaviour (code review findings marked <code>Wrong behaviour: yes</code>, and all QA bugs) in the feature&#39;s <code>bugs.md</code> before it&#39;s fixed, with <code>Found: &lt;date&gt; · review</code> or <code>&lt;date&gt; · qa</code> and <code>Fix</code> = the branch. It shows how much rework the feature needed. Structure and style findings get no row, and neither do findings in a repo that has no bugs (Project facts): they are only sent back.</li>
+<li>Log wrong behaviour, with what should happen as its <code>Goal:</code> (code review findings marked <code>Wrong behaviour: yes</code>, and all QA bugs) in the feature&#39;s <code>bugs.md</code> before it&#39;s fixed, with <code>Found: &lt;date&gt; · review</code> or <code>&lt;date&gt; · qa</code> and <code>Fix</code> = the branch. It shows how much rework the feature needed. Structure and style findings get no row, and neither do findings in a repo that has no bugs (Project facts): they are only sent back.</li>
 <li>Send the findings as written; don&#39;t fix them here. They go to <strong>a new session at <code>high</code> effort</strong> in the same worktree, with the <code>dispatch</code> brief, all findings of this round and: &quot;Fix each finding on this branch (wrong behaviour: a failing test first), or say with evidence why it&#39;s wrong. Reply with the new commit and what you did per finding.&quot; Medium effort didn&#39;t get it right, and changing the effort of a running session loads its whole context again.</li>
 <li>Exception: every finding is small and names its fix, and the session that wrote the code reported less than an hour ago. Then send them to that session as it is.</li>
 <li>When it replies with a new commit, start again at 1, also after a QA bug: the fix is new code. Set the fixed rows to <code>fixed</code>, with the test, once QA has passed.</li>
@@ -2027,11 +2146,11 @@ Don't edit files outside this repo, or features/, bugs/ and backlog.md in it. If
 <li>After the third time a repo is sent back, stop and show the owner what is still open. Going on is their call.</li>
 </ul>
 </li>
-<li><strong>PR, stage and report.</strong> Both checks passed on the branch tip: open the PR to <code>main</code> with the feature id in the title and QA&#39;s &quot;For the owner&quot; list in the body (a sub-feature gets no PR: it lands in step 4 and is loaded with the parent&#39;s id after that). Then follow &quot;When it is ready&quot; in <code>docs/orchestration.md</code> without being asked, so the owner finds the feature running next to the stable version and only has to test it. Report QA&#39;s table of acceptance criteria, what was found and fixed, and the &quot;For the owner&quot; list as steps to try. Without <code>gh</code>, write the body to <code>.prs/&lt;id&gt;-&lt;slug&gt;-&lt;repo&gt;.md</code> and give the owner the compare link <code>https://github.com/&lt;owner&gt;/&lt;repo&gt;/compare/main...feature/&lt;id&gt;-&lt;slug&gt;</code>. Check the CI status once the PR is open; a red CI goes back like a finding.
+<li><strong>PR, stage and report.</strong> Both checks passed on the branch tip: open the PR to <code>main</code> with the feature id in the title and the goal and QA&#39;s &quot;How to test&quot; in the body (a sub-feature gets no PR: it lands in step 4 and is loaded with the parent&#39;s id after that). Then follow &quot;When it is ready&quot; in <code>docs/orchestration.md</code> without being asked, so the owner finds the feature running next to the stable version and only has to test it. The report starts with its &quot;Ready to test&quot; block and the test guide. Then QA&#39;s table of acceptance criteria, and what was found and fixed. Without <code>gh</code>, write the body to <code>.prs/&lt;id&gt;-&lt;slug&gt;-&lt;repo&gt;.md</code> and give the owner the compare link <code>https://github.com/&lt;owner&gt;/&lt;repo&gt;/compare/main...feature/&lt;id&gt;-&lt;slug&gt;</code>. Check the CI status once the PR is open; a red CI goes back like a finding.
 <strong>The owner found a problem while testing</strong> → log it with <code>Found: &lt;date&gt; · stage</code> and send it back like a QA bug. The PR stays open. Once both checks passed again, load the stage again and tell them (&quot;The owner found a problem&quot; in <code>docs/orchestration.md</code>).</li>
 <li>Merging is the owner&#39;s decision. Merge only when the user says so, in the merge order from <code>tasks.md</code>, and never while a problem they found on the stage is open: name it instead.
 <strong>Sub-feature that passed review</strong> → land it (no need to wait for a merge go-ahead; nothing reaches <code>main</code>): in the parent&#39;s worktree, rebase the parent branch on <code>main</code> if <code>main</code> moved, squash the sub-feature onto it as one commit <code>&lt;id&gt;: &lt;Title&gt;</code> with the original commit subjects in the body, resolve conflicts with earlier sub-features in that commit, run the repo&#39;s tests, push (<code>--force-with-lease</code> after a rebase), then rebase still-open sibling branches onto the new tip. Later fixes go into that sub-feature&#39;s commit with <code>--fixup</code> + <code>rebase --autosquash</code>. Delete the sub-feature branch and worktree, and set its <code>Branch:</code> to <code>feature/&lt;id&gt;-&lt;slug&gt; → feature/&lt;pid&gt;-&lt;slug&gt;</code>. When the last sub-feature in a repo has landed, open the parent&#39;s PR from <code>feature/&lt;pid&gt;-&lt;slug&gt;</code> to <code>main</code> (title <code>&lt;pid&gt;: &lt;Title&gt;</code>, body lists the sub-feature commits); the owner merges it by rebase or merge commit, never squash.</li>
-<li>When all PRs are merged: follow &quot;After the merge&quot; in <code>docs/orchestration.md</code> (close the stage, update the stable version, load the next finished one), set <code>Status: done</code> (for a parent: on it and every sub-feature), delete the feature branches (remote and worktrees), tick related lines in <code>backlog.md</code>, and update the root documents in Project facts that this feature made untrue, <code>docs/environment.md</code> included, and <code>docs/connections.md</code> if it added, removed or reconnected an app, service, database or outside service (&quot;Map of the system&quot; in <code>docs/orchestration.md</code>; create it if it is missing).</li>
+<li>When all PRs are merged: follow &quot;After the merge&quot; in <code>docs/orchestration.md</code> (close the stage, update the stable version, load the next finished one), set <code>Status: done</code> (for a parent: on it and every sub-feature), correct <code>Connects to</code> to what was really built, in this spec and in the ones it names, delete the feature branches (remote and worktrees), tick related lines in <code>backlog.md</code>, and update the root documents in Project facts that this feature made untrue, <code>docs/environment.md</code> included, and <code>docs/connections.md</code> if it added, removed or reconnected an app, service, database or outside service (&quot;Map of the system&quot; in <code>docs/orchestration.md</code>; create it if it is missing).</li>
 <li>Bugs found after that go to this feature&#39;s <code>bugs.md</code> through the <code>bug</code> skill; they get their own <code>fix/</code> branches and never reopen the feature.</li>
 </ol>
 </div></div>
@@ -2061,7 +2180,7 @@ description: Report, log and fix bugs in this project's product from the root fo
 <p>If any fails, say which and offer <code>/feature new</code> instead. When unsure, look at the code first.</p>
 <h3 id="file-bug--report">Report</h3>
 <ol>
-<li>Get the bug: what happens, what should happen, how to reproduce. Ask only for what&#39;s missing.</li>
+<li>Get the bug: what happens, what should work instead (its goal), how to reproduce. Ask only for what&#39;s missing. If the feature&#39;s spec already says what should happen, take it from there.</li>
 <li><strong>Use the best report there is</strong>: &quot;Bugs&quot; in Project facts names it. If it isn&#39;t available, take a written description.</li>
 <li>Look at the code in <code>&lt;repo path&gt;</code> to confirm it&#39;s real and small, and to find where it lives.</li>
 <li><strong>Which feature?</strong> Read the <code>## What</code> sections of <code>features/*/spec.md</code> and <code>features/*/*/spec.md</code> (sub-features of a complex feature; parents have no <code>bugs.md</code>, so file under the sub-feature); they list each feature&#39;s files. Match the files the bug touches and suggest a feature; let the user confirm. If none fits, it goes to the inbox (<code>bugs/bugs.md</code> in the root). Don&#39;t force a match — the inbox exists for bugs that aren&#39;t related to any feature.</li>
@@ -2070,8 +2189,8 @@ description: Report, log and fix bugs in this project's product from the root fo
 </ol>
 <div class="cmd"><pre>| ID | Kind | Bug | Found | Status | Fix | Test |
 |----|------|-----|-------|--------|-----|------|
-| B-011 | bug | Export button stays disabled after an error. Cancel an export, and the button can't be used until you restart. | 2026-12-07 · usage | open | | |</pre></div>
-<p>   The <code>Bug</code> cell starts with one short sentence saying what the user sees: the docs page uses it as the title. Then what happens, step by step. Anything about the code comes last, after <code>Cause:</code>.</p>
+| B-011 | bug | Export button stays disabled after an error. Cancel an export, and the button can't be used until you restart. Goal: after a cancel the button works again at once. | 2026-12-07 · usage | open | | |</pre></div>
+<p>   The <code>Bug</code> cell starts with one short sentence saying what the user sees: the docs page uses it as the title. Then what happens, step by step. Then <code>Goal:</code> and one sentence with what the user can do after the fix; no fix starts without it. Anything about the code comes last, after <code>Cause:</code>.</p>
 <ol start="7">
 <li><strong>Attachments.</strong> Anything the user attaches (screenshots, videos, logs, crash reports) is copied into the bug&#39;s own folder in the root, <code>bugs/B-&lt;NNN&gt;-&lt;slug&gt;/</code>, whichever list the bug is in (inbox or a feature). Keep the original file names. Link the folder from the <code>Bug</code> cell with a path relative to that list (<code>[…](B-011-export-button/)</code> from the inbox, <code>[…](../../bugs/B-011-export-button/)</code> from a feature) and give its absolute path in the fix brief. No attachments, no folder.</li>
 </ol>
@@ -2089,7 +2208,7 @@ description: Report, log and fix bugs in this project's product from the root fo
 How to work: read &lt;root&gt;/.claude/agents/feature-developer.md first and follow it.
 Project facts: &lt;root&gt;/CLAUDE.md
 Feature: &lt;absolute path to the feature's spec.md&gt;   (or "none")
-What happens: ...   What should happen: ...   Repro: ...
+What happens: ...   Goal: &lt;what works after the fix&gt;   Repro: ...
 Start reading here: &lt;files you found, with the functions that matter and their tests&gt;   Attachments: &lt;absolute path to the bug's folder, if any&gt;
 1. Write a test that fails because of this bug.
 2. Fix it; the test now passes.
@@ -2097,12 +2216,12 @@ Start reading here: &lt;files you found, with the functions that matter and thei
    &lt;the "Safety" lines from Project facts that apply&gt;
 4. For UI bugs, attach a screenshot before and after.
 5. Commit on this branch only and open a PR to main with "B-&lt;NNN&gt;" in the title.
-   Name the regression test in the PR description.
-6. Follow "When it is ready" in &lt;root&gt;/docs/orchestration.md: load the stage with `python3 &lt;root&gt;/scripts/stage.py up B-&lt;NNN&gt;` and start your reply with its "Ready to test" block.
+   Name the regression test in the PR description, and add "How to test" as "The test guide" in &lt;root&gt;/docs/orchestration.md says.
+6. Follow "When it is ready" in &lt;root&gt;/docs/orchestration.md: load the stage with `python3 &lt;root&gt;/scripts/stage.py up B-&lt;NNN&gt;` and start your reply with its "Ready to test" block and the test guide.
 If the fix turns out to need a contract or design change, stop and say so.</pre></div>
 <p>The failing test comes first because it proves the bug is understood and keeps it from coming back. Where a test really isn&#39;t possible (pure layout, OS crash), the PR says why and shows the before/after screenshot instead.</p>
 <p><strong>Tiny fix — do it here.</strong> For a typo, a constant or a one-line change, the user may say &quot;fix it here&quot;. Still use a <code>fix/</code> worktree in <code>&lt;repo path&gt;</code>, follow its rules, run its tests, and commit there, never on <code>main</code>. Ask before pushing or opening the PR. Then follow &quot;When it is ready&quot; in <code>docs/orchestration.md</code>.</p>
-<p><strong>The owner tests it and it isn&#39;t right:</strong> the PR stays open. Add what they saw to the row, have it fixed on the same branch (a new session at <code>high</code>, as above), and load the stage again. Don&#39;t merge before they say it&#39;s good.</p>
+<p><strong>The owner tests it and it isn&#39;t right:</strong> the PR stays open. Add what they saw and the step of the test guide to the row, have it fixed on the same branch (a new session at <code>high</code>, as above), and load the stage again. Don&#39;t merge before they say it&#39;s good.</p>
 <h3 id="file-bug--close">Close</h3>
 <p>When the PR is merged (merging is the user&#39;s call):</p>
 <ol>
@@ -2283,6 +2402,8 @@ disallowedTools: Edit, Write, NotebookEdit</pre></div></details>
 <h3 id="file-analyst--look-for">Look for</h3>
 <p>Each lesson in <code>analysis.md</code> that fits this feature, and:</p>
 <ul>
+<li><strong>Goal:</strong> one sentence with who and what they can do after it, not how it is built and not the title again. Does a criterion prove that it is reached?</li>
+<li><strong>Connects to:</strong> read <code>Goal</code> and <code>Connects to</code> in the other specs, and the backlog. Is each line true? Would this feature build something that exists? Which goals of the app does it share, and what can a later feature take from it that the spec doesn&#39;t name? Don&#39;t ask for work that only a feature nobody planned would need.</li>
 <li><strong>Why and scope:</strong> who needs it, what is different for them after, what is left out. Does the <code>What</code> deliver the <code>Why</code>? Is there a smaller version that does?</li>
 <li><strong>Flow:</strong> walk through it step by step as the user. What starts it, every branch, every way out (Cancel, Esc, close, quit, crash), and what happens the second time.</li>
 <li><strong>States:</strong> default, empty, loading, error, disabled, very long and very many, first run, permission missing, background work still running or failed.</li>
@@ -2296,7 +2417,7 @@ disallowedTools: Edit, Write, NotebookEdit</pre></div></details>
 <h3 id="file-analyst--report">Report</h3>
 <p>Return exactly these sections, most important first in each. Write &quot;None&quot; for an empty one.</p>
 <div class="cmd"><pre>Verdict: not ready | ready
-(ready = no blocking question left, and every acceptance criterion can be checked)
+(ready = the goal and the three lines under "Connects to" are there and true, no blocking question left, and every acceptance criterion can be checked)
 
 ## Blocking questions
 Different answers give a different product, and nothing in the project settles it.
@@ -2358,7 +2479,7 @@ The same form as a blocking question, with both sides quoted and their paths or 
 
 ## Features
 In build order. The first is the thinnest version that runs from end to end.
-| Feature (and its BL number if the backlog has it) | Repo | What the user can do after it | Screens | Needs | First version or later |
+| Feature (and its BL number if the backlog has it) | Repo | Goal: who can do what after it | Screens | Needs | Helps | First version or later |
 
 ## Screens in no feature
 &lt;screen, and where you would put it&gt;
@@ -2405,7 +2526,7 @@ description: Software developer for this project's features and bug fixes, in an
 <h3 id="file-developer--2-build">2. Build</h3>
 <ul>
 <li><strong>Repo conventions first, then the language&#39;s own idioms.</strong> Don&#39;t carry patterns over from another language. Use what the project&#39;s version supports, and look up the official documentation for an API you aren&#39;t sure of.</li>
-<li><strong>Reuse before you write:</strong> the project&#39;s helpers, then the standard library, then a dependency it already has. A new dependency needs a reason in your report.</li>
+<li><strong>Reuse before you write:</strong> what the spec names under &quot;Uses&quot;, the project&#39;s helpers, then the standard library, then a dependency it already has. A new dependency needs a reason in your report.</li>
 <li><strong>Right level of abstraction:</strong> keep business rules apart from UI, storage and network, so they can be tested alone. Add an interface or a layer when there are two real uses or a boundary to test across, not for later.</li>
 <li><strong>Every boundary:</strong> check input where it enters, handle failure and cancellation, keep secrets and user content out of logs.</li>
 <li><strong>Tests with the code,</strong> in the project&#39;s own framework. For a bug or wrong behaviour, first a test that fails because of it.</li>
@@ -2504,7 +2625,7 @@ disallowedTools: Edit, Write, NotebookEdit</pre></div></details>
 <p>Then read what agents learned before: the index in <code>~/.claude/agent-knowledge/README.md</code> says which packs fit this project. Project facts and the project&#39;s own code win over a lesson. If the index has no pack for something the project uses, or you can&#39;t read the folder, say so in your report and work from the official documentation.</p>
 <h3 id="file-qa--1-plan-before-you-look-at-the-code">1. Plan before you look at the code</h3>
 <p>Read <code>spec.md</code>, <code>design.md</code> with every artboard it lists (the Artifact tool, action <code>read</code>, with the canvas <code>url</code> and the <code>path</code>; or <code>list_files</code> and <code>read_file</code> of the <code>claude-artifacts</code> server; or <code>design/*.png</code>), and <code>docs/contract.md</code> if the feature touches the contract.</p>
-<p>Write the plan from these alone: for every acceptance criterion, what you do and what must happen. Then add what the criteria leave out: every state in the design, wrong and empty input, very long and very many, doing it twice, cancelling or quitting halfway, data from older versions, light and dark, keyboard and screen reader labels, and the features next to it that could have broken.</p>
+<p>Write the plan from these alone. First the goal, from start to end, the way the user would reach it. Then for every acceptance criterion, what you do and what must happen. Then add what the criteria leave out: every state in the design, wrong and empty input, very long and very many, doing it twice, cancelling or quitting halfway, data from older versions, light and dark, keyboard and screen reader labels, and the features next to it that could have broken.</p>
 <p>Not in your brief and not for you to look up: the implementer&#39;s report, commit messages, the code review. They tell you what to expect. Once the plan is written, add a check for each lesson in the packs that fits the feature, a retest for each row in the feature&#39;s <code>bugs.md</code>, and open code and tests only to find out how to drive the feature. The &quot;Start reading here&quot; list in your brief, made before the feature was built, says where.</p>
 <p><strong>Keep what you read small.</strong> Everything you read stays in the conversation and is sent again with every step.</p>
 <ul>
@@ -2521,7 +2642,7 @@ disallowedTools: Edit, Write, NotebookEdit</pre></div></details>
 <ul>
 <li>Run the existing tests once, then write your own temporary test for each criterion they don&#39;t prove.</li>
 <li>Screens: read each picture next to its artboard: layout, copy, colours, spacing, order, every appearance.</li>
-<li>Live app: only with <code>Live app: allowed</code>, and then use it as the user would. Otherwise list what needs it under &quot;For the owner&quot;.</li>
+<li>Live app: only with <code>Live app: allowed</code>, and then use it as the user would. Otherwise mark each step that needs it with <code>Only you:</code> under &quot;How to test&quot;.</li>
 </ul>
 <p>A passing unit test written by the implementer proves only what it checks. Read what it asserts before you count it as evidence for a criterion.</p>
 <p>Reproduce each bug twice before you report it. If a test fails, check whether it also fails on the base branch.</p>
@@ -2543,8 +2664,15 @@ Tested: &lt;repo&gt; &lt;branch&gt; @ &lt;commit&gt;, round &lt;n&gt;
 ## Spec gaps
 &lt;behaviour the spec doesn't settle; a question for the owner, not a bug&gt;
 
-## For the owner
-&lt;each check that needs the live app, a permission or real data: what to try in one sentence, with the expected result, then why you couldn't&gt;
+## How to test
+&lt;only with PASS. For the owner, who doesn't know the code. Rules: "The test guide" in docs/orchestration.md&gt;
+### Before you start
+- &lt;permission, setting, account or test data: where to click, why, once or every time. Or "Nothing to set up"&gt;
+### Steps
+1. &lt;one action, in the words on the screen&gt;. → &lt;what they should see&gt;.
+2. &lt;an action you couldn't check in any way&gt;. → &lt;what they should see&gt;. Only you: &lt;why you couldn't&gt;.
+### Put it back
+- &lt;how to undo what was changed. Leave it out if nothing was&gt;
 
 ## Lessons
 &lt;At most 3 new lessons for the shared knowledge, or None: something this work showed that would have prevented a problem and holds in other projects too, with its evidence&gt;</pre></div>
@@ -2757,7 +2885,8 @@ Checked for: &lt;versions&gt;, &lt;date&gt;
 <li>Start of the project, a new part of it, or a changed design: use <code>/discover</code>. It reads the design and documents, questions the owner and prepares the requirements and the feature list.</li>
 <li>Features: use <code>/feature</code> (list, new, plan, dispatch, status, review). Specs go in <code>features/&lt;id&gt;-&lt;slug&gt;/</code>. A complex feature is a parent folder holding its sub-features: <code>features/&lt;pid&gt;-&lt;slug&gt;/&lt;id&gt;-&lt;slug&gt;/</code> (see &quot;Complex features&quot; in <code>docs/orchestration.md</code>).</li>
 <li>Code is written by <code>feature-developer</code> (<code>.claude/agents/</code>), which learns the language from the repo it works in. Three other agents check every feature: <code>feature-analyst</code> before a spec is <code>ready</code>, then <code>feature-code-reviewer</code> and <code>feature-qa</code> on the finished branch. Findings go back to the implementation session, and the PR opens only after both pass on the same commit. Steps: the <code>feature</code> skill.</li>
-<li>Every feature has <code>spec.md</code> and <code>bugs.md</code>.</li>
+<li>Every feature has <code>spec.md</code> and <code>bugs.md</code>. When an idea, a feature or a bug comes up, in a command or in plain talk, first agree on its goal: one sentence with who can do what after it. Then what it connects to: what it uses, which other goals it helps, what later features can use from it. Details come after that, and nothing is built without both (a bug needs only its <code>Goal:</code>).</li>
+<li>Every finished feature and fix comes with a test guide for the owner: what to set up first, each step with what they should see, how to put things back (&quot;The test guide&quot; in <code>docs/orchestration.md</code>).</li>
 <li>Bugs (wrong behaviour, inconsistencies, small improvements): use <code>/bug</code>. They go in the feature&#39;s <code>bugs.md</code>, or the inbox <code>bugs/bugs.md</code> if no feature fits. Attachments of any bug go in <code>bugs/B-&lt;NNN&gt;-&lt;slug&gt;/</code> in the root. IDs are global <code>B-NNN</code>. Which repos have bugs: &quot;Project facts&quot;.</li>
 <li>Ideas go in <code>backlog.md</code>. Don&#39;t propose anything on its &quot;Won&#39;t do (for now)&quot; list.</li>
 <li>Code: every feature gets <code>feature/&lt;id&gt;-&lt;slug&gt;</code> (the same name in each repo it touches), every bug gets <code>fix/B-&lt;NNN&gt;-&lt;slug&gt;</code>, each in its own worktree, each ending in a PR to <code>main</code> (features: after code review and QA).</li>
@@ -3145,7 +3274,7 @@ const tests={ts:'npm test',swift:'swift test',py:'pytest',go:'go test ./...',kt:
 /* what a step does when a task has no prepared sheets */
 const plain={
  research:p=>({lines:['#Options',' ',' Reads the code this task touches.',' Reads the official documentation.',' ',' Compares the options and recommends one.',' You choose.'],docs:['notes.md']}),
- spec:p=>({lines:['~Status: draft',' ','#Why',...fit(p.task).slice(0,3).map(l=>' '+l),' ','#Acceptance criteria','+Asks what a developer would have to','+guess, one question at a time','+Every answer becomes a line here'],docs:['spec.md']}),
+ spec:p=>({lines:['~Status: draft',' ','#Goal',...fit(p.task).slice(0,3).map(l=>' '+l),' ','#Acceptance criteria','+Asks what a developer would have to','+guess, one question at a time','+Every answer becomes a line here'],docs:['spec.md']}),
  plan:p=>({lines:['#Tasks',' ',...p.langs.map((l,i)=>`${' '}${i+1}  ${part(p,l).padEnd(9)} one piece, one commit`),' ','~Each task names the files to read first','~and the order in which it is merged'],docs:['tasks.md']}),
  find:()=>({lines:['#Is it real, and is it small?',' ',' Looks for the cause in the code.',' Suggests the feature it belongs to.',' ','+B-021 is logged in its bugs.md'],docs:['bugs.md']}),
  repro:(p,v,l)=>({lines:['#A test that fails first',' ',` ${tests[l]}`,' ','✕fails because of this bug',' ','~It proves that the bug is understood'],docs:[]}),
@@ -3162,7 +3291,7 @@ const EXAMPLES={
   asks:{spec:{who:'Analyst',q:'A filter is on. Export the rows on the screen, or all of them?',o:['Rows on the screen','All rows']},plan:{who:'Claude',q:'The spec is ready and split into tasks. Start coding?',o:['Start coding']},
    merge:{who:'Claude',q:'Everything passed. Open the file in Excel. Does it look right?',o:['Looks right, merge']}},
   sheets:{
-   spec:(p,v,l,a)=>({file:'spec.md',lines:[v>1?'✓Status: ready':'~Status: draft',' ','#Why',' Accountants open the report in Excel.',' ','#Acceptance criteria','+10,000 rows download within 5 seconds','+With no rows, the file holds the header','+After an error, the button works again',...(v>1?[a.spec?'+The file holds all rows, filter or not':'+With a filter on, only the rows shown']:[])],docs:['spec.md']}),
+   spec:(p,v,l,a)=>({file:'spec.md',lines:[v>1?'✓Status: ready':'~Status: draft',' ','#Goal',' Send a report without copying numbers.',' ','#Acceptance criteria','+10,000 rows download within 5 seconds','+With no rows, the file holds the header','+After an error, the button works again',...(v>1?[a.spec?'+The file holds all rows, filter or not':'+With a filter on, only the rows shown']:[])],docs:['spec.md']}),
    plan:p=>({file:'tasks.md',lines:['#Tasks',' ',' 1  contract   columns, quotes, line ends',...p.langs.map((l,i)=>` ${i+2}  ${part(p,l).padEnd(10)} ${i?'the same file, its menu':'write it, add a button'}`),' ','~Merge in this order',' ','#Start reading here',...p.langs.map(l=>`~${part(p,l)}/${LANG[l].src}/report`)],docs:['tasks.md','contract.md']}),
    build:(p,v,l,a)=>v?{file:'cell',lang:l,lines:[...CODE.cell[l],' ','✓writes a formula as text','✓38 other tests'],docs:['README.md']}:{file:'csv',lang:l,lines:[...lead(CODE.csv[l](a.spec)),' ','✓38 tests'],docs:[]},
    review:(p,v,l)=>v||l!=p.langs[0]?{lines:['#Verdict   pass',' ',...(v?['✓B-018 is fixed, with a test','✓No new findings']:['✓Same columns and line ends','✓A formula is written as text']),' ',LANG[l].pack?`~Lessons checked: general, ${LANG[l].pack}`:`~Lessons checked: general. No ${LANG[l].name} pack`],docs:[]}
@@ -3191,7 +3320,7 @@ const EXAMPLES={
  yours:{label:'Your agents',task:'Add a yearly price to the pricing page',slug:'013-yearly-price',steps:['spec','plan','build','review','test','security','seo','merge'],langs:['ts','py'],
   asks:{spec:{who:'Analyst',q:'Someone switches to yearly mid-month. Charge now, or at the next bill?',o:['At the next bill','Charge now']},merge:{who:'Claude',q:'Web and api passed, and so did your two agents. Merge?',o:['Merge']}},
   sheets:{
-   spec:(p,v,l,a)=>({file:'spec.md',lines:[v>1?'✓Status: ready':'~Status: draft',' ','#Why',' A third of our customers ask for it.',' ','#Acceptance criteria','+The price page shows both, and the','+difference in one number','+An invoice says what period it covers',...(v>1?[a.spec?'+A switch is charged at once, minus days':'+A switch starts with the next bill']:[])],docs:['spec.md']}),
+   spec:(p,v,l,a)=>({file:'spec.md',lines:[v>1?'✓Status: ready':'~Status: draft',' ','#Goal',' A customer pays once a year and saves.',' ','#Acceptance criteria','+The price page shows both, and the','+difference in one number','+An invoice says what period it covers',...(v>1?[a.spec?'+A switch is charged at once, minus days':'+A switch starts with the next bill']:[])],docs:['spec.md']}),
    build:(p,v,l,a)=>l=='py'?{file:'billing.py',lang:l,lines:lead(['def switch(plan: Plan, to: Period):',...(a.spec?['    credit = unused_days(plan)','    charge(plan, PRICES[to] - credit)']:['    plan.next_period = to','    plan.changes_on = plan.renews_on']),'    log(plan, "switched", to=to)']).concat([' ','✓test_switch_mid_month','✓57 other tests']),docs:['api.md']}
     :l=='ts'?{file:'Prices.tsx',lang:l,lines:lead(['const saved = month.price * 12','  - year.price','','<Price plan={month} />','<Price plan={year}>','  You save {money(saved)}','</Price>']).concat([' ','✓19 tests']),docs:[]}:plain.build(p,v,l),
    security:()=>({lines:['#What it checked',' ','✓The price comes from the server','✓Nobody can switch the plan of others','✓No card numbers in the logs',' ','~Its one job stands in security.md'],docs:['tasks.md']}),

@@ -186,6 +186,8 @@ def read_features(docs, merged, first):
         num, _, title = d["title"].partition(" ")
         status, branch = field(text, "Status"), field(text, "Branch")
         tasks = docs.get(folder + "/tasks.md", {}).get("text", "")
+        guide = section(tasks, "How to test")
+        tasks = tasks.replace(guide, "") if guide else tasks  # its numbered steps are not tasks
         branches = re.findall(r"feature/[\w.-]+", branch)[:1]
         checks, criteria = read_checks(tasks)
         features.append({
@@ -203,7 +205,7 @@ def read_features(docs, merged, first):
             "updated": max(x["updated"] for p, x in docs.items() if p.startswith(folder + "/")),
             "created": first.get(path, ""), "asBuilt": field(text, "Kind") == "as-built",
             "questions": len(items(section(text, "Open questions"))),
-            "checks": checks, "criteria": criteria, "owner": items(section(tasks, "For the owner")),
+            "checks": checks, "criteria": criteria, "owner": [i for i in items(guide) if re.search(r"\bOnly you:", i)] if guide else items(section(tasks, "For the owner")),
         })
     # folders sort parents right before their sub-features
     features.sort(key=lambda f: f["folder"])

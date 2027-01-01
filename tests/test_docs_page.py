@@ -124,8 +124,8 @@ def render(page, data, hash, box):
     """The HTML the page puts into a box, for this data and address."""
     start = page.index("const D = ") + len("const D = ")
     _, end = json.JSONDecoder().raw_decode(page, start)
-    stub = """const els = {}, el = () => ({ classList: { remove() {}, toggle() {} }, setAttribute() {}, querySelector: () => el(), querySelectorAll: () => [] });
-      const document = { querySelector: s => els[s] ??= el(), querySelectorAll: () => [], createTreeWalker: () => ({ nextNode: () => false }) }, NodeFilter = {}, location = { hash: HASH }, scrollTo = () => {}, addEventListener = () => {};"""
+    stub = """const els = {}, el = () => ({ classList: { remove() {}, toggle() {} }, setAttribute() {}, querySelector: () => el(), querySelectorAll: () => [], textContent: 'x', getBoundingClientRect: () => ({ top: 0 }) });
+      const document = { querySelector: s => els[s] ??= el(), querySelectorAll: () => [], createTreeWalker: () => ({ nextNode: () => false }) }, NodeFilter = {}, location = { hash: HASH }, scrollTo = () => {}, innerWidth = 1200, innerHeight = 800, addEventListener = () => {};"""
     changed = page[:start] + json.dumps(data).replace("<", "\\u003c") + page[end:]
     code = stub.replace("HASH", json.dumps(hash)) + "\n".join(re.findall(r"<script>(.*?)</script>", changed, re.S)) + f"\nconsole.log(els[{json.dumps(box)}].innerHTML)"
     code = f"require('vm').runInNewContext({json.dumps(code)}, {{ console, URLSearchParams }})"  # like a browser: no module, no require
@@ -171,6 +171,40 @@ def feature_list(page, data):
     assert flat(show([{**x, "group": "built"} for x in some[:3]])) == ["App", "103", "101", "Api", "102"]
 
 
+GUIDE = """
+## How to test
+### Before you start
+- System Settings → Privacy: switch My App on. Once.
+### Steps
+1. Open Reports and click Export. → A progress window opens.
+2. Cancel it. → Export is active again, and only you see it.
+3. Export from your own account. → Excel opens it. Only you: the agents have no account.
+### Put it back
+- Delete the file.
+"""
+
+
+def goals_and_guides(page, data):
+    """A feature shows its goal, its links and the test guide; a bug shows what should happen. Files without them look as before."""
+    one = render(page, data, "#features/016-guide/spec.md", "#main")
+    assert one.index("A shop owner sends a report.") < one.index("They copy numbers by hand.") and "Others can use: the export file" in one, one
+    assert "How to test it</a>" in one, "the way to the guide is missing"
+    checks = render(page, data, "#features/016-guide/spec.md?tab=checks", "#main")
+    for text in ("How to test it</h2>", "Before you start", "switch My App on", "A progress window opens", "<strong>Only you:</strong> the agents", "Put it back"):
+        assert text in checks, (text, checks)
+    assert "Only you can try" not in checks, "the marked step is listed a second time"
+    assert "progress window" not in render(page, data, "#features/016-guide/spec.md?tab=technical", "#main")
+    old = render(page, data, "#features/007-try/spec.md?tab=checks", "#main")
+    assert "Only you can try these" in old and "How to test it" not in old, old
+
+    bug = lambda i: render(page, data, f"#bug/{i}", "#bugs>article")
+    for i, goal, cause in (("B-001", "The button works after an error", "A flag stays set"), ("B-002", "The total is right", ""), ("B-003", "", "A rounding error")):
+        html = bug(i)
+        assert ("What should happen</h3>" in html) == bool(goal) and goal in html, html
+        assert ("<dt>Cause</dt>" in html) == bool(cause) and cause in html, html
+        assert "Goal:" not in html and "Cause:" not in html, html
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp) / "demo"
@@ -212,6 +246,15 @@ def main():
         spec(root, "012-parent/013-a", "013 A", "done", "Repos: app")
         spec(root, "012-parent/014-b", "014 B", "ready", "Repos: app")
         spec(root, "015-odd", "015 Odd", "paused")
+        passed = checks("app: code review passed a1b2c3d (round 1) · QA passed a1b2c3d (round 1)")
+        spec(root, "016-guide", "016 Guide", "in-progress", "Repos: app", tasks=passed + GUIDE)
+        (root / "features/016-guide/spec.md").write_text("# 016 Guide\nStatus: in-progress\nRepos: app\n\n## Goal\nA shop owner sends a report.\n\n## Why\nThey copy numbers by hand.\n\n"
+                                                         "## Connects to\n- Uses: 002 Done, the table\n- Helps: 099 Nowhere\n- Others can use: the export file\n", encoding="utf-8")
+        spec(root, "017-plain", "017 Plain", "in-progress", "Repos: app", tasks=passed + GUIDE.replace("Only you:", "Well,"))
+        with (root / "bugs/bugs.md").open("a", encoding="utf-8") as f:
+            f.write("| B-001 | bug | Export button stays off. Cancel an export. Goal: The button works after an error. Cause: A flag stays set | 2026-12-07 · usage | open | | |\n"
+                    "| B-002 | bug | The total is wrong. Add two discounts. Goal: The total is right | 2026-12-08 · usage | open | | |\n"
+                    "| B-003 | bug | A cent is missing. Add tax. Cause: A rounding error | 2026-12-09 · usage | fixed | | |\n")
 
         out, data = page_data(root)
         f = {x["id"]: x for x in data["features"]}
@@ -224,6 +267,8 @@ def main():
             assert at(i) == want, (i, at(i), want)
         assert f["003"]["part"] == 50 and f["012"]["note"] == "1 of 2 parts are ready"
         assert f["007"]["cmd"] == "Merge 007" and len(f["007"]["owner"]) == 2 and "2 steps" in f["007"]["note"]
+        assert at("016") == ("turn", 5, "Try it, then merge") and len(f["016"]["owner"]) == 1 and "1 step only you can try" in f["016"]["note"], f["016"]
+        assert at("017") == at("016") and f["017"]["owner"] == [] and f["017"]["note"] == "Built and checked", f["017"]
         assert f["007"]["criteria"] == {"1": "passed", "2": "passed", "3": "passed", "5": "passed", "4": "owner", "6": "failed"}, f["007"]["criteria"]
         assert f["007"]["checks"]["api"]["qa"][0] == "skipped"
 
@@ -257,6 +302,7 @@ def main():
             legend(m)
             feature_list(page, data)
             ideas(page, data)
+            goals_and_guides(page, data)
         else:
             print("Node is not installed: the map's layout, the features and the ideas were not checked")
     print("ok")

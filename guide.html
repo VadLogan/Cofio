@@ -181,7 +181,7 @@ table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.5}th{text
     <button type="button" class="open-find" data-find><span>Search</span><kbd>/</kbd></button>
     <nav id="nav" aria-label="Documentation"></nav>
     <button type="button" id="theme">Dark theme</button>
-    <p id="version">Version 1.4.2</p>
+    <p id="version">Version 1.5.0</p>
   </aside>
   <main id="book">
 <section id="start" data-nav="Start here" data-group="Get started">
@@ -744,9 +744,10 @@ Open bugs: 1 (002: 1)</pre></div>
 <div class="pt">
 <h3 id="backlog" data-k="ideas later won't do wishlist future">Keep ideas in the backlog</h3>
 <div class="cmd say aside"><pre>Add to the backlog: dark mode for reports
+Put BL-07 first
 Start BL-07
 Put "native mobile app" on the won't do list</pre></div>
-<p><code>backlog.md</code> has one line per idea. The "Won't do" list matters too: agents read it and stop proposing those things.</p>
+<p><code>backlog.md</code> has one line per idea, in order of priority: the top one comes next. The docs page numbers them, and a click on an idea shows what is in it. The "Won't do" list matters too: agents read it and stop proposing those things.</p>
 </div>
 <div class="pt">
 <h3 id="example" data-k="walkthrough demo sample conversation end to end">Example: one feature from start to finish</h3>
@@ -1348,6 +1349,7 @@ CLAUDE.md                   rules, and "Project facts": everything product-speci
 <p>Outside the project, shared by all of them: <code>~/.claude/skills/</code> (<code>/new-project</code>, <code>/improve-agents</code>, <code>/app-workflow</code>) and <code>~/.claude/agent-knowledge/</code>.</p>
 <h3 id="file-process--backlog">Backlog</h3>
 <p><code>backlog.md</code>: one line per idea, tagged with a repo (<code>[app]</code>), <code>[contract]</code> or <code>[root]</code>, with its source (requirements doc or <code>proposal</code>). It also keeps a &quot;Won&#39;t do (for now)&quot; list so agents do not propose those items again.</p>
+<p>The order of the lines is the priority: the top one comes next. Put a new idea where it belongs, not simply last, and move a line when the owner changes the order. The docs page numbers the ideas in this order. It also shows the part of the document the source names, so write the section: <code>requirements 3.2</code>.</p>
 <p>To start an item: <code>/feature new</code> (or <code>/bug</code> for a small fix), then tick the backlog line with a link to the feature folder.</p>
 <h3 id="file-process--features">Features</h3>
 <h4 id="file-process--spec-md"><code>spec.md</code></h4>
@@ -1740,7 +1742,7 @@ hover, keyboard shortcuts, Esc, animations
 <li><strong>Analyst review.</strong> Start <code>feature-analyst</code> with the absolute paths of <code>spec.md</code> and <code>design.md</code> (complex feature: the parent and all its sub-features in one run, so it sees the gaps between them). Then:<ul>
 <li>Ask the user its blocking questions, most important first, with its options and recommendation. Group only questions that don&#39;t depend on each other.</li>
 <li>Show the assumptions as one list to approve or correct, and each improvement as accept / refuse / backlog.</li>
-<li>Write every answer into <code>spec.md</code> or <code>design.md</code> right away, as behaviour and acceptance criteria, not as a question-and-answer log. Put accepted improvements in the spec, later ones in <code>backlog.md</code>, refused ones under <code>## Out of scope</code> when an agent might propose them again.</li>
+<li>Write every answer into <code>spec.md</code> or <code>design.md</code> right away, as behaviour and acceptance criteria, not as a question-and-answer log. Put accepted improvements in the spec, later ones in <code>backlog.md</code> at their place in the order of priority, refused ones under <code>## Out of scope</code> when an agent might propose them again.</li>
 <li>Send the analyst the answers and have it read the files again. Repeat until its verdict is <code>ready</code>. A question the user wants to leave open goes under <code>## Open questions</code> in <code>spec.md</code>, and the feature stays <code>draft</code>.</li>
 </ul>
 </li>

@@ -107,7 +107,7 @@ hover, keyboard shortcuts, Esc, animations
 9. **Analyst review.** Start `feature-analyst` with the absolute paths of `spec.md` and `design.md` (complex feature: the parent and all its sub-features in one run, so it sees the gaps between them). Then:
    - Ask the user its blocking questions, most important first, with its options and recommendation. Group only questions that don't depend on each other.
    - Show the assumptions as one list to approve or correct, and each improvement as accept / refuse / backlog.
-   - Write every answer into `spec.md` or `design.md` right away, as behaviour and acceptance criteria, not as a question-and-answer log. Put accepted improvements in the spec, later ones in `backlog.md`, refused ones under `## Out of scope` when an agent might propose them again.
+   - Write every answer into `spec.md` or `design.md` right away, as behaviour and acceptance criteria, not as a question-and-answer log. Put accepted improvements in the spec, later ones in `backlog.md` at their place in the order of priority, refused ones under `## Out of scope` when an agent might propose them again.
    - Send the analyst the answers and have it read the files again. Repeat until its verdict is `ready`. A question the user wants to leave open goes under `## Open questions` in `spec.md`, and the feature stays `draft`.
 10. Set `Status: ready` only when the analyst's verdict is `ready`, the user agrees the spec is complete, and, if a design is needed, it is linked by artboard path or its images are in.
 

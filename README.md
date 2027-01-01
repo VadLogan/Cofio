@@ -717,11 +717,12 @@ If parts of an idea can be specced and built on their own, Claude proposes a par
 
 ```text
 Add to the backlog: dark mode for reports
+Put BL-07 first
 Start BL-07
 Put "native mobile app" on the won't do list
 ```
 
-`backlog.md` has one line per idea. The "Won't do" list matters too: agents read it and stop proposing those things.
+`backlog.md` has one line per idea, in order of priority: the top one comes next. The docs page numbers them, and a click on an idea shows what is in it. The "Won't do" list matters too: agents read it and stop proposing those things.
 
 ### Example: one feature from start to finish
 

@@ -74,6 +74,10 @@ main>div{max-width:1240px}
 /* rows of features, bugs and ideas */
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:14px 0;border-top:1px solid var(--line)}
 .row>.name{flex:3 1 340px;min-width:0}.row>.name>div:first-child{font-size:16px;font-weight:600;line-height:1.35}.row>.name small:first-of-type{font-weight:400}
+.rank{flex:0 0 28px;align-self:flex-start;font:600 16px/1.35 var(--head);color:var(--soft);font-variant-numeric:tabular-nums}
+.rank+.name{flex-basis:200px}
+.go{position:relative}.go .name a::after{content:"";position:absolute;inset:0}.go:hover .name a{text-decoration:underline}.go .cmd,.go .now a{position:relative}
+.idea{flex-wrap:wrap;align-items:center}.idea>div{flex:1 1 240px}.idea>.cmd{flex:0 1 270px}
 .row>.now{flex:1 1 200px}.row>.now small{display:block}.hot{margin-left:-7px;padding:2px 7px;border-radius:5px;background:#ffe58a;color:#1c1d21}
 .bars{flex:0 0 147px;display:flex;gap:3px}.bars i{width:22px;height:7px;border-radius:3px;background:var(--rest)}
 .past{background:var(--ink)!important}.bars .you,.sw.you{background:#ffe58a;box-shadow:inset 0 0 0 1.5px #1c1d21}.bars .on{background:linear-gradient(90deg,var(--blue) var(--p),var(--blue-rest) var(--p))}
@@ -183,6 +187,8 @@ const last = ms => ms.map(m => m.date).sort().at(-1) || '', doneOn = f => last(f
 const newestBy = on => (a, b) => on(b).localeCompare(on(a)) || b.id.localeCompare(a.id), newest = newestBy(f => f.updated); // on the same day the higher number is newer
 const prs = ms => ms.map(m => `<a href="${esc(m.url)}">${ms.length > 1 || D.repos.length > 1 ? esc(m.repo) + ' ' : ''}PR ${m.pr}</a>`).join(', ');
 for (const b of D.bugs) b.group = b.status !== 'open' ? 'done' : b.merged.length ? 'turn' : 'open';
+const ideaById = Object.fromEntries(D.backlog.map(b => [b.id, b])), wont = b => /^won.?t do/i.test(b.section), started = b => b.feature || b.status !== 'idea';
+const queue = D.backlog.filter(b => !wont(b) && !started(b)); // the order of the lines in backlog.md is the priority
 for (const d of D.documents) d.title = d.name || (d.path === 'CLAUDE.md' ? 'Rules and project facts' : D.docs[d.path].title.split(':')[0]);
 
 /* ---------- text: the first sentence is the title ---------- */
@@ -231,7 +237,7 @@ function resolve(from, to) {
   for (const s of to.split('/')) { if (s === '..') p.pop(); else if (s && s !== '.') p.push(s); }
   return p.join('/');
 }
-const REF = new RegExp(String.raw`\[(${[...D.repos, 'contract', 'root'].join('|')})\]|\b(B-\d{3})\b|\b(BL-\d\d)\b|(?<![\w.#:\/-])(0\d\d)(?![\w-])`, 'g');
+const REF = new RegExp(String.raw`\[(${[...D.repos, 'contract', 'root'].join('|')})\]|\b(B-\d{3})\b|\b(BL-\d\d)\b|(?<![\w.#:\/-])(0\d\d)(?![\w-])|\b(features\/[\w\/-]*\w)`, 'g');
 function finish(el, from, self) { // links and pictures work from the page, and numbers like 034 or B-014 say what they are
   for (const a of $$('a[href]', el)) {
     const to = a.getAttribute('href');
@@ -243,13 +249,13 @@ function finish(el, from, self) { // links and pictures work from the page, and 
   const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, n => n.parentElement.closest('a,code,pre,button,small') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT), nodes = [];
   while (walk.nextNode()) nodes.push(walk.currentNode);
   for (const n of nodes) {
-    const h = esc(n.data).replace(REF, (all, repo, bug, idea, feat) => {
+    const h = esc(n.data).replace(REF, (all, repo, bug, idea, feat, folder) => {
       if (repo) return `<span class="tag">${repo}</span>`;
       if (all === self) return all;
-      const b = bugById[bug], f = featureById[feat];
+      const b = bugById[bug], f = featureById[feat] || D.features.find(x => x.folder === folder), i = ideaById[idea];
       if (b) return `<a class="ref" href="#bug/${bug}" title="${esc(bare(bugParts(b)[0]))}">${all}</a>`;
       if (f) return `<a class="ref" href="${href(f)}" title="${esc(f.title)}">${all}</a>`;
-      return idea ? `<a class="ref" href="#ideas?q=${idea}">${all}</a>` : all;
+      return i ? `<a class="ref" href="#idea/${idea}" title="${esc(bare(titleParts(i.text)[0]))}">${all}</a>` : all;
     });
     if (h !== esc(n.data)) { const s = document.createElement('span'); s.innerHTML = h; n.replaceWith(...s.childNodes); }
   }
@@ -433,10 +439,10 @@ function bugs(id) {
 
 /* ---------- ideas ---------- */
 function ideas(params) {
-  draw(`<div class="top"><h1>Ideas</h1><input class="field" id="f" type="search" placeholder="Find an idea" aria-label="Find an idea" value="${esc(params.get('q') || '')}"></div><div id="list"></div>`, 'Ideas');
+  draw(`<div class="top"><h1>Ideas</h1><input class="field" id="f" type="search" placeholder="Find an idea" aria-label="Find an idea" value="${esc(params.get('q') || '')}"></div>${queue.length ? '<p class="say" style="margin:-12px 0 32px">In order of priority: number 1 comes next. To change it, tell Claude.</p>' : ''}<div id="list"></div>`, 'Ideas');
   const list = () => {
-    const ws = words(params.get('q') || ''), seen = D.backlog.filter(b => ws.every(w => [b.id, b.text, b.source, b.section].join(' ').toLowerCase().includes(w))), wont = b => /^won.?t do/i.test(b.section), started = b => b.feature || b.status !== 'idea';
-    const row = (b, side) => { const [t, r] = titleParts(b.text); return `<li class="row"><div class="name n"><div>${inline(t)} <small>${b.id}</small></div>${r ? `<div class="soft">${inline(r)}</div>` : ''}<small>${b.repos.map(x => esc(cap(x))).join(', ')}</small></div>${side}</li>`; };
+    const ws = words(params.get('q') || ''), seen = D.backlog.filter(b => ws.every(w => [b.id, b.text, b.source, b.section].join(' ').toLowerCase().includes(w)));
+    const row = (b, side) => { const [t, r] = titleParts(b.text), n = queue.indexOf(b) + 1; return `<li class="row go">${n ? `<b class="rank" title="Priority ${n} of ${queue.length}">${n}</b>` : ''}<div class="name n"><div><a href="#idea/${b.id}">${inline(t)}</a> <small>${b.id}</small></div>${r ? `<div class="soft">${inline(r)}</div>` : ''}<small>${b.repos.map(x => esc(cap(x))).join(', ')}</small></div>${side}</li>`; };
     const open = seen.filter(b => !wont(b) && !started(b)), gone = seen.filter(b => !wont(b) && started(b)), no = seen.filter(wont), fold = (title, rows) => rows.length ? `<details ${ws.length ? 'open' : ''} style="margin-bottom:12px"><summary>${title}</summary><ul class="l">${rows.join('')}</ul></details>` : '';
     $('#list').innerHTML = [...new Set(open.map(b => b.section))].map(s => { const of = open.filter(b => b.section === s); return `<section class="block">${hd(`${esc(s)} <small>${of.length}</small>`, '<small>Copy the words to start one</small>')}<ul class="l">${of.map(b => row(b, `<div style="flex:0 1 270px">${cmd(`/feature new ${b.id}`, 'quiet')}</div>`)).join('')}</ul></section>`; }).join('')
       + fold(`Show ${count(gone.length, 'idea')} that became features or fixes`, gone.map(b => { const f = D.features.find(x => x.path === b.feature); return row(b, f ? `<div class="now n"><a href="${href(f)}">${esc(f.title)}</a><small>${esc(f.now)}</small></div>` : ''); }))
@@ -445,6 +451,39 @@ function ideas(params) {
   };
   $('#f').oninput = e => { params.set('q', e.target.value.trim()); keepUrl('ideas', params); list(); };
   list();
+}
+
+function numbered(text, n) { // the section "### 5.4 Title" of a document, with everything below it
+  const head = new RegExp(`^#{2,6} (${n.replaceAll('.', '\\.')}[.)]? .+)`); let deep = 0, title = '', body = '', fence = false;
+  for (const line of text.split('\n')) {
+    if (/^\s*(```|~~~)/.test(line)) fence = !fence;
+    const h = fence ? 0 : line.match(/^(#+) /)?.[1].length, m = h && !deep && line.match(head);
+    if (h && deep && h <= deep) break;
+    if (m) { deep = h; title = m[1]; } else if (deep) body += line + '\n';
+  }
+  return title && { title, body };
+}
+function origins(b) { // "spec 5.4, 12" is two sections of the document with "spec" in its file name, "spec" alone is all of it
+  const out = []; let d;
+  for (const p of b.source.split(/\s*,\s*/)) {
+    const [, word, n] = p.match(/^(\D*?)\s*(\d{1,2}(?:\.\d+)*)?$/) || []; // 001 is a feature
+    if (word) d = D.documents.find(x => x.path.split('/').pop().toLowerCase().split(/\W/).includes(word.toLowerCase()));
+    if (d && (word || n)) out.push({ d, s: n && numbered(D.docs[d.path].text, n) });
+  }
+  return out;
+}
+function idea(b) {
+  const [t, r] = titleParts(b.text), n = queue.indexOf(b) + 1, f = D.features.find(x => x.path === b.feature), from = origins(b), told = from.filter(x => x.s).map((x, i) => ({ ...x, id: `from-${i}` }));
+  const files = [...new Set([...from.filter(x => !x.s).map(x => x.d.path), ...Object.keys(D.docs).filter(p => p !== 'backlog.md' && new RegExp(`\\b${b.id}\\b`).test(D.docs[p].text))])];
+  const state = n ? [`Number ${n} of ${queue.length} in order of priority`, esc(b.section)] : f ? ['Became a feature', `<a href="${href(f)}">${esc(f.title)}</a>, ${esc(f.now.toLowerCase())}`] : wont(b) ? ['We won’t do this for now', 'Agents don’t propose it again'] : ['Picked up', 'It was built without a feature of its own'];
+  const about = [b.repos.length ? `For: ${b.repos.map(x => esc(cap(x))).join(', ')}` : '', b.source ? `Comes from: ${inline(b.source)}` : ''].filter(Boolean).join('<br>');
+  draw(`<a class="back" href="#ideas">All ideas</a><h1>${inline(t)} <small>${b.id}</small></h1>${r ? `<p class="say">${inline(r)}</p>` : ''}
+    <div class="slim idea">${mark(f?.group === 'done' ? 'done' : 'none')}<div><b>${state[0]}</b><br><span class="soft">${state[1]}</span></div>${n ? cmd(`/feature new ${b.id}`, 'quiet') : ''}</div>${about ? `<p class="soft" style="margin:0 0 36px">${about}</p>` : ''}
+    ${withToc(told.map(x => `<section id="${x.id}"><h2>${inline(x.s.title)}</h2><p class="small">From <a href="#${encodeURI(x.d.path)}">${esc(x.d.title)}</a></p>${md(x.s.body)}</section>`).join('')
+      + (files.length ? `<section id="files"><h2>Read more</h2><ul>${files.map(p => `<li><a href="#${encodeURI(p)}${D.docs[p].text.includes(b.id) ? `?q=${b.id}` : ''}">${esc(D.documents.find(d => d.path === p)?.title || D.docs[p].title)}</a></li>`).join('')}</ul></section>` : '')
+      + (told.length || files.length ? '' : `<p class="soft">Nothing more is written down about it yet.${n ? ' When you start it, Claude asks what is missing and writes the spec.' : ''}</p>`))}`, t);
+  for (const x of told) finish($('#' + x.id), x.d.path, b.id);
+  finish($('#main'), 'backlog.md', b.id);
 }
 
 /* ---------- documentation ---------- */
@@ -474,7 +513,7 @@ const INDEX = [
   ...D.features.flatMap(f => [{ name: f.title, kind: `Feature, ${f.now.toLowerCase()}`, text: `${f.id} ${f.branch}`, to: href(f), up: 8 }, ...Object.keys(D.docs).filter(p => p.startsWith(f.folder + '/') && /\/(spec|design|tasks)\.md$/.test(p) && !parts(f).some(x => p.startsWith(x.folder + '/')))
     .flatMap(p => secs(p).map(s => ({ name: f.title, kind: s.name || cap(p.split('/').pop().replace('.md', '')), text: s.text, to: `#${encodeURI(p)}${p.endsWith('/spec.md') && s.s ? '?s=' + s.s : '?'}` })))]),
   ...D.bugs.map(b => ({ name: bare(bugParts(b)[0]), kind: { turn: 'Bug, your turn', open: 'Bug, open', done: 'Bug, ' + b.status }[b.group], text: [b.id, b.text, b.fix, b.test].join(' '), to: '#bug/' + b.id, up: b.group === 'done' ? 4 : 10 })),
-  ...D.backlog.map(b => ({ name: bare(titleParts(b.text)[0]), kind: 'Idea', text: `${b.id} ${b.text} ${b.source}`, to: '#ideas?q=' + b.id, up: 2 })),
+  ...D.backlog.map(b => ({ name: bare(titleParts(b.text)[0]), kind: 'Idea', text: `${b.id} ${b.text} ${b.source}`, to: '#idea/' + b.id, up: 2 })),
   { name: 'How it connects', kind: 'Map', text: '', to: '#connects', up: 8 }, ...(D.map?.parts || []).map((p, i) => ({ name: p.name, kind: 'On the map', text: `${p.product} ${p.what}`, to: '#connects?v=part:' + i, up: 6 })),
   ...D.documents.flatMap(d => secs(d.path).map(s => ({ name: s.name || d.title, kind: s.name ? d.title : 'Document', text: s.text, to: '#' + encodeURI(d.path) + (s.s ? '?s=' + s.s : '?'), up: s.name ? 0 : 6 }))),
 ].map(x => ({ up: 0, ...x, low: x.name.toLowerCase(), all: `${x.name} ${x.kind} ${x.text}`.toLowerCase() }));
@@ -487,7 +526,7 @@ function search() {
   const hl = t => esc(t).replace(rx(ws), '<mark>$1</mark>');
   $('#hits').innerHTML = `<p aria-live="polite">${found.length ? count(found.length, 'result') + (found.length > 40 ? ', the best 40' : '') : 'Nothing found. Try another word.'}</p>` + found.slice(0, 40).map(x => {
     const t = x.text.replace(/[\s`*|#]+/g, ' '), p = Math.max(-1, ...ws.map(w => t.toLowerCase().indexOf(w))), inName = ws.every(w => x.low.includes(w));
-    return `<a href="${x.to.includes('?') && !x.to.startsWith('#ideas') && !x.to.startsWith('#connects') ? x.to + (x.to.endsWith('?') ? '' : '&') + 'q=' + encodeURIComponent(q) : x.to}"><span>${hl(x.name)}</span><small>${esc(x.kind)}</small>${!inName && p >= 0 ? `<small class="bit">${hl((p > 12 ? '…' : '') + t.slice(Math.max(0, p - 12), p + 60))}</small>` : ''}</a>`; }).join('');
+    return `<a href="${x.to.includes('?') && !x.to.startsWith('#connects') ? x.to + (x.to.endsWith('?') ? '' : '&') + 'q=' + encodeURIComponent(q) : x.to}"><span>${hl(x.name)}</span><small>${esc(x.kind)}</small>${!inName && p >= 0 ? `<small class="bit">${hl((p > 12 ? '…' : '') + t.slice(Math.max(0, p - 12), p + 60))}</small>` : ''}</a>`; }).join('');
 }
 $('#q').oninput = search;
 $('#q').onkeydown = e => {
@@ -520,13 +559,13 @@ function menu(page, path) {
     + shelves.filter(g => g === 'Technical' || onShelf(g).length).map(g => `<a class="g" href="#docs?g=${slug(g)}">${esc(g)}</a>` + (g === open ? (g === 'Technical' ? `<a class="d" href="#connects" ${now(page === 'connects')}>How it connects</a>` : '') + onShelf(g).map(d => `<a class="d" href="#${encodeURI(d.path)}" ${now(d.path === path)}><span>${inline(d.title)}</span></a>`).join('') : '')).join('');
 }
 function route() {
-  const [raw, qs = ''] = location.hash.slice(1).split('?'), h = decodeURI(raw), params = new URLSearchParams(qs), id = h.startsWith('bug/') && bugById[h.slice(4)] ? h.slice(4) : '';
+  const [raw, qs = ''] = location.hash.slice(1).split('?'), h = decodeURI(raw), params = new URLSearchParams(qs), id = h.startsWith('bug/') && bugById[h.slice(4)] ? h.slice(4) : '', one = h.startsWith('idea/') && ideaById[h.slice(5)];
   const f = D.docs[h] && /\/(spec|design|tasks|bugs)\.md$/.test(h) && D.features.find(x => x.folder === h.slice(0, h.lastIndexOf('/')));
-  const page = h === 'features' || f ? 'features' : h === 'bugs' || id ? 'bugs' : h === 'ideas' || h === 'backlog' || h === 'backlog.md' ? 'ideas' : h === 'docs' ? 'docs' : h === 'connects' || h === 'docs/connections.md' ? 'connects' : D.docs[h] ? 'doc' : 'overview';
+  const page = h === 'features' || f ? 'features' : h === 'bugs' || id ? 'bugs' : h === 'ideas' || h.startsWith('idea/') || h === 'backlog' || h === 'backlog.md' ? 'ideas' : h === 'docs' ? 'docs' : h === 'connects' || h === 'docs/connections.md' ? 'connects' : D.docs[h] ? 'doc' : 'overview';
   if (!(id && $('#bugs'))) scrollTo(0, 0);
   $('aside').classList.remove('open'); $('#menu').setAttribute('aria-expanded', 'false');
   if (f) feature(f, params, h.split('/').pop().replace('.md', '')); else if (page === 'features') features(params); else if (page === 'bugs') bugs(id); else if (h === 'backlog.md') doc(h, params);
-  else if (page === 'ideas') ideas(params); else if (page === 'docs') docsPage(params); else if (page === 'connects') connects(params); else if (page === 'doc') doc(h, params); else overview();
+  else if (one) idea(one); else if (page === 'ideas') ideas(params); else if (page === 'docs') docsPage(params); else if (page === 'connects') connects(params); else if (page === 'doc') doc(h, params); else overview();
   menu(page, h);
 }
 $('#brand').textContent = D.name + ' docs';

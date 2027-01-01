@@ -26,7 +26,7 @@ IGNORE = [".DS_Store", ".worktrees/", ".claude/worktrees/", ".prs/", "docs.html"
 
 BACKLOG = """# Backlog
 
-Ideas and future work. One line per item; nothing here is planned yet.
+Ideas and future work. One line per item, in order of priority: the top one comes next. Nothing here is planned yet.
 To start an item, run `/feature new` (or `/bug` for a small fix) and tick it here with a link to `features/<id>/`.
 
 Format: - [ ] BL-01 <idea> `[<repo>]` — <source>

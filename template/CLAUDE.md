@@ -13,7 +13,7 @@ Control plane for the product described in "Project facts". This folder holds re
 - Ideas go in `backlog.md`. Don't propose anything on its "Won't do (for now)" list.
 - Code: every feature gets `feature/<id>-<slug>` (the same name in each repo it touches), every bug gets `fix/B-<NNN>-<slug>`, each in its own worktree, each ending in a PR to `main` (features: after code review and QA).
 - Contract changes go first, in the order given in "Project facts".
-- Finished work is loaded on this machine and the owner is told where it is, without asking: "When it is ready" in `docs/orchestration.md`. `docs/environment.md` says how to load each part (`/env` shows it). Never run its staging or production commands; the owner does.
+- Finished work is loaded on the stage, a second copy next to the stable version, and the owner is told what to try, without asking: "Stage" in `docs/orchestration.md`. It stays in its PR until the owner has tested it; a problem they find is fixed on the same branch. `docs/environment.md` says how to load each part (`/env` shows it). Never run its staging or production commands; the owner does.
 - Merging PRs is the owner's call. Don't merge without being asked.
 
 ## Docs site

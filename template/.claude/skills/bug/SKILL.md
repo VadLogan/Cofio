@@ -46,7 +46,7 @@ If any fails, say which and offer `/feature new` instead. When unsure, look at t
 
 7. **Attachments.** Anything the user attaches (screenshots, videos, logs, crash reports) is copied into the bug's own folder in the root, `bugs/B-<NNN>-<slug>/`, whichever list the bug is in (inbox or a feature). Keep the original file names. Link the folder from the `Bug` cell with a path relative to that list (`[…](B-011-export-button/)` from the inbox, `[…](../../bugs/B-011-export-button/)` from a feature) and give its absolute path in the fix brief. No attachments, no folder.
 
-`Found` is the date plus how: `review` (code review in `/feature review`, before merge), `qa` (QA in `/feature review`, before merge), `usage` (after release), `recording` (reported with a screen recording), `backfill review` (found while reading code).
+`Found` is the date plus how: `review` (code review in `/feature review`, before merge), `qa` (QA in `/feature review`, before merge), `stage` (the owner while testing, before merge), `usage` (after release), `recording` (reported with a screen recording), `backfill review` (found while reading code).
 
 The root stays on `main`; bug lists are not on a branch.
 
@@ -74,13 +74,15 @@ Start reading here: <files you found, with the functions that matter and their t
 4. For UI bugs, attach a screenshot before and after.
 5. Commit on this branch only and open a PR to main with "B-<NNN>" in the title.
    Name the regression test in the PR description.
-6. Follow "When it is ready" in <root>/docs/orchestration.md: load the fix on this machine and start your reply with its "Ready" block.
+6. Follow "When it is ready" in <root>/docs/orchestration.md: load the stage with `python3 <root>/scripts/stage.py up B-<NNN>` and start your reply with its "Ready to test" block.
 If the fix turns out to need a contract or design change, stop and say so.
 ```
 
 The failing test comes first because it proves the bug is understood and keeps it from coming back. Where a test really isn't possible (pure layout, OS crash), the PR says why and shows the before/after screenshot instead.
 
 **Tiny fix — do it here.** For a typo, a constant or a one-line change, the user may say "fix it here". Still use a `fix/` worktree in `<repo path>`, follow its rules, run its tests, and commit there, never on `main`. Ask before pushing or opening the PR. Then follow "When it is ready" in `docs/orchestration.md`.
+
+**The owner tests it and it isn't right:** the PR stays open. Add what they saw to the row, have it fixed on the same branch (a new session at `high`, as above), and load the stage again. Don't merge before they say it's good.
 
 ## Close
 
@@ -90,7 +92,7 @@ When the PR is merged (merging is the user's call):
 3. A fixed bug never reopens a `done` feature: the feature stays `done`.
 4. If the bug shows something that holds in other projects too, or an agent should have caught it, add a proposed lesson to `~/.claude/agent-knowledge/inbox.md`.
 5. Correct `docs/environment.md` if the fix changed how a part is loaded.
-6. Remove the worktree.
+6. Follow "After the merge" in `docs/orchestration.md`: close the stage, update the stable version, load the next finished one. Then remove the worktree.
 
 ## Open bugs
 

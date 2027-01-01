@@ -412,7 +412,7 @@ function feature(f, params, file) {
 }
 
 /* ---------- bugs ---------- */
-const foundSay = b => `${day(b.found)}${{ review: ', in code review', qa: ', in the test', usage: ', while using the app', recording: ', in a screen recording' }[b.how.toLowerCase()] ?? (b.how ? ', ' + esc(b.how) : '')}`;
+const foundSay = b => `${day(b.found)}${{ review: ', in code review', qa: ', in the test', stage: ', on the stage', usage: ', while using the app', recording: ', in a screen recording' }[b.how.toLowerCase()] ?? (b.how ? ', ' + esc(b.how) : '')}`;
 let bugWord = '', bugPick = '';
 function bugs(id) {
   if (!$('#bugs')) draw(`<div class="top"><h1>Bugs</h1><input class="field" id="f" type="search" placeholder="Find a bug" aria-label="Find a bug" value="${esc(bugWord)}"></div><div class="bugs" id="bugs"><div></div><article></article></div>`, 'Bugs');

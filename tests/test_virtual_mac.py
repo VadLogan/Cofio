@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Check `virtual-mac.py` with stand-ins for Tart, in a throwaway home folder. Run: python3 tests/test_virtual_mac.py
-Nothing is downloaded and no virtual Mac starts."""
+Nothing is downloaded and no virtual Mac starts. `test_virtual_mac.py real` uses the one this Mac has, for about a minute."""
 import json, os, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent.parent / "template/scripts/virtual-mac.py"
@@ -77,6 +78,7 @@ def new_box(tmp, name, answer=None):
     program(box / "bin/curl", '#!/bin/sh\necho "curl $*" >> "$BOX/calls.log"\nfor file; do [ "$last" = -o ] && echo "not the real one" > "$file"; last="$file"; done\n')
     program(box / "guest/screencapture", SCREENCAPTURE)
     program(box / "guest/killall", "#!/bin/sh\n")
+    program(box / "guest/osascript", '#!/bin/sh\nwhile [ "$1" != -e ]; do shift; done\nshift 2\necho "hands $*" >> "$BOX/calls.log"\n')  # or a test would click on the real screen
     program(box / "guest/sudo", '#!/bin/sh\n[ "$*" = "/sbin/shutdown -h now" ] && rm "$VM/running"\n')
     if answer:
         mac(box, "answer", answer)
@@ -138,11 +140,165 @@ def test_another_computer(tmp):
     assert changed(box) == []
 
 
+# Setup, test runs and removal
+
+def ready(tmp, name):
+    box = new_box(tmp, name, "virtual")
+    mac(box, "setup")
+    return box
+
+
+def vms(box):
+    return {v.name for v in (box / "vms").iterdir() if not v.name.startswith("ghcr.io")}
+
+
+def test_setup_is_whole_or_absent(tmp):
+    box = new_box(tmp, "setup", "virtual")
+    (box / "broken-download").touch()
+    assert "run setup again" in mac(box, "setup", ok=False)
+    assert "set it up first" in mac(box, "start", "012", ok=False)
+    (box / "broken-download").unlink()
+    (box / "never-answers").touch()  # downloaded, but it doesn't start
+    assert "run setup again" in mac(box, "setup", ok=False)
+    assert vms(box) == set()
+    (box / "never-answers").unlink()
+    assert "Downloading" not in mac(box, "setup", free=20)  # the download is there already, so its space isn't needed again
+    assert vms(box) == {"agents-base"}
+    assert "set up" in mac(box, "status") and "Not set up" not in mac(box, "status")
+    before = changed(box)
+    assert "already" in mac(box, "setup") and changed(box) == before
+
+
+def test_setup_settles_the_picture_question(tmp):
+    box = ready(tmp, "question")
+    plist = box / "vms/agents-base/home/Library/Group Containers/group.com.apple.replayd/ScreenCaptureApprovals.plist"
+    assert "2100-01-31" in subprocess.run(["plutil", "-p", str(plist)], capture_output=True, text=True).stdout
+
+
+def test_setup_needs_the_password_step(tmp):
+    box = new_box(tmp, "password", "virtual")
+    (box / "bin/softnet").chmod(0o755)
+    out = mac(box, "setup", ok=False)
+    assert f"sudo chown root:wheel {box}/bin/softnet && sudo chmod 4755 {box}/bin/softnet" in out, out
+    assert changed(box) == []  # before the long download, so the owner isn't called back after it
+
+
+def test_setup_refuses_other_programs(tmp):
+    box = new_box(tmp, "checksum", "virtual")
+    (box / "bin/tart").unlink()
+    assert "not the file its makers published" in mac(box, "setup", ok=False)
+    assert [c.split()[0] for c in changed(box)] == ["curl"]
+    assert not list((box / ".local/share/virtual-mac").glob("tart*"))
+
+
+def test_a_run(tmp):
+    box = ready(tmp, "run")
+    mac(box, "start", "012")
+    line = [c for c in changed(box) if c.startswith("tart run")][-1]
+    for flag in ("--no-graphics", "--no-audio", "--no-clipboard", "--net-softnet", "--net-softnet-block=@host", "--net-softnet-allow=out proto udp @host port 53"):
+        assert flag in line, line
+    assert "--dir" not in line and line.endswith("agents-run")
+    assert "012" in mac(box, "status")
+    assert "012" in mac(box, "start", "013", ok=False)  # says who is testing
+    assert "012" in mac(box, "stop", "013", ok=False)   # and nobody else ends it
+
+    app = box / "My App.app/Contents/MacOS/My App"
+    program(app, "one")
+    program(app.with_name("old helper"), "")
+    mac(box, "push", str(box / "My App.app"))
+    app.with_name("old helper").unlink()
+    app.write_text("two")
+    assert "~/Apps/My App.app" in mac(box, "push", str(box / "My App.app") + "/")
+    there = box / "vms/agents-run/home/Apps/My App.app/Contents/MacOS"
+    assert [p.name for p in there.iterdir()] == ["My App"] and (there / "My App").read_text() == "two"  # the new build, nothing left of the old one
+    assert os.access(there / "My App", os.X_OK)
+
+    assert "two" in mac(box, "run", "cat ~/Apps/'My App.app'/Contents/MacOS/*")
+    assert "went wrong" in mac(box, "run", "echo went wrong >&2; exit 3", ok=False)
+    mac(box, "click", "150", "350")
+    mac(box, "type", "two words")
+    assert "emoji" in mac(box, "type", "done 😀", ok=False)
+    assert [c for c in changed(box) if c.startswith("hands")] == ["hands click 150 350", "hands type two words"]
+    mac(box, "shot", str(box / "a.png"))
+    assert (box / "a.png").read_bytes().startswith(b"\x89PNG")
+    mac(box, "stop", "012")
+    assert vms(box) == {"agents-base"} and "012" not in mac(box, "status")
+    assert not (box / "vms/agents-base/home/Apps").exists()  # the saved one stays clean
+
+
+def test_leftover(tmp):  # the Mac restarted during a test
+    box = ready(tmp, "leftover")
+    mac(box, "start", "012")
+    (box / "vms/agents-run/running").unlink()
+    mac(box, "start", "013")
+    assert "013" in mac(box, "status")
+    mac(box, "stop", "013")
+    assert vms(box) == {"agents-base"}
+
+
+def test_refusals(tmp):
+    box = ready(tmp, "refusals")
+    assert "clear 6 GB" in mac(box, "start", "012", free=4, ok=False)
+    for command in (["shot", str(box / "a.png")], ["push", str(box / "bin")], ["run", "true"], ["click", "1", "2"], ["type", "a"]):
+        assert "not running" in mac(box, *command, ok=False)
+    assert "not running" in mac(box, "stop", "012")
+    mac(box, "start", "012")
+    assert "no such file" in mac(box, "push", str(box / "missing.app"), ok=False)
+    (box / "blank").touch()
+    assert "empty picture" in mac(box, "shot", str(box / "a.png"), ok=False)
+    assert not (box / "a.png").exists()
+    assert "012" in mac(box, "remove", ok=False)
+    mac(box, "stop", "012")
+    mac(box, "answer", "screen")  # they changed their mind: the virtual Mac isn't used against their word
+    assert "their own screen" in mac(box, "start", "012", ok=False)
+
+
+def test_a_broken_start(tmp):
+    box = ready(tmp, "broken")
+    (box / "never-answers").touch()
+    out = mac(box, "start", "012", ok=False)
+    assert "didn't start" in out and "Don't test on the owner's screen instead" in out, out
+    assert vms(box) == {"agents-base"}
+
+
+def test_remove(tmp):
+    box = ready(tmp, "remove")
+    (box / ".claude/cofio.json").write_text('{"other": 1, "tests": "virtual"}')
+    (box / "vms/somebody-elses").mkdir()
+    assert "GB" in mac(box, "remove")
+    assert [v.name for v in (box / "vms").iterdir()] == ["somebody-elses"]  # the downloaded image went too
+    assert "no answer yet" in mac(box, "status")
+    assert json.loads((box / ".claude/cofio.json").read_text()) == {"other": 1}
+    assert not (box / ".local/share/virtual-mac").exists()
+
+
+def real():
+    """What the stand-ins can't show: windows, the keyboard, pictures and the network of a real one."""
+    def run(*args):
+        return subprocess.run([sys.executable, str(SCRIPT), *args], check=True, capture_output=True, text=True).stdout.strip()
+    with tempfile.TemporaryDirectory() as tmp:
+        run("start", "test")
+        try:
+            run("run", "open -a Terminal; sleep 4")
+            run("type", "echo 'Über 3 €, ґ' > ~/typed.txt\n")
+            assert run("run", "sleep 1; cat ~/typed.txt") == "Über 3 €, ґ"
+            run("click", "30", "30")  # the Apple menu
+            run("shot", f"{tmp}/a.png")
+            assert Path(tmp, "a.png").stat().st_size > 100_000
+            assert run("run", "curl -s -m 9 -o /dev/null -w '%{http_code}' https://example.com") == "200"
+            gateway = "$(route -n get default | awk '/gateway/{print $2}')"
+            assert run("run", f"for port in 22 5000 7000; do nc -z -G 2 {gateway} $port && echo reached; done; true") == ""
+        finally:
+            run("stop", "test")
+
+
 if __name__ == "__main__":
     if sys.platform != "darwin":
         sys.exit(print("skipped: a virtual Mac needs a Mac"))
+    if sys.argv[1:] == ["real"]:
+        sys.exit(print(real() or "ok"))
     with tempfile.TemporaryDirectory() as tmp:
-        for name, test in list(globals().items()):
-            if name.startswith("test_") and (len(sys.argv) < 2 or name in sys.argv[1:]):
-                test(tmp)
+        tests = [test for name, test in globals().items() if name.startswith("test_") and (len(sys.argv) < 2 or name in sys.argv[1:])]
+        with ThreadPoolExecutor(4) as pool:  # each has its own box
+            list(pool.map(lambda test: test(tmp), tests))
     print("ok")

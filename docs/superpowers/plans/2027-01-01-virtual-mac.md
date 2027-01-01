@@ -52,7 +52,7 @@ All of it worked. What was seen is under "Proven" in the spec. What the next tas
 
 **Interfaces:**
 - Produces: `class Stop(Exception)`; `read_answer() -> Optional[str]` (`"virtual"`, `"screen"` or `None`); `free_gb() -> int` (`VIRTUAL_MAC_FREE_GB` wins, for tests); `to_clear(need: int) -> int` = `max(0, need + LEAVE - free_gb())`; `tart(*args) -> subprocess.CompletedProcess`; `setup() -> None`.
-- The answer is the key `tests` in `~/.claude/app-workflow.json`.
+- The answer is the key `tests` in `~/.claude/cofio.json`.
 
 - [ ] **Step 1: Write the failing tests.** `box` is a temporary home with fake `tart`, `softnet` and `curl` first in `PATH`; all append their arguments to `calls.log`. `mac(box, *args, free=100, ok=True)` runs the script with that `HOME` and returns its output. `changed(box)` is the log without `tart list`.
 

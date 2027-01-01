@@ -49,7 +49,7 @@ Asked once per Mac, not per project: every project uses the same virtual Mac. `/
 - **On this Mac:** counts as permission for the developer and for QA (`Live app: allowed`), so QA doesn't ask for every run. The agent says so in one line before it starts. "Safety" in Project facts still wins.
 - **Changing the answer:** the owner says "use the virtual Mac", "test on my screen" or "remove the virtual Mac".
 
-The answer is in `~/.claude/app-workflow.json`, outside every project, because it belongs to this Mac and not to the code.
+The answer is in `~/.claude/cofio.json`, outside every project, because it belongs to this Mac and not to the code.
 
 ## How separate it is
 
@@ -78,6 +78,7 @@ The answer is in `~/.claude/app-workflow.json`, outside every project, because i
 | `setup` | Only after the answer `virtual` and with enough space: downloads Tart and the image, settles the question about pictures, keeps the result |
 | `start <id>` / `stop <id>` | A fresh copy without a window for that feature or fix / deletes that copy |
 | `push <path>`, `run <command>`, `shot <file>` | Copies the app in, runs a command there, brings a picture back |
+| `click <x> <y>`, `type <text>` | The mouse, in pixels of that picture, and the keyboard |
 | `remove` | Deletes the virtual Mac and says how much space came back |
 
 - `setup` refuses if less than 10 GB would stay free, because macOS gets slow and unreliable on a full disk.
@@ -108,11 +109,13 @@ Tried by hand on 2027-01-01 with a real Mac app and its sample data, on an M2 Pr
 | --- | --- |
 | Does it stay out of sight? | Yes. No window and no Dock icon, and the program in front on the owner's Mac stayed the same. Sound is switched off, nobody listened for it |
 | Does an app work in it? | Yes. Copied in whole, opened, pictured, clicked, and the second picture shows the result. A name with spaces is fine |
-| How fast? | A copy is made in 0.1 s and answers within 6 s. Copying the small app in, opening it, two pictures and a click: 9 s |
+| How fast? | About 30 s from `start` until it answers, 5 s to stop. Copying the small app in, opening it, two pictures and a click: 9 s |
 | Does the permission stay? | Yes. Once settled in the saved one, a fresh copy asked nothing. macOS keeps the date of its next question in a file there, and the script sets it far ahead |
 | What can it reach? | With the final setting: the internet. Not the home router, not two services of this Mac, not the clipboard, no shared folder. Without protection it reached the router and both services |
 | How much space? | 34 GB to download, about 40 GB on the disk, 3 GB more during a short test, given back when the copy is deleted |
 
 Everything goes through `tart exec`, so SSH isn't needed. Clicks use what macOS has (`osascript`), so nothing is installed in the image.
 
-**Not tried:** typing text, sound and the microphone, an app that controls other apps, an app signed with a certificate, a browser with an extension, macOS 26, two agents waiting for each other, and a test that runs for hours.
+Typing works too, umlauts and Cyrillic included, but no emoji (tried with the finished script).
+
+**Not tried:** sound and the microphone, an app that controls other apps, an app signed with a certificate, a browser with an extension, macOS 26, two agents waiting for each other, and a test that runs for hours.

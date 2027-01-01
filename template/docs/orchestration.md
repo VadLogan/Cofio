@@ -26,6 +26,7 @@ features/
     spec.md                 goal, what it connects to, acceptance criteria, status
     design.md               optional: design source, screens, states, behaviour
     design/*.png            optional: exported screens, only for non-claude.ai designs
+    screens/*.png           pictures of the finished screens, see "Pictures"
     tasks.md                tasks split by repo, in merge order, and how to test the result
     bugs.md                 every bug found in this feature, open and fixed
   <id>-<slug>/              parent of a complex feature (see "Complex features")
@@ -80,6 +81,7 @@ Setup never overwrites a file that exists.
 | Requirements with a numbered section per feature, `backlog.md` in build order | `/discover`, with your answers | at the start, for a new part, or when a design changed |
 | `features/<id>-<slug>/spec.md` | `/feature new`, with your answers | first; the status in it changes until `done` |
 | `features/<id>-<slug>/design.md`, `design/*.png` | `/feature new` | only if the feature needs a design |
+| `features/<id>-<slug>/screens/*.png` | `/feature review`, from QA | when QA passed a feature that adds or changes a screen |
 | `features/<id>-<slug>/tasks.md` | `/feature plan`, then `dispatch` and `review` | tasks, where to start reading, check results, how to test it |
 | `features/<id>-<slug>/bugs.md` | `/feature new`, `/feature review`, `/bug` | empty at first, then every bug found in the feature |
 | `bugs/B-<NNN>-<slug>/` | `/bug` | only if you attach something |
@@ -158,6 +160,16 @@ Used when a feature changes UI. What counts is in Project facts.
 - `design/*.png`: exported key screens, only for sources a sub-agent can't open (Figma and others). The link stays the source of truth.
 - A feature that needs a design stays `draft` until its artboards are listed or its images are in.
 - Text output (a command, a skill) goes in `design.md` as a text example.
+
+### Pictures
+
+`features/<id>-<slug>/screens/` shows what was really built. The docs page puts these pictures on the feature and on its app, so the owner sees how the product looks without starting it.
+
+- One picture per screen that the feature adds or changes, in its usual state, as QA saw it on the commit that passed. Not one per state: those are in the design.
+- Name: `<repo>-<screen>.png`, such as `app-report-list.png`. The same screen keeps its name in every feature: the app then shows only the newest one.
+- Only invented data: no real names, messages, accounts or keys. "Safety" in Project facts also counts for taking them.
+- `/feature review` copies them from QA's report when QA passes. A feature without a screen has no folder.
+- The owner asks for pictures of a feature or an app that has none: start it with sample data as "How QA tests" in Project facts says, take them from what is on `main`, and put them in the newest finished feature that changed the screen.
 
 ### `tasks.md`
 
@@ -597,6 +609,7 @@ If the owner says "merge" while such a row is open, name it and don't merge. The
 - A part is something that runs or keeps data on its own, not a folder or a class. Up to about 15 parts stay readable.
 - `Place`: where it runs. Empty means somebody else runs it, such as a payment provider.
 - `Product` is its real name ("Amazon SQS", "SQLite"), `Code` the repo tag or folder.
+- The Features page explains each app from this file and from `Owns` in Project facts: `Owns` is the whole job of the repo, `What it does` is what works today. A repo with one part that runs gets the name of that part, others keep their tag.
 - `From` is the side that starts the conversation.
 - `What happens`: the two to five things a user does most, with the connections each step uses.
 - `Kind`: website, extension, desktop app, phone app, command line, chat bot, entry point, service, function, timer, AI model, database, cache, search, files, queue, sign-in, payments, messages, other.

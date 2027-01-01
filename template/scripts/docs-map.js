@@ -265,6 +265,6 @@ function show(el, d, view, changed) {
   let now = paint(el, d, view);
   el.onclick = e => { const v = e.target.closest('[data-view]')?.dataset.view; if (v) changed(now = paint(el, d, v === now ? 'all' : v)); };
 }
-return { layout, show, pic, SHAPE, TOP };
+return { layout, show, pic, SHAPE, TOP, picOf: (p, w) => pic(shapeOf(p), w), runs: p => ['app', 'service'].includes(kindOf(p)[0]) };
 })();
 if (typeof module !== 'undefined') module.exports = DocsMap;

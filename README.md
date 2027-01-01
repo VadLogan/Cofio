@@ -336,6 +336,7 @@ my-app/
     012-export-report/
       spec.md            goal, what it connects to, acceptance criteria, status
       design.md          screens and states, only if it needs a design
+      screens/           pictures of the finished screens
       tasks.md           who does what, in which order, check results, how to test it
       bugs.md            every bug of this feature, open and fixed
   bugs/bugs.md           bugs that belong to no feature
@@ -417,6 +418,7 @@ A file that already exists is never overwritten.
 | `docs/requirements.md`, `backlog.md` | `/discover`, from your answers | At the start, for a new part, or when a design changed |
 | `spec.md` | `/feature new`, from your answers | First in a feature. Its status changes until `done` |
 | `design.md`, `design/*.png` | `/feature new` | Only if the feature needs a design |
+| `screens/*.png` | `/feature review` | When QA passed a feature with a new or changed screen. The docs page shows them |
 | `tasks.md` | `/feature plan` | Tasks, where to start reading, later the check results and the test guide |
 | `bugs.md` | Review, QA and `/bug` | Empty at first, then every bug of the feature |
 | `bugs/B-017-export-button/` | `/bug` | Only if you attach something |
@@ -894,6 +896,8 @@ Your own documents keep their place and format. For code that existed before, as
 
 The same files become a page with what waits for you, every feature, bug, idea and document, and **How it connects**: a map of your apps, services, databases and the services others run. Choose a part to see what it talks to, or follow what happens step by step.
 
+With several apps, **Features** starts with what each one is: its job, what works today, what comes next, and how the apps work together. Choose an app to see what is under its hood, how it looks and everything still to come. The job is the `Owns` column in Project facts, the rest comes from the map, the backlog and the pictures that QA saves.
+
 **Terminal:**
 
 ```bash
@@ -1283,6 +1287,7 @@ As of 1 January 2027:
 - A workflow made for one task, and a step with an agent of your own, follow from how the files work. Nobody has tried them on a real task yet.
 - `/discover` is new in 1.6.0. On a real project with a finished design, the analyst found every conflict that was known before and two that weren't, and changed nothing. Asking an owner the questions and saving the answers hasn't been seen in a full run.
 - `/env`, the environment guide and the automatic rebuild are new in 1.2.0. The rebuild script was tried on a small Mac app made for the test, not yet on iOS, Android or a real project.
+- The explanation of each app on the docs page is new in 1.10.0. It was tested on an invented project and looked at with the files of a real one. No QA run has saved pictures yet.
 - Goals, "Connects to" and the test guide are new in 1.8.0. The docs page was tested with them on an invented project; no real feature has gone through them yet.
 - The stage is new in 1.7.0. It was tested with small servers, Mac apps and an extension made for the test, not yet on a real project. Mac apps and extensions need a Mac.
 - In a small test, the reviewer found a known type of problem in 3 of 3 runs with packs and 0 of 2 without. That is a good sign, not proof.

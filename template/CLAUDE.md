@@ -19,7 +19,7 @@ Control plane for the product described in "Project facts". This folder holds re
 
 ## Docs site
 
-- `python3 scripts/docs-site.py && open docs.html`: one page with what waits for the owner, features, bugs, ideas, documents and the map of the system. Rerun after docs change; `docs.html` is gitignored.
+- `python3 scripts/docs-site.py && open docs.html`: one page with what waits for the owner, what each app is and how the apps work together, features, bugs, ideas, documents and the map of the system. Rerun after docs change; `docs.html` is gitignored.
 - `python3 scripts/docs-site.py --status`: every feature and idea by state (planned, in progress, done), as text.
 - `docs/connections.md` is the map: which apps, services and databases there are and what talks to what. A change that adds, removes or reconnects one updates it ("Map of the system" in `docs/orchestration.md`).
 

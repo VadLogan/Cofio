@@ -64,7 +64,7 @@ main>div{max-width:1240px}
 .seg{display:flex;flex-wrap:wrap;gap:2px;padding:4px;border-radius:12px;background:var(--track)}
 .seg button{min-height:44px;padding:0 16px;border:0;border-radius:9px;background:none;font-size:14.5px;white-space:nowrap}.seg button:hover{background:var(--over)}.seg button[aria-pressed=true]{background:var(--seg)}
 .btn{min-height:44px;padding:0 14px;border:1px solid var(--edge);border-radius:8px;background:var(--page)}
-.cmd span{overflow-wrap:break-word}.cmd.quiet span{white-space:nowrap}
+.cmd span{overflow-wrap:break-word}.cmd.quiet:not(.wide) span{white-space:nowrap}
 .cmd{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:44px;padding:8px 14px;border:0;border-radius:8px;background:var(--cmd);color:var(--cmd-text);font:14px/1.35 var(--mono);text-align:left}
 .cmd i{min-width:48px;font:600 13px/1.35 var(--body);color:var(--cmd-copy);text-align:right}
 .cmd.quiet{background:none;border:1px solid var(--edge);color:var(--ink)}.cmd.quiet i{color:var(--blue)}
@@ -84,8 +84,16 @@ main>div{max-width:1240px}
 .grouph{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 24px;margin-bottom:12px;font-size:14px;color:var(--soft)}.grouph h2{flex:3 1 340px;color:var(--ink)}.grouph div{flex:0 0 147px;display:flex;justify-content:space-between}.grouph p{flex:1 1 200px;margin:0}
 .block{margin-bottom:44px}
 .apps+.apps{margin-top:28px}.apps h3{margin-bottom:8px}.apps h3 small{font-weight:500;font-size:1em}
-.list{max-width:740px}.list li{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 0;border-top:1px solid var(--line)}.list .icon{margin:0}.list a{flex:1}
+.list{max-width:740px}.list li{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:10px 0;border-top:1px solid var(--line)}.list .icon{margin:3px 0 0}.list li>div{flex:1;min-width:0}.list li>div small{display:block}.list li>small{flex:none}
 details>summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--edge);border-radius:8px;list-style:none}details>summary::-webkit-details-marker{display:none}details[open]>summary{margin-bottom:14px}
+
+/* the apps: what each one is, and how they work together */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;margin-bottom:44px}
+.card{display:flex;flex-direction:column;gap:14px;padding:22px 24px 14px;border:1px solid var(--line);border-radius:16px}.card p{margin:0}.card header{display:flex;align-items:center;gap:12px}.card .shot{display:block;height:180px;border:1px solid var(--line);border-radius:10px;background:var(--mist);overflow:hidden}.card .shot img{width:100%;height:100%;object-fit:contain}
+.card h3{font-size:15px;margin-bottom:4px}.card .l a{display:block;padding:7px 0;border-top:1px solid var(--line)}.card>a:last-child{display:flex;align-items:center;min-height:44px;margin-top:auto}
+.made-of li{display:flex;align-items:flex-start;gap:14px;padding:12px 0;border-top:1px solid var(--line)}.made-of li>div{flex:1;min-width:0}.made-of b{font-weight:600}.made-of small{display:block}.made-of .pic{margin-top:-2px}
+.about{margin:-12px 0 48px}.about>dl{max-width:740px;font-size:16px}.about h2{margin-bottom:10px}.about .side{margin-top:32px}.about section+section{margin-top:36px}
+.ties details{margin-top:14px}.ties ol{margin:0 0 20px;padding-left:22px;max-width:740px}.ties ol li{margin-bottom:6px}
 
 /* your turn */
 .turn{margin-bottom:48px;padding:24px 28px 10px;border-radius:16px;background:var(--turn)}.turn small,.turn .hd{color:var(--turn-soft)}.turn h2{color:var(--ink)}
@@ -189,6 +197,12 @@ const prs = ms => ms.map(m => `<a href="${esc(m.url)}">${ms.length > 1 || D.repo
 for (const b of D.bugs) b.group = b.status !== 'open' ? 'done' : b.merged.length ? 'turn' : 'open';
 const ideaById = Object.fromEntries(D.backlog.map(b => [b.id, b])), wont = b => /^won.?t do/i.test(b.section), started = b => b.feature || b.status !== 'idea';
 const queue = D.backlog.filter(b => !wont(b) && !started(b)); // the order of the lines in backlog.md is the priority
+// an app has the name of its part on the map; with several parts that run, or none, only its tag is sure
+const inside = r => (D.map?.parts || []).filter(p => p.code === r);
+const mainPart = r => { const runs = inside(r).filter(DocsMap.runs); return runs.length === 1 ? runs[0] : null; }, appName = r => mainPart(r)?.name || cap(r);
+const jobOf = r => { const own = D.owns[r] || '', name = appName(r) + ':'; return cap(own.toLowerCase().startsWith(name.toLowerCase()) ? own.slice(name.length).trim() : own); };
+const madeIn = (r, list = D.features) => list.filter(f => f.repos.includes(r)), toCome = r => queue.filter(b => b.repos.includes(r));
+const appsKnown = D.repos.filter(r => madeIn(r).length || toCome(r).length);
 for (const d of D.documents) d.title = d.name || (d.path === 'CLAUDE.md' ? 'Rules and project facts' : D.docs[d.path].title.split(':')[0]);
 
 /* ---------- text: the first sentence is the title ---------- */
@@ -283,6 +297,24 @@ const hd = (title, side = '') => `<div class="hd"><h2>${title}</h2>${side}</div>
 const draw = (html, title) => { $('#main').innerHTML = `<div>${html}</div>`; document.title = title ? `${bare(title)} | ${D.name}` : `${D.name} docs`; };
 const nothing = t => `<p class="say" aria-live="polite">${t}</p>`;
 
+/* ---------- pictures: screens/ holds the finished screens, design.md what was planned ---------- */
+const figures = shots => `<div class="shots">${shots.map(({ src, say }) => `<figure><a href="${encodeURI(src)}"><img src="${encodeURI(src)}" alt="${esc(bare(say))}" loading="lazy"></a><figcaption>${inline(say)}</figcaption></figure>`).join('')}</div>`;
+const screensOf = f => f.screens.map(name => { // app-report-list.png is the report list of the repo "app"
+  const app = D.repos.find(r => name.startsWith(r + '-')) || (f.repos.length === 1 ? f.repos[0] : ''), say = name.replace(/\.\w+$/, '');
+  return { name, app, src: `${f.folder}/screens/${name}`, say: cap((app && say.startsWith(app + '-') ? say.slice(app.length + 1) : say).replace(/[-_]+/g, ' ')) };
+});
+const designOf = f => {
+  const t = D.docs[f.folder + '/design.md']?.text || '';
+  return { shots: [...t.matchAll(/^- `?(design\/[^\s`]+\.(?:png|jpe?g|gif|webp))`?\s*(?:[—–:-]\s*)?(.*)$/gm)].map(([, src, say]) => ({ src: `${f.folder}/${src}`, say })), source: t.match(/^Source:.*?(https?:\/\/[^\s)>]+)/m)?.[1] };
+};
+const appScreens = r => { // how the app looks today: of each screen the picture from the newest finished feature
+  const seen = new Set();
+  return madeIn(r).filter(f => ['done', 'merged'].includes(f.state)).sort(newestBy(doneOn)).flatMap(screensOf).filter(s => s.app === r && !seen.has(s.name) && seen.add(s.name));
+};
+const askPictures = of => `<p class="soft" style="margin:6px 0 12px">There is no picture of the finished screens yet. Claude can add them:</p><div style="max-width:420px">${cmd(`Add pictures of ${of}, as docs/orchestration.md says under "Pictures"`, 'quiet wide')}</div>`;
+const designLink = url => `<p style="margin:16px 0 0"><a href="${esc(url)}">Open the design</a></p>`;
+const DRAW_MAP = 'Write docs/connections.md, as docs/orchestration.md says under "Map of the system"';
+
 /* ---------- overview ---------- */
 const SHELF = { Product: `What ${D.name} must do and how it should look`, Technical: 'How the parts work and talk to each other', 'Running it': 'How to load each part and send out a version', 'How we work': 'How an idea becomes a merged feature, and who does what' };
 const shelves = [...new Set([...D.groups, ...D.documents.map(d => d.group)])], onShelf = g => D.documents.filter(d => d.group === g);
@@ -304,26 +336,54 @@ function overview() {
 }
 
 /* ---------- features ---------- */
+const codeOf = name => D.map.parts.find(p => p.name === name)?.code, partLink = name => `<a href="#connects?v=part:${D.map.parts.findIndex(p => p.name === name)}">${esc(name)}</a>`;
+const jobAndToday = r => { const rows = [['Its job', jobOf(r)], ['Today', mainPart(r)?.what]].filter(x => x[1]); return rows.length ? `<dl>${rows.map(([t, say]) => `<dt>${t}</dt><dd>${inline(say)}</dd>`).join('')}</dl>` : ''; };
+function appCard(r) {
+  const fs = madeIn(r), next = toCome(r), shot = appScreens(r)[0], icon = mainPart(r), all = `#features?app=${r}`;
+  const counts = [['done', 'done'], ['turn', 'waiting for you'], ['built', 'being built'], ['planned', 'planned']].map(([g, say]) => [inGroup(g, fs).length, say]).concat([[next.length, `${next.length === 1 ? 'idea' : 'ideas'} to come`]]).filter(([n]) => n).map(([n, say]) => `${n} ${say}`);
+  return `<article class="card"><header>${icon ? DocsMap.picOf(icon, 44) : ''}<h2 class="n"><a href="${all}">${esc(appName(r))}</a></h2></header>${jobAndToday(r)}${shot ? `<a class="shot" href="${all}"><img src="${encodeURI(shot.src)}" alt="${esc(shot.say)}" loading="lazy"></a>` : ''}
+    <p class="soft">${cap(counts.join(', '))}</p>${next.length ? `<div><h3>Comes next</h3><div class="l n">${next.slice(0, 3).map(b => `<a href="#idea/${b.id}">${inline(titleParts(b.text)[0])}</a>`).join('')}</div></div>` : ''}<a href="${all}">What it is, how it looks and what is to come</a></article>`;
+}
+function together() { // what goes over the lines between two apps, and what happens step by step
+  if (!D.map) return `<section class="block ties">${hd('How they work together')}<p class="soft" style="margin:0 0 12px">Nobody has written that down yet. Claude can, from the code:</p><div style="max-width:420px">${cmd(DRAW_MAP, 'quiet wide')}</div></section>`;
+  const between = new Set(D.map.lines.filter(l => { const a = codeOf(l.from), b = codeOf(l.to); return a !== b && D.repos.includes(a) && D.repos.includes(b); }));
+  const flows = D.map.flows.map((f, i) => ({ ...f, i })).filter(f => f.steps.some(s => s.lines.some(i => between.has(D.map.lines[i]))));
+  return `<section class="block ties">${hd('How they work together', '<a href="#connects">See the whole map</a>')}${between.size ? `<ul class="l made-of">${[...between].map(l => `<li><div><b>${esc(l.from)} → ${esc(l.to)}</b><div>${inline(cap(l.say))}</div><small>${esc(l.how)}</small></div></li>`).join('')}</ul>` : '<p class="soft" style="margin:0">Nothing connects them yet.</p>'}
+    ${flows.map((f, n) => `<details ${n ? '' : 'open'}><summary>${esc(f.title)}, step by step</summary><ol>${f.steps.map(s => `<li>${inline(s.text)}</li>`).join('')}</ol><a href="#connects?v=flow:${f.i}">Follow it on the map</a></details>`).join('')}</section>`;
+}
+function aboutApp(r) {
+  const all = inside(r), names = new Set(all.map(p => p.name)), own = all.filter(p => p !== mainPart(r)), shots = appScreens(r), designs = [...new Set(madeIn(r).map(f => designOf(f).source).filter(Boolean))];
+  const talks = (D.map?.lines || []).filter(l => names.has(l.from) !== names.has(l.to)).map(l => names.has(l.from) ? { ...l, other: l.to, way: 'To' } : { ...l, other: l.from, way: 'From' });
+  const visible = shots.length || designs.length || all.some(p => ['website', 'extension', 'desktop app', 'phone app'].includes(p.kind)); // a server has no looks
+  const parts = own.length ? `<section><h2>What is under the hood</h2><ul class="l made-of n">${own.map(p => `<li>${DocsMap.picOf(p, 36)}<div><b>${partLink(p.name)}</b><div>${inline(p.what)}</div><small>${esc(p.product)}</small></div></li>`).join('')}</ul></section>` : '';
+  const works = talks.length ? `<section><h2>What it works with</h2><ul class="l made-of n">${talks.map(t => `<li>${DocsMap.picOf(D.map.parts.find(p => p.name === t.other), 36)}<div><b>${t.way} ${partLink(t.other)}</b><div>${inline(cap(t.say))}</div><small>${esc(t.how)}</small></div></li>`).join('')}</ul></section>` : '';
+  return `<div class="about">${jobAndToday(r)}<div class="side half"><div>${parts}${works}${all.length ? '' : `<section><h2>What is under the hood</h2><p class="soft" style="margin:6px 0 12px">Nobody has written that down yet. Claude can, from the code:</p><div style="max-width:420px">${cmd(DRAW_MAP, 'quiet wide')}</div></section>`}</div>
+    ${visible ? `<section><h2>How it looks</h2>${shots.length ? figures(shots.slice(0, 4)) : askPictures(`the ${appName(r)}`)}${designs.map(designLink).join('')}</section>` : ''}</div></div>`;
+}
 const keepUrl = (page, params) => { for (const [k, v] of [...params]) if (!v) params.delete(k); history.replaceState(null, '', `#${page}${params.size ? '?' + params : ''}`); };
 function features(params) {
-  const apps = D.repos.filter(r => D.features.some(f => f.repos.includes(r)));
-  draw(`<div class="top"><h1>Features</h1><div><input class="field" id="f" type="search" placeholder="Find a feature" aria-label="Find a feature" value="${esc(params.get('q') || '')}">${apps.length > 1 ? `<div class="seg" role="group" aria-label="Show features of">${['', ...apps].map(a => `<button type="button" data-app="${a}">${a ? esc(cap(a)) : 'Everything'}</button>`).join('')}</div>` : ''}</div></div><div id="list"></div>`, 'Features');
+  const apps = D.repos.filter(r => madeIn(r).length), many = appsKnown.length > 1;
+  draw(`<div class="top"><h1>Features</h1><div><input class="field" id="f" type="search" placeholder="Find a feature" aria-label="Find a feature" value="${esc(params.get('q') || '')}">${many ? `<div class="seg" role="group" aria-label="Show features of">${['', ...appsKnown].map(a => `<button type="button" data-app="${a}">${a ? esc(appName(a)) : 'Everything'}</button>`).join('')}</div>` : ''}</div></div><div id="apps"></div><div id="list"></div>`, 'Features');
   const byApp = (fs, ul) => { // a section per app; what belongs to several apps has its own
     if (apps.length < 2) return ul(fs);
     const of = Object.groupBy(fs, f => f.repos.join()), at = k => k ? k.split(',').length * 100 + apps.indexOf(k.split(',')[0]) : Infinity;
-    return Object.keys(of).sort((a, b) => at(a) - at(b)).map(k => `<div class="apps"><h3>${k ? esc(k.split(',').map(cap).join(' and ')) : 'No app'} <small>${of[k].length}</small></h3>${ul(of[k])}</div>`).join('');
+    return Object.keys(of).sort((a, b) => at(a) - at(b)).map(k => `<div class="apps"><h3>${k ? esc(k.split(',').map(appName).join(' and ')) : 'No app'} <small>${of[k].length}</small></h3>${k.includes(',') ? `<p class="soft" style="margin:0 0 8px">Each one needs ${k.split(',').length > 2 ? 'all of these' : 'both'} apps.</p>` : ''}${ul(of[k])}</div>`).join('');
   };
   const list = () => {
-    const app = params.get('app') || '', ws = words(params.get('q') || ''), seen = D.features.filter(f => (!app || f.repos.includes(app)) && ws.every(w => `${f.id} ${f.title} ${what(f)} ${f.branch} ${featureById[f.parent]?.title || ''}`.toLowerCase().includes(w)));
+    const app = appsKnown.includes(params.get('app')) ? params.get('app') : '', ws = words(params.get('q') || ''), seen = D.features.filter(f => (!app || f.repos.includes(app)) && ws.every(w => `${f.id} ${f.title} ${what(f)} ${f.branch} ${featureById[f.parent]?.title || ''}`.toLowerCase().includes(w)));
     $$('[data-app]').forEach(b => b.setAttribute('aria-pressed', b.dataset.app === app));
+    $('.top h1').textContent = app ? appName(app) : 'Features';
+    $('#apps').innerHTML = ws.length || !many ? '' : app ? aboutApp(app) : `<div class="cards">${appsKnown.map(appCard).join('')}</div>${together()}`;
+    const next = app ? toCome(app).filter(b => ws.every(w => `${b.id} ${b.text}`.toLowerCase().includes(w))) : [];
     const done = inGroup('done', seen).sort(newestBy(doneOn)), old = inGroup('old', seen); let first = true;
     $('#list').innerHTML = [['turn', 'Your turn', 'They wait for you'], ['built', 'Being built', 'The agents have these'], ['planned', 'Planned', 'Not started']].map(([g, name, say]) => {
       const fs = inGroup(g, seen); if (g !== 'planned') fs.sort(newest); if (!fs.length) return '';
       const ends = first ? '<span>Spec</span><span>Merge</span>' : ''; first = false;
       return `<section class="block"><div class="grouph"><h2>${name} <small>${fs.length}</small></h2><div>${ends}</div><p>${say}</p></div>${byApp(fs, fs => `<ul class="l">${fs.map(fRow).join('')}</ul>`)}</section>`;
-    }).join('') + (done.length ? `<section class="block">${hd(`Done <small>${done.length}</small>`)}${byApp(done, fs => `<ul class="l list n">${fs.map(f => `<li>${mark('done')}<a href="${href(f)}" title="${esc(f.id)}">${esc(f.title)}</a><small>${f.asBuilt ? 'Was there before' : day(doneOn(f), 'short')}</small></li>`).join('')}</ul>`)}</section>` : '')
+    }).join('') + (next.length ? `<section class="block">${hd(`Still to come <small>${next.length}</small>`, '<small>Ideas in order of priority, not started</small>')}<ul class="l">${more(next.map(b => { const [t, r] = titleParts(b.text); return `<li class="row go"><div class="name n"><div><a href="#idea/${b.id}">${inline(t)}</a> <small>${b.id}</small></div>${r ? `<div class="soft">${inline(r)}</div>` : ''}</div></li>`; }), 5, 'ideas')}</ul></section>` : '')
+      + (done.length ? `<section class="block">${hd(`Done <small>${done.length}</small>`)}${byApp(done, fs => `<ul class="l list n">${fs.map(f => `<li>${mark('done')}<div><a href="${href(f)}" title="${esc(f.id)}">${esc(f.title)}</a>${what(f) ? `<small>${esc(what(f))}</small>` : ''}</div><small>${f.asBuilt ? 'Was there before' : day(doneOn(f), 'short')}</small></li>`).join('')}</ul>`)}</section>` : '')
       + (old.length ? `<details ${ws.length ? 'open' : ''}><summary>Show ${count(old.length, 'replaced feature')}</summary><ul class="l n">${old.map(f => `<li style="padding:6px 0"><a href="${href(f)}">${esc(f.title)}</a> <span class="soft">was replaced${featureById[f.replacedBy] ? ` by <a href="${href(featureById[f.replacedBy])}">${esc(featureById[f.replacedBy].title)}</a>` : ''}</span></li>`).join('')}</ul></details>` : '')
-      || nothing(D.features.length ? 'No feature has that in its name or description. Try another word, or show everything.' : 'No features yet. Tell Claude /feature new and what you have in mind.');
+      || nothing(D.features.length ? ws.length ? 'No feature has that in its name or description. Try another word, or show everything.' : 'Nothing is planned or built here yet.' : 'No features yet. Tell Claude /feature new and what you have in mind.');
   };
   $('#f').oninput = e => { params.set('q', e.target.value.trim()); keepUrl('features', params); list(); };
   $('.top').onclick = e => { const b = e.target.closest('[data-app]'); if (b) { params.set('app', b.dataset.app); keepUrl('features', params); list(); } };
@@ -361,9 +421,8 @@ function readTasks(f) { // the numbered tasks as rows, and what else the file sa
 }
 const TAB = {
   overview(f, s) {
-    const own = parts(f), asks = s.find(x => x.key === 'open-questions' && x.body.trim()), design = D.docs[f.folder + '/design.md']?.text || '';
-    const shots = [...design.matchAll(/^- `?(design\/[^\s`]+\.(?:png|jpe?g|gif|webp))`?\s*(?:[—–:-]\s*)?(.*)$/gm)], source = design.match(/^Source:.*?(https?:\/\/[^\s)>]+)/m)?.[1];
-    const look = shots.length || source ? `<section><h2>How it looks</h2><div class="shots">${shots.map(([, src, say]) => `<figure><a href="${encodeURI(f.folder + '/' + src)}"><img src="${encodeURI(f.folder + '/' + src)}" alt="${esc(bare(say))}" loading="lazy"></a><figcaption>${inline(say)}</figcaption></figure>`).join('')}${source ? `<p style="margin:0"><a href="${esc(source)}">Open the design</a></p>` : ''}</div></section>` : '';
+    const own = parts(f), asks = s.find(x => x.key === 'open-questions' && x.body.trim()), real = screensOf(f), { shots, source } = designOf(f);
+    const look = real.length || shots.length || source ? `<section><h2>How it looks</h2>${real.length ? figures(real.map(x => ({ ...x, say: f.repos.length > 1 && x.app ? `${appName(x.app)}: ${x.say.toLowerCase()}` : x.say }))) : ['done', 'turn'].includes(f.group) ? askPictures(f.id) : ''}${shots.length ? `${real.length ? '<h3 style="margin-top:28px">The design</h3>' : ''}${figures(shots)}` : ''}${source ? designLink(source) : ''}</section>` : '';
     return `${asks ? `<section class="ask prose" id="s-open-questions" style="margin:0 0 36px"><h2>Open questions</h2>${md(asks.body)}</section>` : ''}<div class="side half"><div class="prose">${s.filter(x => tabOf(x.key) === 'overview' && x !== asks && !(x.key === 'sub-features' && own.length)).map(x => part(x)).join('')}</div>${look}</div>
       ${own.length ? `<section>${hd(`Parts <small>${own.length}</small>`)}<ul class="l">${own.map(p => `<li class="row"><div class="name n"><div><a href="${href(p)}">${esc(p.title)}</a> <small>${p.id}</small></div><div class="soft">${esc(what(p))}</div></div>${bars(p)}${nowCell(p)}</li>`).join('')}</ul></section>` : ''}`;
   },
@@ -444,7 +503,7 @@ function ideas(params) {
   draw(`<div class="top"><h1>Ideas</h1><input class="field" id="f" type="search" placeholder="Find an idea" aria-label="Find an idea" value="${esc(params.get('q') || '')}"></div>${queue.length ? '<p class="say" style="margin:-12px 0 32px">In order of priority: number 1 comes next. To change it, tell Claude.</p>' : ''}<div id="list"></div>`, 'Ideas');
   const list = () => {
     const ws = words(params.get('q') || ''), seen = D.backlog.filter(b => ws.every(w => [b.id, b.text, b.source, b.section].join(' ').toLowerCase().includes(w)));
-    const row = (b, side) => { const [t, r] = titleParts(b.text), n = queue.indexOf(b) + 1; return `<li class="row go">${n ? `<b class="rank" title="Priority ${n} of ${queue.length}">${n}</b>` : ''}<div class="name n"><div><a href="#idea/${b.id}">${inline(t)}</a> <small>${b.id}</small></div>${r ? `<div class="soft">${inline(r)}</div>` : ''}<small>${b.repos.map(x => esc(cap(x))).join(', ')}</small></div>${side}</li>`; };
+    const row = (b, side) => { const [t, r] = titleParts(b.text), n = queue.indexOf(b) + 1; return `<li class="row go">${n ? `<b class="rank" title="Priority ${n} of ${queue.length}">${n}</b>` : ''}<div class="name n"><div><a href="#idea/${b.id}">${inline(t)}</a> <small>${b.id}</small></div>${r ? `<div class="soft">${inline(r)}</div>` : ''}<small>${b.repos.map(x => esc(appName(x))).join(', ')}</small></div>${side}</li>`; };
     const open = seen.filter(b => !wont(b) && !started(b)), gone = seen.filter(b => !wont(b) && started(b)), no = seen.filter(wont), fold = (title, rows) => rows.length ? `<details ${ws.length ? 'open' : ''} style="margin-bottom:12px"><summary>${title}</summary><ul class="l">${rows.join('')}</ul></details>` : '';
     $('#list').innerHTML = [...new Set(open.map(b => b.section))].map(s => { const of = open.filter(b => b.section === s); return `<section class="block">${hd(`${esc(s)} <small>${of.length}</small>`, '<small>Copy the words to start one</small>')}<ul class="l">${of.map(b => row(b, `<div style="flex:0 1 270px">${cmd(`/feature new ${b.id}`, 'quiet')}</div>`)).join('')}</ul></section>`; }).join('')
       + fold(`Show ${count(gone.length, 'idea')} that became features or fixes`, gone.map(b => { const f = D.features.find(x => x.path === b.feature); return row(b, f ? `<div class="now n"><a href="${href(f)}">${esc(f.title)}</a><small>${esc(f.now)}</small></div>` : ''); }))
@@ -478,7 +537,7 @@ function idea(b) {
   const [t, r] = titleParts(b.text), n = queue.indexOf(b) + 1, f = D.features.find(x => x.path === b.feature), from = origins(b), told = from.filter(x => x.s).map((x, i) => ({ ...x, id: `from-${i}` }));
   const files = [...new Set([...from.filter(x => !x.s).map(x => x.d.path), ...Object.keys(D.docs).filter(p => p !== 'backlog.md' && new RegExp(`\\b${b.id}\\b`).test(D.docs[p].text))])];
   const state = n ? [`Number ${n} of ${queue.length} in order of priority`, esc(b.section)] : f ? ['Became a feature', `<a href="${href(f)}">${esc(f.title)}</a>, ${esc(f.now.toLowerCase())}`] : wont(b) ? ['We won’t do this for now', 'Agents don’t propose it again'] : ['Picked up', 'It was built without a feature of its own'];
-  const about = [b.repos.length ? `For: ${b.repos.map(x => esc(cap(x))).join(', ')}` : '', b.source ? `Comes from: ${inline(b.source)}` : ''].filter(Boolean).join('<br>');
+  const about = [b.repos.length ? `For: ${b.repos.map(x => esc(appName(x))).join(', ')}` : '', b.source ? `Comes from: ${inline(b.source)}` : ''].filter(Boolean).join('<br>');
   draw(`<a class="back" href="#ideas">All ideas</a><h1>${inline(t)} <small>${b.id}</small></h1>${r ? `<p class="say">${inline(r)}</p>` : ''}
     <div class="slim idea">${mark(f?.group === 'done' ? 'done' : 'none')}<div><b>${state[0]}</b><br><span class="soft">${state[1]}</span></div>${n ? cmd(`/feature new ${b.id}`, 'quiet') : ''}</div>${about ? `<p class="soft" style="margin:0 0 36px">${about}</p>` : ''}
     ${withToc(told.map(x => `<section id="${x.id}"><h2>${inline(x.s.title)}</h2><p class="small">From <a href="#${encodeURI(x.d.path)}">${esc(x.d.title)}</a></p>${md(x.s.body)}</section>`).join('')
@@ -504,7 +563,7 @@ function doc(path, params) {
   finish($('.prose'), path); goTo($('.prose'), params);
 }
 function connects(params) {
-  if (!D.map) return draw(`<h1>How it connects</h1><p class="say">There is no map yet. Claude can draw it: every app, service, database and outside service, where each one runs and what it talks to.</p><div style="max-width:420px;margin:24px 0">${cmd('Write docs/connections.md, as docs/orchestration.md says under "Map of the system"')}</div><p class="soft">Then build this page again.</p>`, 'How it connects');
+  if (!D.map) return draw(`<h1>How it connects</h1><p class="say">There is no map yet. Claude can draw it: every app, service, database and outside service, where each one runs and what it talks to.</p><div style="max-width:420px;margin:24px 0">${cmd(DRAW_MAP)}</div><p class="soft">Then build this page again.</p>`, 'How it connects');
   draw('<div id="map"></div>', 'How it connects');
   DocsMap.show($('#map'), D.map, params.get('v') || 'all', v => history.replaceState(null, '', v === 'all' ? '#connects' : '#connects?v=' + v));
 }
@@ -516,6 +575,7 @@ const INDEX = [
     .flatMap(p => secs(p).map(s => ({ name: f.title, kind: s.name || cap(p.split('/').pop().replace('.md', '')), text: s.text, to: `#${encodeURI(p)}${p.endsWith('/spec.md') && s.s ? '?s=' + s.s : '?'}` })))]),
   ...D.bugs.map(b => ({ name: bare(bugParts(b)[0]), kind: { turn: 'Bug, your turn', open: 'Bug, open', done: 'Bug, ' + b.status }[b.group], text: [b.id, b.text, b.fix, b.test].join(' '), to: '#bug/' + b.id, up: b.group === 'done' ? 4 : 10 })),
   ...D.backlog.map(b => ({ name: bare(titleParts(b.text)[0]), kind: 'Idea', text: `${b.id} ${b.text} ${b.source}`, to: '#idea/' + b.id, up: 2 })),
+  ...(appsKnown.length > 1 ? appsKnown.map(r => ({ name: appName(r), kind: 'App', text: `${r} ${D.owns[r]}`, to: '#features?app=' + r, up: 12 })) : []),
   { name: 'How it connects', kind: 'Map', text: '', to: '#connects', up: 8 }, ...(D.map?.parts || []).map((p, i) => ({ name: p.name, kind: 'On the map', text: `${p.product} ${p.what}`, to: '#connects?v=part:' + i, up: 6 })),
   ...D.documents.flatMap(d => secs(d.path).map(s => ({ name: s.name || d.title, kind: s.name ? d.title : 'Document', text: s.text, to: '#' + encodeURI(d.path) + (s.s ? '?s=' + s.s : '?'), up: s.name ? 0 : 6 }))),
 ].map(x => ({ up: 0, ...x, low: x.name.toLowerCase(), all: `${x.name} ${x.kind} ${x.text}`.toLowerCase() }));
@@ -528,7 +588,7 @@ function search() {
   const hl = t => esc(t).replace(rx(ws), '<mark>$1</mark>');
   $('#hits').innerHTML = `<p aria-live="polite">${found.length ? count(found.length, 'result') + (found.length > 40 ? ', the best 40' : '') : 'Nothing found. Try another word.'}</p>` + found.slice(0, 40).map(x => {
     const t = x.text.replace(/[\s`*|#]+/g, ' '), p = Math.max(-1, ...ws.map(w => t.toLowerCase().indexOf(w))), inName = ws.every(w => x.low.includes(w));
-    return `<a href="${x.to.includes('?') && !x.to.startsWith('#connects') ? x.to + (x.to.endsWith('?') ? '' : '&') + 'q=' + encodeURIComponent(q) : x.to}"><span>${hl(x.name)}</span><small>${esc(x.kind)}</small>${!inName && p >= 0 ? `<small class="bit">${hl((p > 12 ? '…' : '') + t.slice(Math.max(0, p - 12), p + 60))}</small>` : ''}</a>`; }).join('');
+    return `<a href="${x.to.includes('?') && !/^#(connects|features\?)/.test(x.to) ? x.to + (x.to.endsWith('?') ? '' : '&') + 'q=' + encodeURIComponent(q) : x.to}"><span>${hl(x.name)}</span><small>${esc(x.kind)}</small>${!inName && p >= 0 ? `<small class="bit">${hl((p > 12 ? '…' : '') + t.slice(Math.max(0, p - 12), p + 60))}</small>` : ''}</a>`; }).join('');
 }
 $('#q').oninput = search;
 $('#q').onkeydown = e => {

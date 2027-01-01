@@ -392,7 +392,7 @@ It ends with `ready` or with the number of required things that are missing.
 | `.claude/agents/feature-*.md` | The agents, one per role | Only the update |
 | `.claude/skills/feature/`, `bug/`, `env/` | The commands | Only the update |
 | `docs/orchestration.md` | The whole process in detail | Only the update |
-| `scripts/docs-site.*`, `scripts/vendor/` | Builds a searchable page of your specs, or lists every feature by state | Only the update |
+| `scripts/docs-site.*`, `scripts/docs-map.js`, `scripts/vendor/` | Builds the page with your whole project and its map, or lists every feature by state | Only the update |
 | `.claude/workflow-version` | The framework version this project has | Only the update |
 | `scripts/session-cost.py` | Shows the cost per branch | Only the update |
 | `CLAUDE.md` | Rules and Project facts | You, and facts that agents report |
@@ -410,6 +410,7 @@ A file that already exists is never overwritten.
 | `bugs.md` | Review, QA and `/bug` | Empty at first, then every bug of the feature |
 | `bugs/B-017-export-button/` | `/bug` | Only if you attach something |
 | `docs/environment.md`, `scripts/rebuild-app.sh` | Agents | When the first work is ready, or at setup. `/env` shows the guide |
+| `docs/connections.md` | Agents | At setup if there is code, or when the first feature is done. The docs page draws it as a map |
 | Code, tests, corrected documents | The developer, on a branch | Reach the main branch when you merge |
 | `docs.html`, `.worktrees/`, `.prs/` | Scripts and agents | Temporary, ignored by git |
 
@@ -826,13 +827,14 @@ You answer in the chat, and the answer goes into the right document as a fact ab
 | The developer builds it | Corrections to every document in the repo that the change makes untrue, on the same branch as the code | Your README, API description, architecture |
 | Review and QA check it | The result for each commit, and every wrong behaviour they find | `tasks.md`, `bugs.md` |
 | A bug is closed | The fix, its test, and the case the spec had missed | `bugs.md`, `spec.md` |
+| A part of the system or a connection is added | Which apps, services and databases there are, and what talks to what | `docs/connections.md` |
 | Work is ready for the first time, or a command changes | How to load, reload, check and undo each part, on each environment | `docs/environment.md`, `scripts/rebuild-app.sh` |
 
 Your own documents keep their place and format. For code that existed before, ask for [as-built specs](#a-project-that-already-has-code), which describe what the app does today.
 
 ### See where the project stands
 
-The same files become a page with every feature, bug, idea and document.
+The same files become a page with what waits for you, every feature, bug, idea and document, and **How it connects**: a map of your apps, services, databases and the services others run. Choose a part to see what it talks to, or follow what happens step by step.
 
 **Terminal:**
 
@@ -842,9 +844,11 @@ python3 scripts/docs-site.py && open docs.html
 
 Run it in the project's root folder, or ask Claude to. The files change with the work. The page is a snapshot of them, so build it again for the newest state. It's a single file that works offline, so you can send it to someone.
 
+The map is drawn from `docs/connections.md`. Agents write it when you set up a project that has code, or when the first feature is done. To get it now, say `Write docs/connections.md, as docs/orchestration.md says under "Map of the system"`.
+
 | You want to see | Use | It shows |
 | --- | --- | --- |
-| The whole project | The page above | Features from draft to done, bugs, backlog, and all documents with search |
+| The whole project | The page above | What waits for you, every feature with its steps and checks, bugs, ideas, documents, and the map, all with search |
 | What is happening right now | [`/feature status`](#feature-status-see-the-board) | Every feature and idea by state, then branches, checks and pull requests for the work in progress |
 | What it cost | [`scripts/session-cost.py`](#spend-fewer-tokens) | Sessions and cost for each branch |
 
@@ -1200,3 +1204,4 @@ As of 28 December 2026:
 | `knowledge/` | starter packs. Yours grow in `~/.claude/agent-knowledge/` |
 | `example-project-facts.md` | well-filled Project facts |
 | `tests/test_status.py` | checks the list `/feature status` starts with |
+| `tests/test_docs_page.py` | checks what the docs page shows, and the layout of the map |

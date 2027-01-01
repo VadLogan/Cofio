@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Check the data behind docs.html, and the layout of its map if Node is installed. Run: python3 tests/test_docs_page.py"""
+import json, re, shutil, subprocess, tempfile
+from pathlib import Path
+from test_status import HOME, git, run, spec
+
+CONNECTIONS = """# How it connects
+
+## Places
+| Place | Where |
+| --- | --- |
+| On your Mac | this machine |
+| AWS, Frankfurt | cloud |
+| Nobody lives here | cloud |
+
+## Parts
+| Part | Kind | Product | Place | Code | What it does |
+| --- | --- | --- | --- | --- | --- |
+| Mac app | desktop app | Swift app | On your Mac | `app` | Shows the list |
+| Library | database | SQLite | On your Mac | | Keeps the pages |
+| Sync API | entry point | Amazon API Gateway | AWS, Frankfurt | `api` | Lets requests in |
+| Lists | database | Amazon DynamoDB | AWS, Frankfurt | `api` | Who saved what |
+| Page files | files | Amazon S3 | AWS, Frankfurt | `api` | Text and pictures |
+| Email delivery | messages | Postmark | | | Brings the email |
+| Oven | toaster | Acme | Kitchen | | Unknown kind and place |
+
+## Connections
+| From | To | What goes over it | How |
+| --- | --- | --- | --- |
+| Mac app | Library | saves pages | SQL |
+| Mac app | Sync API | new pages | HTTPS |
+| Sync API | Lists | changes the list | AWS SDK |
+| Sync API | Page files | stores pages | AWS SDK |
+| Sync API | Email delivery | the finished email | HTTPS |
+| Mac app | Nowhere | not a part | HTTPS |
+
+## What happens
+### Save a page
+1. The Mac app keeps it. (Mac app → Library)
+2. It sends a copy, and the list changes. (Mac app → Sync API, Sync API → Lists)
+3. Done (nothing moves)
+4. Wrong. (Library → Lists)
+"""
+
+
+def page_data(root):
+    out = run(root / "scripts/docs-site.py")
+    page = (root / "docs.html").read_text(encoding="utf-8")
+    data, _ = json.JSONDecoder().raw_decode(page, page.index("const D = ") + len("const D = "))
+    assert "/*MAP*/" not in page and "/*MARKED*/" not in page
+    assert not re.search(r"(src|href)=\"https?://(?!www\.w3\.org)", page.split("const D = ")[0]), "the page must work offline"
+    return out, data
+
+
+def layout(the_map):
+    """Every part has its own spot, each place is one piece of ground, and the same file gives the same map."""
+    js = HOME / "template/scripts/docs-map.js"
+    code = f"const m = require({json.dumps(str(js))}), d = {json.dumps(the_map)}; console.log(JSON.stringify([m.layout(d), m.layout(d)]))"
+    one, two = json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout)
+    assert one == two, "the layout changes between two runs"
+    spots = [tuple(s) for s in one["at"]]
+    assert len(set(spots)) == len(the_map["parts"]), "two parts on one spot"
+    for place in the_map["places"]:
+        cells = {s for s, p in zip(spots, the_map["parts"]) if p["place"] == place["name"]}
+        todo, seen = [next(iter(cells))], set()
+        while todo:
+            x, y = todo.pop()
+            if (x, y) in cells - seen:
+                seen.add((x, y))
+                todo += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+        assert seen == cells, f"{place['name']} is in pieces"
+    for line, way in zip(the_map["lines"], one["ways"]):
+        assert all(a[0] == b[0] or a[1] == b[1] for a, b in zip(way, way[1:])), "a line leaves the ground's directions"
+    return one
+
+
+def main():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp) / "demo"
+        run(HOME / "new-project.py", root, "--name", "Demo", "--repo", "app:app-repo", "--repo", "api:api-repo")
+        out, empty = page_data(root)  # an empty project builds too
+        assert empty["features"] == [] and empty["map"] is None and empty["about"] == ""
+
+        facts = (root / "CLAUDE.md").read_text(encoding="utf-8")
+        facts = facts.replace("Demo: TODO one sentence: what it is and for whom", "Demo: saves pages, for people who read later.")
+        facts = re.sub(r"\| TODO architecture.*", "| Words we use | `docs/words.md` | naming something | Product |\n| Outside | `../secret.md` | never | |", facts)
+        (root / "CLAUDE.md").write_text(facts, encoding="utf-8")
+        (root.parent / "secret.md").write_text("# Secret\n", encoding="utf-8")
+        for name in ("requirements", "words", "environment", "contract"):
+            (root / f"docs/{name}.md").write_text(f"# {name}\nFirst sentence.\n", encoding="utf-8")
+        (root / "docs/connections.md").write_text(CONNECTIONS, encoding="utf-8")
+
+        both, tasks = ("Repos: app, api", "Branch: feature/x"), "1. [app] One — app done a1b2c3d\n2. [api] Two — api done b1b2c3d\n"
+        checks = lambda *lines: tasks + "\n## Checks\n" + "\n".join("- " + x for x in lines) + "\n"
+        spec(root, "001-old", "001 Old", "superseded by [002](../002-done/spec.md)")
+        spec(root, "002-done", "002 Done", "done")
+        spec(root, "003-build", "003 Build", "in-progress", *both, tasks="1. [app] One — app done a1b2c3d\n2. [api] Two — api\n")
+        spec(root, "004-review", "004 Review", "in-progress", *both, tasks=checks("app: code review passed a1b2c3d (round 1)", "api: code review sent back b1b2c3d (round 1)"))
+        spec(root, "005-test", "005 Test", "in-progress", *both, tasks=checks(
+            "app: code review sent back 1111111 (round 1): three details · code review passed a1b2c3d (round 2) · QA sent back a1b2c3d (round 1; B-001 open) · code review passed c1b2c3d (round 3)",
+            "api: code review sent back 1111111 (round 1), passed b1b2c3d (round 2) · QA passed `b1b2c3d` (round 1)"))
+        spec(root, "006-fix", "006 Fix", "in-progress", *both, tasks=checks("app: code review passed a1b2c3d (round 1) · QA sent back a1b2c3d (round 1)", "api: code review passed b1b2c3d (round 1)"))
+        spec(root, "007-try", "007 Try", "in-progress", *both, tasks=checks(
+            "app: code review passed a1b2c3d (round 1) · QA passed a1b2c3d (round 2)", "api: code review passed b1b2c3d (round 1) · QA skipped by the owner",
+            "criteria: 1-3, 5 passed · 4 owner · 6 failed") + "\n## For the owner\n- Try it signed in. We have no account.\n- Try it twice.\n")
+        spec(root, "008-stale", "008 Stale", "in-progress", *both, tasks=checks("app: code review passed a1b2c3d (round 1) · QA passed f1f2f3f (round 1)", "api: code review passed b1b2c3d · QA passed b1b2c3d"))
+        spec(root, "009-ready", "009 Ready", "ready", *both)
+        spec(root, "010-draft", "010 Draft", "draft", *both)
+        spec(root, "011-asks", "011 Asks", "draft", *both)
+        with (root / "features/011-asks/spec.md").open("a", encoding="utf-8") as f:
+            f.write("## Open questions\n1. Which colour?\n   - a detail\n2. How many?\n\n## Out of scope\n- Nothing\n")
+        spec(root, "012-parent", "012 Parent", "draft", "Kind: parent", "Branch: feature/012-parent")
+        spec(root, "012-parent/013-a", "013 A", "done", "Repos: app")
+        spec(root, "012-parent/014-b", "014 B", "ready", "Repos: app")
+        spec(root, "015-odd", "015 Odd", "paused")
+
+        out, data = page_data(root)
+        f = {x["id"]: x for x in data["features"]}
+        at = lambda i: (f[i]["group"], f[i]["step"], f[i]["now"])
+        expected = {"001": ("old", 0, "Replaced"), "002": ("done", 6, "Done"), "003": ("built", 2, "Build"),
+                    "004": ("built", 3, "Code review, round 2, api"), "005": ("built", 4, "Test, round 2, app"), "006": ("built", 3, "Code review after a fix, app"),
+                    "007": ("turn", 5, "Try it, then merge"), "008": ("built", 4, "Test, round 2, app"), "009": ("planned", 1, "Ready to build"),
+                    "010": ("planned", 0, "Spec not finished"), "011": ("turn", 0, "Answer 2 questions"), "012": ("built", 2, "Build"), "015": ("planned", 0, "Paused")}
+        for i, want in expected.items():
+            assert at(i) == want, (i, at(i), want)
+        assert f["003"]["part"] == 50 and f["012"]["note"] == "1 of 2 parts are ready"
+        assert f["007"]["cmd"] == "Merge 007" and len(f["007"]["owner"]) == 2 and "2 steps" in f["007"]["note"]
+        assert f["007"]["criteria"] == {"1": "passed", "2": "passed", "3": "passed", "5": "passed", "4": "owner", "6": "failed"}, f["007"]["criteria"]
+        assert f["007"]["checks"]["api"]["qa"][0] == "skipped"
+
+        groups = {d["path"]: d["group"] for d in data["documents"]}
+        assert groups == {"CLAUDE.md": "How we work", "docs/requirements.md": "Product", "docs/words.md": "Product", "docs/contract.md": "Technical",
+                          "docs/environment.md": "Running it", "docs/orchestration.md": "How we work"}, groups
+        assert "../secret.md" not in data["docs"], "a document outside the project got in"
+        assert data["about"] == "saves pages, for people who read later."
+
+        m = data["map"]
+        assert [p["name"] for p in m["places"]] == ["On your Mac", "AWS, Frankfurt"] and m["places"][1]["cloud"]
+        assert len(m["parts"]) == 7 and len(m["lines"]) == 5
+        assert [s["lines"] for s in m["flows"][0]["steps"]] == [[0], [1, 2], [], []], m["flows"]
+        assert m["flows"][0]["steps"][2]["text"] == "Done (nothing moves)"
+        for why in ('"Oven" has the unknown kind', '"Oven" stands on "Kitchen"', '"Mac app" to "Nowhere"', 'follows "Library → Lists"'):
+            assert why in out, (why, out)
+        page = (root / "docs.html").read_text()
+        assert not re.search(r"/\*(MARKED|MAP|DATA)\*/", page) and not re.search(r'(src|href)="https?://', page.split("<script>")[0]), "the page is not complete in itself"
+
+        # the example agents copy from must work as it stands
+        guide = (HOME / "template/docs/orchestration.md").read_text().split("## Map of the system")[1]
+        (root / "docs/connections.md").write_text(re.search(r"```markdown\n(.*?)```", guide, re.S)[1])
+        out = run(root / "scripts/docs-site.py")
+        assert "warning" not in out, out
+
+        if shutil.which("node"):
+            layout(m)
+        else:
+            print("Node is not installed: the map's layout was not checked")
+    print("ok")
+
+
+if __name__ == "__main__":
+    main()

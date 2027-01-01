@@ -78,7 +78,7 @@ Branch: feature/<id>-<slug>
 ## Why
 ## What
 ## Acceptance criteria
-- <checkable statements; these are what review is done against>
+1. <checkable statements; these are what review is done against. Their numbers are used in `## Checks`, so add new ones at the end>
 ## Technical design
 <only if needed: data flow, contract changes>
 ## Out of scope
@@ -199,7 +199,13 @@ Run it per repo, contract order first. It starts when an implementation session 
 ```markdown
 ## Checks
 - <repo>: code review passed a1b2c3d (round 2) · QA sent back a1b2c3d (round 1)
+- criteria: 1-6 passed · 7, 8 owner · 9 failed
+
+## For the owner
+- <what to try, as one sentence>. <Why the agents couldn't>
 ```
+
+Keep one line per repo and one `criteria` line, with the latest result of every criterion by its number: `passed`, `failed`, `not tested`, or `owner` for what only the owner can try. `## For the owner` is QA's list of the same name; leave it out when it is empty. The docs page shows both, so write only what an agent reported.
 
 1. **Code review.** Start `feature-code-reviewer` with: repo, worktree, branch, base (`main`, or the parent branch for a sub-feature), commit, absolute paths of the spec and design, the "Start reading here" lists, round. `BACK TO IMPLEMENTATION` → send back. `PASS` → QA.
 2. **QA.** Start `feature-qa` with: the root path, repo, branch, commit, absolute paths of the spec and design, the "Start reading here" lists pasted in (not the path of `tasks.md`, it holds the check results), round, and `Live app: allowed` or `not allowed`. Give it nothing from the implementer or the code review: it has to reach its own result. A live run can disturb the product the owner is using ("Safety" in Project facts), so say `allowed` only after the owner agreed for this run; ask when a criterion can only be checked that way. If the repo needs unmerged work from another one, add the path of that worktree. `BACK TO IMPLEMENTATION` → send back. `PASS` → step 3.
@@ -214,5 +220,5 @@ Run it per repo, contract order first. It starts when an implementation session 
 3. **Load it, report and PR.** Both checks passed on the branch tip: follow "When it is ready" in `docs/orchestration.md`, so the owner finds the new version open and is told where. Then report QA's table of acceptance criteria, what was found and fixed, and QA's "For the owner" list as steps to try. Then open the PR to `main` with the feature id in the title and that list in the body (a sub-feature gets no PR: it lands in step 4 and is loaded from the parent's worktree after that). Without `gh`, write the body to `.prs/<id>-<slug>-<repo>.md` and give the owner the compare link `https://github.com/<owner>/<repo>/compare/main...feature/<id>-<slug>`. Check the CI status once the PR is open; a red CI goes back like a finding.
 4. Merging is the owner's decision. Merge only when the user says so, in the merge order from `tasks.md`.
    **Sub-feature that passed review** → land it (no need to wait for a merge go-ahead; nothing reaches `main`): in the parent's worktree, rebase the parent branch on `main` if `main` moved, squash the sub-feature onto it as one commit `<id>: <Title>` with the original commit subjects in the body, resolve conflicts with earlier sub-features in that commit, run the repo's tests, push (`--force-with-lease` after a rebase), then rebase still-open sibling branches onto the new tip. Later fixes go into that sub-feature's commit with `--fixup` + `rebase --autosquash`. Delete the sub-feature branch and worktree, and set its `Branch:` to `feature/<id>-<slug> → feature/<pid>-<slug>`. When the last sub-feature in a repo has landed, open the parent's PR from `feature/<pid>-<slug>` to `main` (title `<pid>: <Title>`, body lists the sub-feature commits); the owner merges it by rebase or merge commit, never squash.
-5. When all PRs are merged: set `Status: done` (for a parent: on it and every sub-feature), delete the feature branches (remote and worktrees), tick related lines in `backlog.md`, and update the root documents in Project facts that this feature made untrue, `docs/environment.md` included.
+5. When all PRs are merged: set `Status: done` (for a parent: on it and every sub-feature), delete the feature branches (remote and worktrees), tick related lines in `backlog.md`, and update the root documents in Project facts that this feature made untrue, `docs/environment.md` included, and `docs/connections.md` if it added, removed or reconnected an app, service, database or outside service ("Map of the system" in `docs/orchestration.md`; create it if it is missing).
 6. Bugs found after that go to this feature's `bugs.md` through the `bug` skill; they get their own `fix/` branches and never reopen the feature.

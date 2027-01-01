@@ -18,7 +18,8 @@ PROCESS = [".claude/agents/feature-analyst.md", ".claude/agents/feature-develope
            ".claude/agents/feature-code-reviewer.md", ".claude/agents/feature-qa.md",
            ".claude/skills/feature/SKILL.md", ".claude/skills/bug/SKILL.md",
            ".claude/skills/env/SKILL.md", "docs/orchestration.md",
-           "scripts/docs-site.py", "scripts/docs-site.html", "scripts/vendor/marked.min.js",
+           "scripts/docs-site.py", "scripts/docs-site.html", "scripts/docs-map.js",
+           "scripts/vendor/marked.min.js",
            "scripts/session-cost.py"]
 VERSION = ".claude/workflow-version"  # in a project: the version and the framework commit its files came from
 IGNORE = [".DS_Store", ".worktrees/", ".claude/worktrees/", ".prs/", "docs.html"]
@@ -72,10 +73,10 @@ Main branch: `{main}`{others}. Code host: {host}.
 
 The project's own documents. Read one when its last column fits, not all of them.
 
-| Document | Where | Read it when |
-| --- | --- | --- |
-| Requirements | `docs/requirements.md` | writing or reviewing a spec |
-| TODO architecture, API, code style, setup: whatever exists | TODO | TODO |
+| Document | Where | Read it when | Group |
+| --- | --- | --- | --- |
+| Requirements | `docs/requirements.md` | writing or reviewing a spec | Product |
+| TODO architecture, API, code style, setup: whatever exists | TODO | TODO | TODO Product, Technical, Running it or How we work |
 
 ### Contract
 
@@ -196,6 +197,8 @@ def check(root):
 
     if not (root / "docs/environment.md").exists():
         line("note", "docs/environment.md", "how to load each part; agents write it when the first work is ready")
+    if not (root / "docs/connections.md").exists():
+        line("note", "docs/connections.md", "the map of apps, services and databases on the docs page")
 
     print("Framework files")
     absent = [p for p in PROCESS if not (root / p).exists()]

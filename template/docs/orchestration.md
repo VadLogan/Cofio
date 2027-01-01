@@ -18,7 +18,7 @@ backlog.md                  ideas, not planned yet
 bugs/
   bugs.md                   inbox: bugs not related to any feature
   B-<NNN>-<slug>/           attachments of any bug, inbox or feature (screenshots, logs, videos)
-docs/                       requirements, implementation plan, contract.md, environment.md, this file
+docs/                       requirements, implementation plan, contract.md, environment.md, connections.md, this file
 scripts/rebuild-<tag>.sh    rebuilds and opens a native app
 features/
   <id>-<slug>/
@@ -62,7 +62,7 @@ A new project starts with the first three; `/new-project` writes them from the i
 | `.claude/agents/feature-*.md` | the four agents | `--update`, or you: an update keeps your improvements, `/app-workflow share` sends them to all projects |
 | `.claude/skills/feature/`, `.claude/skills/bug/`, `.claude/skills/env/` | the commands | the same |
 | `docs/orchestration.md` | this document | the same |
-| `scripts/docs-site.py`, `.html`, `scripts/vendor/marked.min.js` | builds the searchable page; `--status` prints every feature by state | `--update` only |
+| `scripts/docs-site.py`, `.html`, `scripts/docs-map.js`, `scripts/vendor/marked.min.js` | builds the docs page with the map of the system; `--status` prints every feature by state | `--update` only |
 | `.claude/workflow-version` | the framework version this project has | `--update` only |
 | `scripts/session-cost.py` | shows the cost per branch | `--update` only |
 | `CLAUDE.md` | rules and "Project facts" | you and the agents' reports |
@@ -81,6 +81,7 @@ Setup never overwrites a file that exists.
 | `features/<id>-<slug>/bugs.md` | `/feature new`, `/feature review`, `/bug` | empty at first, then every bug found in the feature |
 | `bugs/B-<NNN>-<slug>/` | `/bug` | only if you attach something |
 | `docs/environment.md`, `scripts/rebuild-<tag>.sh` | agents, see "Environment guide" | when the first work is ready, or at setup; corrected when a command changes |
+| `docs/connections.md` | agents, see "Map of the system" | at setup or when the first feature is done; corrected when a part or connection changes |
 | Code, tests, corrected documents | the developer, on a branch | reach the main branch with a PR |
 | `docs.html`, `.worktrees/`, `.prs/` | scripts and agents | temporary, ignored by git |
 
@@ -126,7 +127,17 @@ Used when a feature changes UI. What counts is in Project facts.
 2. [api] Build the export file                  — api repo
 3. [app] Export button and progress (design/01) — app repo
 Merge order: 1 → 2 → 3
+
+## Checks
+- api: code review passed a1b2c3d (round 1) · QA passed a1b2c3d (round 1)
+- app: code review passed d4e5f6a (round 2) · QA passed d4e5f6a (round 1)
+- criteria: 1-6 passed · 7 owner
+
+## For the owner
+- Export a report from your own account. The agents have no account with real data.
 ```
+
+`/feature review` writes the last two. The numbers under `criteria` are the acceptance criteria in the order of the spec.
 
 ### Complex features
 
@@ -266,6 +277,8 @@ A bug is "small" when it touches only one repo, does not change the contract and
 | B-017 | bug   | Export button stays disabled       | 2026-12-15 · usage | open   | fix/B-017-export   |                               |
 ```
 
+`Bug`: first one short sentence with what the user sees, then what happens, then `Cause: …` once it is known.
+
 `Found`: date plus `review` (code review, before merge), `qa` (QA, before merge), `usage` (after release), `recording` (reported with a screen recording) or `backfill review` (found while reading code).
 
 Rules:
@@ -397,6 +410,49 @@ Live:  /env app production
 ```
 
 Say "ready" only after you saw it run. If it didn't, say which step failed, with the error. If a part can't be loaded on this machine, `Where` says so and names the command for the owner.
+
+## Map of the system
+
+`docs/connections.md` says which apps, services and databases the product has and what talks to what. The docs page draws it as a map ("How it connects") that can be clicked. It lives on `main`, and agents write it: `/new-project` when there is code, otherwise when the first feature is done.
+
+```markdown
+# How it connects
+
+## Places
+| Place | Where |
+| --- | --- |
+| On your computer | this machine |
+| AWS, Frankfurt | cloud |
+
+## Parts
+| Part | Kind | Product | Place | Code | What it does |
+| --- | --- | --- | --- | --- | --- |
+| Shop website | website | React | On your computer | app | Where people look around and order |
+| Shop API | service | Amazon ECS | AWS, Frankfurt | api | Knows the products and the orders |
+| Orders | database | Amazon RDS | AWS, Frankfurt | api | Keeps every order |
+| Payments | payments | Stripe | | | Takes the money |
+
+## Connections
+| From | To | What goes over it | How |
+| --- | --- | --- | --- |
+| Shop website | Shop API | products and orders | HTTPS |
+| Shop API | Orders | saves and reads orders | SQL |
+| Shop API | Payments | the amount to pay | HTTPS |
+
+## What happens
+### Place an order
+1. The website sends the order. (Shop website → Shop API)
+2. The API takes the money, then saves the order. (Shop API → Payments, Shop API → Orders)
+```
+
+- Take every line from code, deploy config or the contract. Leave out what you can't find; never guess a service.
+- A part is something that runs or keeps data on its own, not a folder or a class. Up to about 15 parts stay readable.
+- `Place`: where it runs. Empty means somebody else runs it, such as a payment provider.
+- `Product` is its real name ("Amazon SQS", "SQLite"), `Code` the repo tag or folder.
+- `From` is the side that starts the conversation.
+- `What happens`: the two to five things a user does most, with the connections each step uses.
+- `Kind`: website, extension, desktop app, phone app, command line, chat bot, entry point, service, function, timer, AI model, database, cache, search, files, queue, sign-in, payments, messages, other.
+- Afterwards build the docs page: it names every row it couldn't use.
 
 ## Dispatching to agents
 

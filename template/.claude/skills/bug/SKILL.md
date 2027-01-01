@@ -39,8 +39,10 @@ If any fails, say which and offer `/feature new` instead. When unsure, look at t
 ```markdown
 | ID | Kind | Bug | Found | Status | Fix | Test |
 |----|------|-----|-------|--------|-----|------|
-| B-011 | bug | Export button stays disabled after an error | 2026-12-07 · usage | open | | |
+| B-011 | bug | Export button stays disabled after an error. Cancel an export, and the button can't be used until you restart. | 2026-12-07 · usage | open | | |
 ```
+
+   The `Bug` cell starts with one short sentence saying what the user sees: the docs page uses it as the title. Then what happens, step by step. Anything about the code comes last, after `Cause:`.
 
 7. **Attachments.** Anything the user attaches (screenshots, videos, logs, crash reports) is copied into the bug's own folder in the root, `bugs/B-<NNN>-<slug>/`, whichever list the bug is in (inbox or a feature). Keep the original file names. Link the folder from the `Bug` cell with a path relative to that list (`[…](B-011-export-button/)` from the inbox, `[…](../../bugs/B-011-export-button/)` from a feature) and give its absolute path in the fix brief. No attachments, no folder.
 
@@ -83,7 +85,7 @@ The failing test comes first because it proves the bug is understood and keeps i
 ## Close
 
 When the PR is merged (merging is the user's call):
-1. Update the row: `Status` → `fixed`, `Fix` → PR or commit, `Test` → the regression test name (or `—` with the reason).
+1. Update the row: `Status` → `fixed`, `Fix` → PR or commit, `Cause: <one sentence>` at the end of the `Bug` cell, `Test` → the regression test name (or `—` with the reason).
 2. **If the bug shows the spec was missing something, update the spec.** Add the missing acceptance criterion to the feature's `spec.md`, so the spec describes the feature as it really is and the next review catches a regression. Inconsistencies often end here.
 3. A fixed bug never reopens a `done` feature: the feature stays `done`.
 4. If the bug shows something that holds in other projects too, or an agent should have caught it, add a proposed lesson to `~/.claude/agent-knowledge/inbox.md`.

@@ -47,10 +47,11 @@ It creates the folders, skills, agents, `CLAUDE.md`, backlog and bug list, runs 
 
 ## 3. Fill in
 
-- **`CLAUDE.md`, Project facts:** replace every `TODO`. `<source>/example-project-facts.md` shows the level of detail. Write only commands that exist, and run each test command once. Under "Documents" list every document an agent may need, and delete the example row. Correct the main branch and the code host if the script guessed wrong. For a project without code, write `After 001: <planned command>` under tests and QA. With several repos, also write the contract in `docs/contract.md`.
+- **`CLAUDE.md`, Project facts:** replace every `TODO`. `<source>/example-project-facts.md` shows the level of detail. Write only commands that exist, and run each test command once. Under "Documents" list every document an agent may need, and delete the example row. `Group` is its shelf on the docs page: Product, Technical, Running it or How we work. Correct the main branch and the code host if the script guessed wrong. For a project without code, write `After 001: <planned command>` under tests and QA. With several repos, also write the contract in `docs/contract.md`.
 - **Requirements:** if the project has none, write `docs/requirements.md`: why, who, the first version (for an existing app: what it does today and what comes next), out of scope, open questions. One page.
 - **`backlog.md`:** the first version split into features under MVP, in build order, later ideas under Later, and what the user ruled out under "Won't do".
 - **`docs/environment.md`:** if the project already has something to launch, write it and the rebuild scripts as "Environment guide" in its `docs/orchestration.md` says, and list it under "Documents". Otherwise skip it: agents write it when the first work is ready. `/env` shows it.
+- **`docs/connections.md`:** if there is code, write which apps, services and databases it has and what talks to what, as "Map of the system" in `docs/orchestration.md` says. Otherwise skip it: it is written when the first feature is done.
 
 If `~/.claude/agent-knowledge/` has no pack for the project's language or platform, offer to build one with `/improve-agents <name>`.
 
@@ -74,4 +75,4 @@ If this session was started in another folder, tell the user to open a session i
 python3 <source>/new-project.py <folder> --update
 ```
 
-It brings in the newest process files, keeps what this project improved in them, and leaves `CLAUDE.md` alone. If both changed the same lines, it names the files: combine them with the user. Improvements it kept can go to all projects with `/app-workflow share`. Show `git diff --stat`, compare the rules above "Project facts" with `<source>/template/CLAUDE.md` and offer the differences. Run `--check`: a project set up long ago may lack parts of Project facts; fill them in as in step 3. Commit when the user agrees, only the framework's files and `CLAUDE.md`, not their other work.
+It brings in the newest process files, keeps what this project improved in them, and leaves `CLAUDE.md` alone. If both changed the same lines, it names the files: combine them with the user. Improvements it kept can go to all projects with `/app-workflow share`. Show `git diff --stat`, compare the rules above "Project facts" with `<source>/template/CLAUDE.md` and offer the differences. Run `--check`: a project set up long ago may lack parts of Project facts; fill them in as in step 3. Without `docs/connections.md`, offer to write it. Commit when the user agrees, only the framework's files and `CLAUDE.md`, not their other work.

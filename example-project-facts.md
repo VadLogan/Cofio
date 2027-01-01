@@ -22,11 +22,11 @@ Main branch: `master`. Code host: none yet (no remote), so features and fixes st
 
 The project's own documents. Read one when its last column fits, not all of them.
 
-| Document | Where | Read it when |
-| --- | --- | --- |
-| Requirements | `docs/requirements.md` | writing or reviewing a spec |
-| Architecture | `docs/ARCHITECTURE.md` | changing anything in `shop/`: it says what belongs in which module |
-| Readme | `README.md` | the Python version or the test command changes |
+| Document | Where | Read it when | Group |
+| --- | --- | --- | --- |
+| Requirements | `docs/requirements.md` | writing or reviewing a spec | Product |
+| Architecture | `docs/ARCHITECTURE.md` | changing anything in `shop/`: it says what belongs in which module | Technical |
+| Readme | `README.md` | the Python version or the test command changes | Running it |
 
 ### Contract
 

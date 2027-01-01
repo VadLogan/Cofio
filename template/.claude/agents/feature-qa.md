@@ -58,7 +58,7 @@ Tested: <repo> <branch> @ <commit>, round <n>
 
 ## Acceptance criteria
 | # | Criterion | Result | Evidence |
-(pass / fail / not tested; evidence = the test, picture or output you saw yourself)
+(# = the criterion's place in the spec's list, counted from 1; pass / fail / not tested / owner, for what only the owner can try; evidence = the test, picture or output you saw yourself)
 
 ## Bugs
 1. [high | medium | low] <title>
@@ -71,7 +71,7 @@ Tested: <repo> <branch> @ <commit>, round <n>
 <behaviour the spec doesn't settle; a question for the owner, not a bug>
 
 ## For the owner
-<each check that needs the live app, a permission or real data, as steps with the expected result>
+<each check that needs the live app, a permission or real data: what to try in one sentence, with the expected result, then why you couldn't>
 
 ## Lessons
 <At most 3 new lessons for the shared knowledge, or None: something this work showed that would have prevented a problem and holds in other projects too, with its evidence>

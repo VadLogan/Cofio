@@ -4,241 +4,187 @@
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%229%22 fill=%22%231C1D21%22/><rect x=%227%22 y=%2210%22 width=%2218%22 height=%2214%22 rx=%227%22 fill=%22%23fff%22/><circle cx=%2213%22 cy=%2217%22 r=%222%22 fill=%22%23FF4F3A%22/><circle cx=%2219%22 cy=%2217%22 r=%222%22 fill=%22%23FF4F3A%22/></svg>">
 <style>
-/* Graphite with signal colours; the dark strip is the features overview. */
+/* Yellow is only ever "your turn". Blue is work in progress and links, green is done, red is an open bug. */
 :root{
-  --paper:#fff;--mist:#f3f4f7;--line:#e2e5eb;--ink:#1c1d21;--soft:#565a66;--accent:#2559d6;--mark:#ffe58a;
-  --done:#1b8a4b;--progress:#9a5b00;--merged:#6a45d8;--open:#cf3420;--ready:#0b7a88;--draft:#6b7080;--replaced:#6b7080;
-  --hud:#1c1d21;--hud-line:#34363e;
-  --display:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;--body:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --ink:#1c1d21;--soft:#565a66;--page:#fff;--mist:#f3f4f7;--line:#e2e5eb;--edge:#b9bdc9;--rest:#d9dce4;--hover:#e4e6ec;--track:#e9ebf0;--over:#f4f5f8;--seg:#fff;
+  --blue:#2559d6;--blue-rest:#c3d0f3;--built:#e8eefc;--built-now:#b3c5f4;--built-rest:#cbd6f0;--turn:#ffe58a;--turn-soft:#4d4a35;--turn-line:rgba(28,29,33,.18);--turn-rest:rgba(28,29,33,.16);--turn-at:#fff;
+  --green:#1b8a4b;--red:#cf3420;--cmd:#1c1d21;--cmd-text:#fff;--cmd-copy:#ffe58a;--mark:#ffe58a;
+  --raise:#fff;--stage:#eceef3;--slab:#fff;--plate:rgba(255,255,255,.9);--spot:#c9d7fb;--wire:#7d8394;--edge-l:#d9dde6;--edge-r:#c6ccd9;--cloud-l:#3f424c;--cloud-r:#1c1d21;--cloud-text:#fff;
+  --frame:#1c1d21;--frame-top:#5a5e6b;--frame-side:#34363e;--out:#fff;--out-side:#eceef3;--dash:#6b7080;--glyph:#34363e;
+  --head:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;--body:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme:dark){:root{
-  --paper:#17181c;--mist:#202228;--line:#31343d;--ink:#f1f2f5;--soft:#a9aebb;--accent:#8fb0ff;--mark:#6b5600;
-  --done:#58d68a;--progress:#ffc24b;--merged:#b39bff;--open:#ff7a68;--ready:#5fd0dd;--draft:#9aa0ae;--replaced:#9aa0ae;
-  --hud:#24262d;--hud-line:#3b3e48;
+  --ink:#f1f2f5;--soft:#a9aebb;--page:#17181c;--mist:#202228;--line:#31343d;--edge:#5a5e6b;--rest:#3b3e48;--hover:#2d3039;--track:#26282f;--over:#30333c;--seg:#3b3f4a;
+  --blue:#8fb0ff;--blue-rest:#3a4a78;--built:#212b45;--built-now:#46588c;--built-rest:#35426a;--turn:#3a341c;--turn-soft:#d6cfab;--turn-line:rgba(255,255,255,.18);--turn-rest:rgba(255,255,255,.2);--turn-at:#ffe58a;
+  --green:#1f9a55;--red:#d8432f;--cmd:#ffe58a;--cmd-text:#1c1d21;--cmd-copy:#1c1d21;--mark:#6b5600;
+  --raise:#2a2d35;--stage:#202228;--slab:#343843;--plate:rgba(52,56,67,.9);--spot:#40528a;--edge-l:#50545f;--edge-r:#434751;--cloud-l:#e4e6ec;--cloud-r:#b9bdc9;--cloud-text:#17181c;
+  --frame:#9aa0b0;--frame-top:#d0d4de;--frame-side:#6b7080;--out:#282b33;--out-side:#31343d;--dash:#9aa0ad;--glyph:#e4e6ec;
 }}
 *{box-sizing:border-box}
-html{scroll-padding-top:24px}
-body{margin:0;font:15px/1.5 var(--body);color:var(--ink);background:var(--paper);display:grid;grid-template-columns:264px minmax(0,1fr)}
-a{color:var(--accent);text-underline-offset:3px;text-decoration-thickness:1px}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
-h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
-button,input,select{font:inherit;color:inherit}
-.num{font-variant-numeric:tabular-nums}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+body{margin:0;font:15px/1.5 var(--body);color:var(--ink);background:var(--page);display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh}
+a{color:var(--blue);text-underline-offset:3px}a:hover{color:var(--ink)}
+.n a,a.n{color:var(--ink);text-decoration:none}.n a:hover,a.n:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+input::placeholder{color:var(--soft);opacity:1}
+h1,h2,h3{margin:0;font-family:var(--head);text-wrap:balance}
+h1{font-size:32px;line-height:1.2}h2{font-size:21px;line-height:1.3}h3{font-size:17px;line-height:1.35}
+h1 small,h2 small{font-weight:500;color:var(--soft);font-size:1em}h1 small{font-size:21px}
+ul.l{margin:0;padding:0;list-style:none}
+small,.small{font-size:14px;color:var(--soft)}
+.soft{color:var(--soft)}
+code{font:.9em var(--mono);padding:1px 6px;border-radius:5px;background:var(--mist);overflow-wrap:anywhere}
 
-/* status: shape and word carry the meaning, colour only helps */
-.st{display:inline-flex;align-items:center;gap:7px;font-weight:600;white-space:nowrap;color:var(--c)}
-.g{width:16px;height:16px;flex:none;color:var(--c)}
-.s-done,.s-fixed{--c:var(--done)}.s-in-progress{--c:var(--progress)}.s-merged,.s-fix-merged,.s-picked-up{--c:var(--merged)}
-.s-open{--c:var(--open)}.s-ready{--c:var(--ready)}.s-draft,.s-idea{--c:var(--draft)}.s-replaced{--c:var(--replaced)}
-
-/* sidebar */
-aside{position:sticky;top:0;height:100vh;overflow:auto;background:var(--mist);padding:20px 14px 28px;display:flex;flex-direction:column;gap:4px}
-.brand{display:flex;align-items:center;gap:10px;font:700 17px var(--display);color:var(--ink);text-decoration:none;padding:0 8px 14px}
-.brand svg{width:30px;height:30px}
-.find{display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--soft);cursor:pointer;text-align:left}
-.find:hover{border-color:var(--soft)}.find svg{width:16px;height:16px;flex:none}
-kbd{margin-left:auto;font:12px var(--body);padding:1px 6px;border:1px solid var(--line);border-radius:5px;color:var(--soft)}
-aside nav{display:contents}
-aside nav a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;color:var(--ink);text-decoration:none}
-aside nav a:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
-aside nav a[aria-current]{background:var(--ink);color:var(--paper);--c:currentColor}
-aside nav a[aria-current] .g,.chip[aria-pressed=true] .g{color:inherit;--tickc:var(--ink)}
-aside nav a span.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-aside nav a .num{margin-left:auto;color:var(--soft);font-size:13px;white-space:nowrap}aside nav a[aria-current] .num{color:inherit}
-aside nav svg:not(.g){width:18px;height:18px;flex:none}
-aside h2{font-size:13px;font-weight:600;color:var(--soft);padding:18px 10px 4px}
-aside .small a{font-size:14px;padding-block:5px}
-
-main{padding:36px clamp(20px,4vw,56px) 96px;min-width:0}
-.page{max-width:1180px;margin-inline:auto}
-.page>header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:20px}
-.page>header h1{font-size:32px;font-weight:700}
-.page>header p{margin:0;color:var(--soft)}
-
-/* overview: every feature on one track */
-.hud{background:var(--hud);color:#f4f5f7;border-radius:20px;padding:30px 32px 22px;margin-bottom:44px;
-  --done:#3ddc74;--progress:#ffc83d;--merged:#a98bff;--open:#ff6a57;--ready:#4cc9d8;--draft:#8a8f9c;--replaced:#9aa0ae}
-.hud .seg.s-replaced{--c:#4b4f5b}
-.hud h1{font-size:clamp(24px,2.7vw,36px);font-weight:600;max-width:26ch;margin-bottom:26px}
-.track{display:flex;gap:3px;align-items:flex-start}
-.track .grp{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0}
-.track .segs{display:flex;gap:3px;align-items:flex-end}
-.seg{flex:1 1 0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;text-decoration:none;color:#16171a;padding-top:16px;position:relative}
-.seg i{display:grid;place-items:center;height:46px;border-radius:4px;background:var(--c);font:600 10.5px var(--body);font-variant-numeric:tabular-nums;transition:height .15s,margin .15s}
-.seg.s-replaced i{color:#e4e6ec}.seg.s-draft i{background:none;border:1.5px dashed var(--c);color:#e4e6ec}
-.seg:hover i,.seg:focus-visible i{height:54px;margin-top:-8px}
-.seg b{position:absolute;top:2px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--open)}
-.grp>a{border-top:2px solid var(--c);padding-top:6px;font-size:12.5px;color:#d5d8e0;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.grp>a:hover{color:#fff;text-decoration:underline}
-.cap{min-height:24px;margin:16px 0 0;color:#c6cad4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cap b{color:#fff}
-.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:18px;border-top:1px solid var(--hud-line)}
-.legend a{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.07);color:#f4f5f7;text-decoration:none}
-.legend a:hover{background:rgba(255,255,255,.15)}
-@media (prefers-reduced-motion:no-preference){.hud.play .track{animation:play 1s cubic-bezier(.3,.1,.2,1)}@keyframes play{from{clip-path:inset(-10px 100% -10px 0)}to{clip-path:inset(-10px 0 -10px 0)}}}
-
-.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:44px 56px}
-.cols>div{display:grid;gap:44px;align-content:start}
-.block h2{font-size:21px;margin-bottom:4px}.block>p{margin:0 0 6px;color:var(--soft);max-width:62ch}
-.rows{list-style:none;margin:0;padding:0}
-.rows>li{border-top:1px solid var(--line)}.rows>li:first-child{border-top:0}
-.rows a.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 12px;padding:12px 10px;margin-inline:-10px;border-radius:10px;color:var(--ink);text-decoration:none;align-items:start}
-.rows a.row:hover,tbody tr[data-href]:hover{background:var(--mist)}
-.rows .g{margin-top:3px}.rows .tt{font-weight:600}.rows .sub{grid-column:2/4;color:var(--soft);font-size:14px}
-.rows .when{color:var(--soft);font-size:13.5px;white-space:nowrap}
-.more{display:inline-block;margin-top:8px}
-.id{color:var(--soft);font-weight:500;font-variant-numeric:tabular-nums;margin-right:6px}
-
-/* five steps from spec to done */
-.steps{display:flex;gap:4px;list-style:none;padding:0;margin:0}
-.steps li{flex:1;font-size:13px;color:var(--soft);border-top:5px solid var(--line);border-radius:3px;padding-top:7px;min-width:0}
-.steps li.on{border-color:var(--c)}.steps.s-in-progress li.on{border-color:#f0a100}.steps li[aria-current]{color:var(--c);font-weight:700}
-.rows .steps{grid-column:2/4;margin-top:7px;max-width:260px}.rows .steps li{font-size:0;padding:0;flex:1}
-
-/* lists */
-.tools{position:sticky;top:0;z-index:2;background:var(--paper);padding:10px 0 14px;display:grid;gap:12px;border-bottom:1px solid var(--line)}
-.tools .top{display:flex;gap:10px;flex-wrap:wrap}
-.tools input{flex:1 1 260px;max-width:440px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--mist)}
-.tools select{display:none;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--mist)}
-.facets{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
-.facet{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:0;padding:0;margin:0}
-.chip{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border:1px solid var(--line);border-radius:99px;background:none;cursor:pointer;font-size:14px;white-space:nowrap}
-.chip:hover{border-color:var(--soft)}.chip .num{color:var(--soft);font-size:13px}
-.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper);--c:currentColor}.chip[aria-pressed=true] .num{color:inherit}
-.chip[data-none]{opacity:.45}
-.link{background:none;border:0;padding:4px;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-table.list{width:100%;border-collapse:collapse}
-.list th{font-weight:600;font-size:13.5px;text-align:left;color:var(--soft);padding:10px 12px;white-space:nowrap}
-.list th button{background:none;border:0;padding:0;font:inherit;cursor:pointer;display:inline-flex;gap:5px;align-items:center}
-.list th button:hover,.list th[aria-sort] button{color:var(--ink)}
-.list th button svg{width:10px;height:10px;opacity:0}.list th[aria-sort] button svg{opacity:1}.list th[aria-sort=descending] svg{transform:scaleY(-1)}
-.list th:first-child,.list td:first-child{padding-left:12px}
-.list td{padding:12px;border-top:1px solid var(--line);vertical-align:top}
-.list tr[data-href]{cursor:pointer}
-.list .grouph th{padding:26px 12px 9px;font:700 17px var(--display);color:var(--ink)}.list .grouph .g{vertical-align:-2px;margin-right:9px}.list .grouph .num{color:var(--soft);font-weight:500;margin-left:7px}
-.list .name a{color:var(--ink);font-weight:600;text-decoration:none}.list .name a:hover{text-decoration:underline}
-.list .name .sub,.list td .sub{color:var(--soft);font-size:14px;margin-top:3px}
-.list .name .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:76ch}
-.list .part .name{padding-left:38px}
-.list td.r,.list th.r{white-space:nowrap}.hot{color:var(--open);font-weight:700}.none{color:var(--soft);opacity:.55}
-.bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:7px;width:130px}.bar i{display:block;height:100%;background:var(--done)}
-.empty{padding:56px 12px;color:var(--soft);text-align:center}
-.tag{display:inline-block;font-size:12.5px;font-weight:600;line-height:1.5;padding:0 7px;border-radius:5px;background:var(--mist);color:var(--soft);border:1px solid var(--line);white-space:nowrap}
-
-/* reading */
-.read{display:grid;grid-template-columns:minmax(0,720px) 220px;gap:64px;justify-content:center}
-.crumbs{display:flex;flex-wrap:wrap;gap:4px 8px;color:var(--soft);font-size:14px;margin-bottom:14px}.crumbs a{color:inherit}
-.read h1{font-size:clamp(28px,3.4vw,40px);font-weight:700;letter-spacing:-.01em}.read h1.bug{font-size:26px;line-height:1.3;text-wrap:pretty}
-.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin:16px 0 22px;color:var(--soft);align-items:center}
-.note{margin:0 0 22px;padding:12px 16px;border-radius:10px;background:color-mix(in srgb,var(--c) 10%,var(--paper));color:var(--ink)}
-.tabs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;border-bottom:1px solid var(--line);margin:28px 0 30px}
-.tabs a{padding:9px 13px;color:var(--soft);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}
-.tabs a:hover{color:var(--ink)}.tabs a[aria-current]{color:var(--ink);border-color:var(--ink)}
-.tabs button{margin-left:auto}
-.prose{font-size:16.5px;line-height:1.65;overflow-wrap:break-word}
-.prose p,.prose ul,.prose ol{margin:0 0 16px}
-.prose h2{font-size:25px;margin:48px 0 14px}.prose section:first-child h2,.prose>:first-child{margin-top:0}
-.prose h3{font-size:19px;margin:30px 0 10px}
-.prose ul,.prose ol{padding-left:22px}.prose li{margin-bottom:9px;padding-left:4px}.prose li::marker{color:var(--soft);font-variant-numeric:tabular-nums}
-.prose li>ul,.prose li>ol{margin:8px 0 4px}
-.prose .lead,.prose strong{font-weight:640;color:var(--ink)}.prose .rest,.prose .next{color:var(--soft)}.dots{display:none}
-.prose p.label{font:700 17px var(--display);margin:26px 0 8px}
-.prose code{font:.86em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--mist);padding:.12em .36em;border-radius:5px;color:inherit}
-.prose pre{background:var(--mist);padding:16px 18px;border-radius:10px;overflow:auto;line-height:1.5}.prose pre code{padding:0;background:none}
-.prose table{border-collapse:collapse;display:block;overflow:auto;font-size:15px;margin-bottom:20px}
-.prose th,.prose td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--line)}.prose th{color:var(--soft);font-weight:600}
-.prose img,.shots img,.shots video{max-width:100%;border-radius:10px;border:1px solid var(--line)}
-.prose .tag{vertical-align:1.5px}.read h1.bug code{font-size:.84em}
-.prose .ref{color:inherit;text-decoration-style:dotted}
-.prose section[data-k=why]{background:var(--mist);border-radius:14px;padding:24px 26px 12px;font-size:18px}
-.prose section[data-k=why] h2{font-size:18px;margin:0 0 8px}.prose section[data-k=why] :is(.rest,.next){color:inherit}
-.prose section[data-k=acceptance-criteria] ul{list-style:none;padding-left:0}
-.prose section[data-k=acceptance-criteria] ul>li{padding-left:30px;position:relative}
-.prose section[data-k=acceptance-criteria] ul>li::before{content:"";position:absolute;left:3px;top:.42em;width:14px;height:14px;border:1.7px solid var(--soft);border-radius:4px}
-.prose.met section[data-k=acceptance-criteria] ul>li::before{border-color:var(--done);background:var(--done);-webkit-mask:var(--tick) center/100% 100%;mask:var(--tick) center/100% 100%;--tick:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><path fill-rule='evenodd' d='M3 0h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3zm3 10.6 5.2-5.4-1.3-1.2L6 8.100 4.100 6.200 2.800 7.500z'/></svg>")}
-.prose section[data-k=out-of-scope]{color:var(--soft)}
-.brief .rest{display:none}.brief .dots{display:inline;color:var(--accent);font-weight:700}
-.brief .has-rest{cursor:pointer}.brief .open>.rest,.brief .open>p>.rest{display:inline}.brief .open>.dots{display:none}
-.shots{display:grid;gap:26px;margin-top:20px}.shots figure{margin:0}.shots figcaption{color:var(--soft);font-size:14px;margin-top:6px}
-dl.meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 22px;margin:28px 0;padding-top:24px;border-top:1px solid var(--line);overflow-wrap:break-word}.meta dt{color:var(--soft)}.meta dd{margin:0}
-.toc{position:sticky;top:36px;align-self:start;max-height:calc(100vh - 72px);overflow:auto;font-size:14px}
-.toc h2{font-size:14px;margin:0 0 8px;color:var(--soft);font-weight:600}.toc nav+h2{margin-top:28px}
-.toc a{display:flex;gap:8px;padding:5px 0 5px 12px;border-left:2px solid var(--line);color:var(--soft);text-decoration:none}.toc a .g{width:14px;height:14px;margin-top:3px}
-.toc a:hover{color:var(--ink)}.toc a[aria-current]{border-color:var(--ink);color:var(--ink);font-weight:600}
+/* menu */
+aside{position:sticky;top:0;height:100vh;overflow:auto;background:var(--mist);padding:20px 14px 24px;display:flex;flex-direction:column;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px;font:700 17px var(--head);color:var(--ink);text-decoration:none}.brandrow{display:flex;align-items:center}.brand svg{width:30px;height:30px;flex:none}
+.field{min-height:44px;padding:0 12px;border:1px solid var(--edge);border-radius:8px;background:var(--page)}
+aside .field{width:100%;flex:none}
+#menu{display:none}
+nav.main{display:flex;flex-direction:column;gap:2px}
+nav.main a,#hits a{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 10px;border-radius:8px;color:var(--ink);text-decoration:none;line-height:1.35}
+nav.main a:hover,#hits a:hover,#hits a[aria-selected=true]{background:var(--hover)}
+nav.main a[aria-current]{background:var(--ink);color:var(--page)}
+nav.main svg{width:18px;height:18px;flex:none}nav.main a span{flex:1;min-width:0;overflow-wrap:break-word}
+nav.main .g{padding-left:38px}nav.main .d{padding-left:54px;font-size:14px}
+nav.main b{min-width:22px;padding:0 7px;border-radius:99px;background:#ffe58a;color:#1c1d21;font-size:13px;line-height:22px;text-align:center}
+nav.main hr{width:calc(100% - 20px);margin:10px;border:0;border-top:1px solid var(--rest)}
+#hits a{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;min-height:52px}#hits small{font-size:13px}#hits p{margin:0;padding:0 10px 6px;font-size:13.5px;color:var(--soft)}
+#hits .bit{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.made{padding:10px 10px 0;font-size:13px;line-height:1.45;color:var(--soft)}
 mark{background:var(--mark);color:inherit;border-radius:3px}
 
-/* search */
-dialog{width:min(720px,calc(100vw - 32px));max-height:min(76vh,760px);margin:11vh auto auto;padding:0;border:0;border-radius:18px;background:var(--paper);color:var(--ink);box-shadow:0 30px 80px rgba(10,12,20,.4);overflow:hidden}
-dialog[open]{display:flex;flex-direction:column}
-dialog::backdrop{background:rgba(20,22,28,.5)}
-dialog input{border:0;outline:0;background:none;font:500 20px var(--body);padding:20px 24px 14px;width:100%}
-dialog input:focus-visible{outline:0}
-dialog .facet{padding:2px 20px 14px;border-bottom:1px solid var(--line)}
-#hits{overflow:auto;padding:8px;flex:1}
-#hits a{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:2px 12px;padding:10px 14px;border-radius:10px;text-decoration:none;color:var(--ink)}
-#hits a[aria-selected=true]{background:var(--mist)}#hits .g{margin-top:3px}
-#hits .tt{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hits .where{color:var(--soft);font-size:13.5px;white-space:nowrap;max-width:210px;overflow:hidden;text-overflow:ellipsis}
-#hits small{grid-column:2/4;color:var(--soft);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{padding:40px clamp(20px,4vw,56px) 64px;min-width:0;outline:0}
+main>div{max-width:1240px}
+.say{margin:8px 0 0;max-width:640px;font-size:17px;color:var(--soft)}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;margin-bottom:32px}.top>div{display:flex;flex-wrap:wrap;gap:12px}.top .field{width:220px}
+.hd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px;margin-bottom:12px}
+.back{display:inline-flex;align-items:center;min-height:32px;margin-bottom:4px}
+.seg{display:flex;flex-wrap:wrap;gap:2px;padding:4px;border-radius:12px;background:var(--track)}
+.seg button{min-height:44px;padding:0 16px;border:0;border-radius:9px;background:none;font-size:14.5px;white-space:nowrap}.seg button:hover{background:var(--over)}.seg button[aria-pressed=true]{background:var(--seg)}
+.btn{min-height:44px;padding:0 14px;border:1px solid var(--edge);border-radius:8px;background:var(--page)}
+.cmd span{overflow-wrap:break-word}.cmd.quiet span{white-space:nowrap}
+.cmd{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:44px;padding:8px 14px;border:0;border-radius:8px;background:var(--cmd);color:var(--cmd-text);font:14px/1.35 var(--mono);text-align:left}
+.cmd i{min-width:48px;font:600 13px/1.35 var(--body);color:var(--cmd-copy);text-align:right}
+.cmd.quiet{background:none;border:1px solid var(--edge);color:var(--ink)}.cmd.quiet i{color:var(--blue)}
+.icon{width:16px;height:16px;flex:none;margin-top:3px}
+.tag{display:inline-block;padding:0 7px;border-radius:5px;background:var(--mist);border:1px solid var(--line);font-size:12.5px;font-weight:600;line-height:1.5;color:var(--soft);white-space:nowrap}
 
-@media (max-width:1240px){.read{grid-template-columns:minmax(0,720px)}.toc{display:none}}
-@media (max-width:1100px){.cols{grid-template-columns:minmax(0,1fr)}.seg i{font-size:0}.wide{display:none}.tools select{display:block}}
+/* rows of features, bugs and ideas */
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:14px 0;border-top:1px solid var(--line)}
+.row>.name{flex:3 1 340px;min-width:0}.row>.name>div:first-child{font-size:16px;font-weight:600;line-height:1.35}.row>.name small:first-of-type{font-weight:400}
+.row>.now{flex:1 1 200px}.row>.now small{display:block}.hot{margin-left:-7px;padding:2px 7px;border-radius:5px;background:#ffe58a;color:#1c1d21}
+.bars{flex:0 0 147px;display:flex;gap:3px}.bars i{width:22px;height:7px;border-radius:3px;background:var(--rest)}
+.past{background:var(--ink)!important}.bars .you,.sw.you{background:#ffe58a;box-shadow:inset 0 0 0 1.5px #1c1d21}.bars .on{background:linear-gradient(90deg,var(--blue) var(--p),var(--blue-rest) var(--p))}
+.grouph{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 24px;margin-bottom:12px;font-size:14px;color:var(--soft)}.grouph h2{flex:3 1 340px;color:var(--ink)}.grouph div{flex:0 0 147px;display:flex;justify-content:space-between}.grouph p{flex:1 1 200px;margin:0}
+.block{margin-bottom:44px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0 32px}.grid li{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 0;border-top:1px solid var(--line)}.grid .icon{margin:0}.grid a{flex:1}
+details>summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--edge);border-radius:8px;list-style:none}details>summary::-webkit-details-marker{display:none}details[open]>summary{margin-bottom:14px}
+
+/* your turn */
+.turn{margin-bottom:48px;padding:24px 28px 10px;border-radius:16px;background:var(--turn)}.turn small,.turn .hd{color:var(--turn-soft)}.turn h2{color:var(--ink)}
+.turn .row{border-color:var(--turn-line)}.turn .name{flex:1 1 200px}.turn .do{flex:2 1 280px}.turn .do small{display:block}.turn .row>.c{flex:1 1 260px;max-width:320px}.turn summary{border-color:var(--turn-soft);margin-bottom:14px}
+.two{display:flex;flex-wrap:wrap;gap:48px 56px;margin-bottom:48px}.two>*{flex:1 1 380px;min-width:0}
+.bug1{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.all{display:flex;gap:3px;height:14px;margin:18px 0 12px}.all span,.sw{border-radius:4px;background:var(--rest)}.sw{flex:none;width:14px;height:14px}
+.all .done,.sw.done{background:var(--green)}.all .turn1{background:#ffe58a;box-shadow:inset 0 0 0 1.5px #1c1d21}.all .built,.sw.built{background:var(--blue)}.all .planned,.sw.planned{background:var(--page);box-shadow:inset 0 0 0 1.5px #8a8f9c}.all .old,.sw.old{background:var(--edge)}
+.count li{display:flex;align-items:center;gap:12px;padding:8px 0}.count b{min-width:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.shelves{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px 32px}.shelves h3{margin-bottom:4px}
+
+/* one feature */
+.panel{margin:26px 0 28px;padding:22px 28px 20px;border-radius:16px;background:var(--mist);--s:var(--soft);--r:var(--rest);--w:var(--rest)}
+.panel.turn{--s:var(--turn-soft);--r:var(--turn-rest);background:var(--turn)}.panel.built{--r:var(--built-rest);--w:linear-gradient(90deg,var(--blue) 50%,var(--built-now) 50%);background:var(--built)}
+.panel>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 32px;margin-bottom:20px}.panel>div>:first-child{flex:1 1 340px}.panel>div>.cmd{flex:1 1 240px;max-width:300px}.panel p{margin:3px 0 0;color:var(--s)}.panel p a{color:var(--ink)}
+.panel ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:14px 6px}.panel li{font-weight:600;min-width:0}.panel li::before{content:"";display:block;height:8px;margin-bottom:8px;border-radius:4px;background:var(--r)}
+.panel li.past{background:none!important}.panel li.past::before{background:var(--ink)}.panel li.at::before{background:var(--w)}.panel.turn li.at::before{background:var(--turn-at);box-shadow:inset 0 0 0 1.5px var(--ink)}.panel li small{display:block;font-weight:400;color:var(--s)}
+.slim{display:flex;gap:12px;margin:26px 0 28px;padding:14px 20px;border:1px solid var(--line);border-radius:12px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px;margin-bottom:40px;padding:4px;border-radius:12px;background:var(--track)}
+.tabs a{min-height:56px;padding:9px 16px;border-radius:9px;color:var(--ink);text-decoration:none;font:700 16px/1.4 var(--head)}.tabs a:hover{background:var(--over)}.tabs a[aria-current]{background:var(--seg)}.tabs small{display:block;font:14px/1.5 var(--body)}
+.side{display:grid;grid-template-columns:minmax(0,740px) minmax(190px,1fr);gap:32px 56px;align-items:start}.side.half{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.side:not(:has(>:nth-child(2))){display:block;max-width:740px}
+.toc{position:sticky;top:32px;font-size:14px;max-width:260px;justify-self:end;width:100%}.toc b{font-weight:600}.toc a{display:flex;align-items:center;min-height:36px;padding:8px 0;border-top:1px solid var(--line);line-height:1.35}.toc b+a{margin-top:4px}.toc p{color:var(--soft);margin:24px 0 0;overflow-wrap:anywhere}
+.ask{padding:14px 18px;border-radius:10px;background:var(--turn);margin-top:12px}.ask b{display:block;font-weight:600}.ask span{color:var(--turn-soft)}
+.crit{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line)}.crit>div{flex:1;min-width:0}.crit>small{flex:none}.crit p,.crit ul{margin:0}.crit .icon{margin-top:4px}
+.shots{display:grid;gap:24px;margin-top:14px}.shots figure{margin:0}.shots img,.shots video,.prose img{max-width:100%;border:1px solid var(--line);border-radius:12px}figcaption{margin-top:6px;font-size:14px;color:var(--soft)}
+
+/* text from the files */
+.prose{font-size:16px;line-height:1.6;overflow-wrap:break-word}
+.prose section{margin-bottom:36px;scroll-margin-top:24px}.prose h2{margin-bottom:8px}.prose h3{margin:24px 0 8px}.prose h4{margin:18px 0 6px}
+.prose p,.prose ul,.prose ol{margin:0 0 14px}.prose ul,.prose ol{padding-left:22px}.prose li{margin-bottom:8px;padding-left:4px}.prose li>ul,.prose li>ol{margin:8px 0 0}
+.prose pre{background:var(--mist);padding:14px 16px;border-radius:10px;overflow:auto;font-size:14px}.prose pre code{padding:0;background:none;overflow-wrap:normal}
+.prose table{display:block;overflow:auto;margin-bottom:16px}.prose :is(h1){font-size:25px;margin-bottom:10px}
+.prose table,.t{border-collapse:separate;border-spacing:0;font-size:15px;line-height:1.5}.t,.prose .t{display:table;width:100%;margin:0}
+.prose th,.prose td,.t th,.t td{text-align:left;vertical-align:top;padding:12px 16px 12px 0;border-top:1px solid var(--line);font-weight:400}
+.prose thead th,.t thead th{padding:0 16px 10px 0;border:0;font-size:13.5px;font-weight:600;color:var(--soft)}
+.scroll{overflow-x:auto;margin-top:14px}.scroll .t{min-width:560px}.scroll .t.fit{min-width:0}
+.ref{color:inherit;text-decoration-style:dotted}
+
+/* bugs */
+.bugs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:40px 48px;align-items:start}
+.bugs section{margin-bottom:32px}.bugs section h2{font-size:18px;margin-bottom:10px}
+.pick{display:flex;align-items:flex-start;gap:12px;min-height:60px;padding:10px 12px;border-radius:10px;color:var(--ink);text-decoration:none;line-height:1.4}.pick:hover{color:var(--ink);background:var(--over)}.pick[aria-current]{background:var(--track)}.pick small{display:block}
+article.bug{position:sticky;top:24px;border:1px solid var(--line);border-radius:16px;overflow:hidden;scroll-margin-top:16px}.bug header{padding:28px 32px 24px;background:var(--mist)}.bug.turn1 header{background:var(--turn)}.bug header h2{font-size:24px;line-height:1.25;margin-bottom:6px}.bug header .cmd{max-width:300px;margin-top:18px}
+.bug>div{padding:24px 32px 30px}.bug p{margin:6px 0 14px}.bug .big{font-size:16px;line-height:1.6}.bug h3+dl{margin-top:10px}.bug .tech{margin-top:26px;padding-top:24px;border-top:1px solid var(--line)}
+dl{margin:0;display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px 16px}dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
+
+/* documentation */
+.shelf{display:flex;flex-wrap:wrap;gap:12px 48px;margin-bottom:44px;scroll-margin-top:24px}.shelf>div{flex:1 1 220px}.shelf>div p{margin:4px 0 0;max-width:240px;color:var(--soft)}.shelf>ul{flex:3 1 480px;min-width:0}
+.shelf li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 32px;padding:14px 0 16px;border-top:1px solid var(--line)}.shelf li>div{flex:1 1 260px;max-width:460px}.shelf li h3{font:600 16px/1.4 var(--body)}.shelf li p{margin:0;color:var(--soft)}.shelf li>small{flex:0 0 92px}
+.mini{display:block;width:230px;max-width:100%;border-radius:12px;background:var(--stage)}
+
+/* the map */
+.follow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:22px 0 16px}
+.map{position:relative;container-type:inline-size;margin:16px 0 40px}.stage{overflow-x:auto;border-radius:16px;background:var(--stage)}.world{position:relative;margin:auto}
+.ground{position:absolute;inset:0}.world button{position:absolute;padding:0;border:0;background:none}
+.place{height:25px;padding:0 14px!important;font:600 14px/25px var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform-origin:0 0}.place.cloud{color:var(--cloud-text)}.place:hover{text-decoration:underline}
+.ground [data-place].dim,.place.dim{opacity:.5}
+.wire{fill:none;stroke:var(--wire);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.wire .tip{fill:var(--wire);stroke-width:1}.wire.lit{stroke:var(--blue)}.wire.lit .tip{fill:var(--blue)}.wire.dim{opacity:.28}
+.part{width:176px;font:13.5px/19px var(--body)}.part:hover b{color:var(--blue)}.shape{position:absolute;left:48px;overflow:visible}.spot{fill:none}.part[aria-pressed=true] .spot{fill:var(--spot)}
+.name>span{display:inline-block;max-width:100%;padding:0 8px;border-radius:8px;background:var(--plate)}.part .name{position:absolute;left:0;right:0}.part b{display:block;font-weight:600}.part small{display:block;font-size:13px}
+.part.dim .shape{opacity:.28}.part.dim :is(b,small){opacity:.45}
+.badge{position:absolute;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--blue);color:var(--page);font:700 13px/24px var(--body);text-align:center;pointer-events:none}
+.info{margin:12px 0}.hint{margin:0;padding:14px 4px;color:var(--soft)}
+.info section{padding:16px 20px 18px;border:1px solid var(--line);border-radius:12px;background:var(--raise);font-size:14px;line-height:20px}.info header{display:flex;justify-content:space-between;gap:12px;margin-right:-12px}.info header h2{font-size:18px}.info header span{color:var(--soft)}.info header button{flex:none;width:44px;height:44px;margin-top:-8px;border:0;border-radius:8px;background:none}.info header button:hover{background:var(--hover)}
+.info p{margin:8px 0 0}.info .hint{margin:0}.info ol,.info ul{margin:12px 0 0;padding:0;list-style:none}.info ol li{display:flex;gap:10px;margin-top:8px}.info .n{flex:none;width:20px;height:20px;border-radius:10px;background:var(--blue);color:var(--page);font-size:12px;font-weight:700;text-align:center}.info ul li{display:flex;justify-content:space-between;gap:16px;padding:3px 0;border-top:1px solid var(--line)}.info b{font-weight:600}.info ul small{flex:none}
+.kinds{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.kinds button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 10px 0 4px;border:0;border-radius:8px;background:none;font-size:14px;text-align:left}.kinds button:hover{background:var(--hover)}.kinds button[aria-pressed=true]{background:var(--rest)}.kinds span{flex:1}
+@container (min-width:980px){.panel-in .info{position:absolute;right:20px;top:20px;width:404px;max-height:420px;overflow:auto;margin:0}.panel-in .hint{text-align:right}.legend-in .kinds{position:absolute;left:16px;bottom:14px;width:196px;display:block}}
+.pic{display:block;flex:none}.scroll .t.parts{min-width:860px;table-layout:fixed}.t.parts th[scope] span{display:flex;align-items:center;gap:10px;font-weight:600}.t.parts .pic{margin:-4px 0}.t.parts td small{display:block}.t.parts :is(td,th):nth-child(1){width:23%}.t.parts :is(td,th):nth-child(2){width:19%}.t.parts :is(td,th):nth-child(3){width:29%}.t.parts :is(td,th):nth-child(5){width:9%}
+
+@media (max-width:1180px){.side{grid-template-columns:minmax(0,1fr)}.side .toc{display:none}.bugs{gap:32px}}
 @media (max-width:860px){
-  body{grid-template-columns:minmax(0,1fr)}
-  aside{position:static;height:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:10px 14px}
-  aside nav a,.brand{white-space:nowrap;flex:none}.brand{padding:0 6px 0 0}.brand span,aside h2,aside .live,.find kbd{display:none}.find{width:auto;margin:0;flex:none}
-  main{padding-top:24px}.hud{padding:24px 20px 18px;border-radius:16px;margin-inline:-6px}.track,.track .segs{gap:2px}.seg i{border-radius:2px}.grp>a{font-size:11px}
-  .tools{position:static}.list td,.list th{padding-inline:8px}.list .part .name{padding-left:22px}
+  body{display:block}aside{position:static;height:auto;padding:14px 20px}#menu{display:block;margin-left:auto}aside:not(.open) :is(nav.main,.made){display:none}
+  main{padding-top:28px}.grouph div{display:none}.bugs,.side.half{grid-template-columns:minmax(0,1fr)}article.bug{position:static}.bug header,.bug>div{padding-inline:20px}.turn,.panel{padding-inline:20px}
 }
-@media (max-width:560px){.list .mid{display:none}.track{flex-wrap:wrap}.track .grp{flex:none!important}.grp>a{width:0;min-width:100%}.cap{white-space:normal}.seg{flex:0 0 18px}.steps li{font-size:11px}}
+@media print{aside{display:none}body{display:block}}
 </style></head><body>
-<aside><a class="brand" href="#" aria-label="Overview"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1C1D21"/><path d="M6.500 17a9.500 9.500 0 0 1 19 0" fill="none" stroke="#8a8f9c" stroke-width="2"/><rect x="8" y="10.500" width="16" height="13" rx="6.500" fill="#f4f5f7"/><rect x="4.500" y="14.500" width="4" height="7" rx="2" fill="#8a8f9c"/><rect x="23.500" y="14.500" width="4" height="7" rx="2" fill="#8a8f9c"/><circle cx="13" cy="17" r="1.800" fill="#ff4f3a"/><circle cx="19" cy="17" r="1.800" fill="#ff4f3a"/></svg><span id="brand">Docs</span></a>
-<button class="find" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.700"/><path d="m10.600 10.600 3.600 3.600"/></svg>Search<kbd>/</kbd></button>
-<nav id="nav" aria-label="Main"></nav></aside>
-<main id="main" tabindex="-1" style="outline:0"></main>
-<dialog id="search" aria-label="Search"><input id="q" type="search" placeholder="Search features, bugs, docs and ideas" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="hits"><div class="facet" id="scopes"></div><div id="hits" role="listbox" aria-label="Results"></div></dialog>
+<aside><div class="brandrow"><a class="brand" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1C1D21"/><path d="M6.500 17a9.500 9.500 0 0 1 19 0" fill="none" stroke="#8a8f9c" stroke-width="2"/><rect x="8" y="10.500" width="16" height="13" rx="6.500" fill="#f4f5f7"/><rect x="4.500" y="14.500" width="4" height="7" rx="2" fill="#8a8f9c"/><rect x="23.500" y="14.500" width="4" height="7" rx="2" fill="#8a8f9c"/><circle cx="13" cy="17" r="1.800" fill="#ff4f3a"/><circle cx="19" cy="17" r="1.800" fill="#ff4f3a"/></svg><span id="brand"></span></a><button id="menu" class="btn" type="button" aria-expanded="false">Menu</button></div>
+<input class="field" id="q" type="search" placeholder="Search everything" aria-label="Search features, bugs, ideas and documents" autocomplete="off" aria-controls="hits">
+<nav class="main" id="nav" aria-label="Main"></nav><div id="hits" hidden></div><div class="made" id="made"></div></aside>
+<main id="main" tabindex="-1"></main>
 <script>/*MARKED*/</script>
+<script>/*MAP*/</script>
 <script>
 const D = /*DATA*/null;
-document.getElementById('brand').textContent = D.name + ' docs';
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const count = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+const count = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`, cap = s => s && s[0].toUpperCase() + s.slice(1);
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const words = q => q.toLowerCase().split(/\s+/).filter(Boolean);
+function day(iso, month = 'long') { // 19 November, with the year once it isn't this year's
+  const d = new Date(iso.slice(0, 10) + 'T00:00'); if (isNaN(d)) return esc(iso);
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month, ...(iso.slice(0, 4) === D.built.slice(0, 4) ? {} : { year: 'numeric' }) });
+}
 
-/* ---------- status ---------- */
+/* ---------- data ---------- */
 const featureById = Object.fromEntries(D.features.map(f => [f.id, f])), bugById = Object.fromEntries(D.bugs.map(b => [b.id, b]));
-const LABEL = { draft: 'Draft', ready: 'Ready', 'in-progress': 'In progress', merged: 'Merged, not closed', done: 'Done', replaced: 'Replaced',
-  open: 'Open', 'fix-merged': 'Fix merged, not closed', fixed: 'Fixed', idea: 'Idea', 'picked-up': 'Picked up' };
-const missing = f => f.repos.filter(r => !f.merged.some(m => m.repo === r));
-for (const b of D.bugs) b.state = b.status === 'open' && b.merged.length ? 'fix-merged' : b.status;
-for (const b of D.backlog) b.state = b.status.replace(' ', '-');
-const FILL = { draft: 0, idea: 0, ready: .25, 'in-progress': .5, merged: .78, 'fix-merged': .78, 'picked-up': .5 };
-function glyph(s) {
-  const wrap = x => `<svg class="g s-${s}" viewBox="0 0 16 16" aria-hidden="true">${x}</svg>`;
-  if (s === 'done' || s === 'fixed') return wrap('<circle cx="8" cy="8" r="7.500" fill="currentColor"/><path d="m4.700 8.300 2.300 2.300 4.400-4.800" fill="none" stroke="var(--tickc,var(--paper))" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/>');
-  if (s === 'open') return wrap('<circle cx="8" cy="8" r="7.500" fill="currentColor"/><path d="M8 4.200v4.600M8 11.400v.1" stroke="var(--tickc,var(--paper))" stroke-width="1.900" stroke-linecap="round"/>');
-  if (s === 'replaced') return wrap('<circle cx="8" cy="8" r="6.600" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M4.900 8h6.200" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/>');
-  const a = 2 * Math.PI * (FILL[s] ?? 0), x = 8 + 4 * Math.sin(a), y = 8 - 4 * Math.cos(a);
-  return wrap(`<circle cx="8" cy="8" r="6.600" fill="none" stroke="currentColor" stroke-width="1.800" ${FILL[s] ? '' : 'stroke-dasharray="2.600 2.200"'}/>` + (a ? `<path d="M8 8V4A4 4 0 ${a > Math.PI ? 1 : 0} 1 ${x} ${y}Z" fill="currentColor"/>` : ''));
-}
-const pill = s => `<span class="st s-${s}">${glyph(s)}${LABEL[s] || esc(s)}</span>`;
-const STEPS = ['draft', 'ready', 'in-progress', 'merged', 'done'];
-const steps = s => { const at = STEPS.indexOf(s); return at < 0 ? '' : `<ol class="steps s-${s}" aria-label="Step ${at + 1} of 5: ${LABEL[s]}">` +
-  ['Draft', 'Ready', 'In progress', 'Merged', 'Done'].map((l, i) => `<li class="${i <= at ? 'on' : ''}" ${i === at ? 'aria-current="step"' : ''}>${l}</li>`).join('') + '</ol>'; };
-const parts = f => D.features.filter(x => x.parent === f.id);
-const openBugs = f => D.bugs.filter(b => b.state === 'open' && (b.feature === f.id || featureById[b.feature]?.parent === f.id));
-const prs = ms => ms.map(m => `<a href="${esc(m.url)}">${m.repo} PR ${m.pr}</a>`).join(', ');
-// what git knows about a feature that is still being built
-const mergeText = f => f.state !== 'in-progress' || !f.merged.length ? '' : `Merged in ${[...new Set(f.merged.map(m => m.repo))].join(' and ')}, not yet in ${missing(f).join(' and ')}`;
+const parts = f => D.features.filter(x => x.parent === f.id), href = f => '#' + encodeURI(f.path), tabHref = (f, t) => href(f) + (t === 'overview' ? '' : '?tab=' + t);
+const newest = (a, b) => b.updated.localeCompare(a.updated), last = ms => ms.map(m => m.date).sort().at(-1) || '', doneOn = f => last(f.merged) || f.updated;
+const prs = ms => ms.map(m => `<a href="${esc(m.url)}">${ms.length > 1 || D.repos.length > 1 ? esc(m.repo) + ' ' : ''}PR ${m.pr}</a>`).join(', ');
+for (const b of D.bugs) b.group = b.status !== 'open' ? 'done' : b.merged.length ? 'turn' : 'open';
+for (const d of D.documents) d.title = d.name || (d.path === 'CLAUDE.md' ? 'Rules and project facts' : D.docs[d.path].title.split(':')[0]);
 
-function ago(day) {
-  if (!day) return '';
-  const n = Math.round((new Date(new Date().toDateString()) - new Date(day + 'T00:00')) / 864e5);
-  return `<time datetime="${day}" title="${day}">${n <= 0 ? 'today' : n === 1 ? 'yesterday' : n < 14 ? n + ' days ago' : new Date(day + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</time>`;
-}
-
-/* ---------- markdown: the first sentence of a long item is its main point ---------- */
-// index of the last character of the first sentence (or label before a colon), -1 if there is no clear one
-function sentenceEnd(t, title) {
+/* ---------- text: the first sentence is the title ---------- */
+function sentenceEnd(t, title) { // index of the last character of the first sentence (or label before a colon), -1 if there is no clear one
   if (t.startsWith('**')) return t.indexOf('**', 2) + 1;
   for (let i = 0, code = false, bold = false, depth = 0; i < t.length; i++) {
     const c = t[i];
@@ -249,312 +195,345 @@ function sentenceEnd(t, title) {
     if ('(['.includes(c)) depth++; else if (')]'.includes(c)) depth--;
     if (bold || depth || !/\s/.test(t[i + 1] || '')) continue;
     if (/[.?!]/.test(c) && i > 20 && /^\s+[^a-z]/.test(t.slice(i + 1)) && !/\b(e\.g|i\.e|vs|etc)$/.test(t.slice(0, i))) return i;
-    if ((c === ':' && i > (title ? 28 : 8)) || (c === ';' && i > 40)) return i;
+    if (title && ((c === ':' && i > 28) || (c === ';' && i > 40))) return i;
   }
   return -1;
 }
-function splitLead(t, title) {
-  if (t.length < 100) return null;
-  const cut = sentenceEnd(t, title), lead = t.slice(0, cut + 1), rest = t.slice(cut + 1).trim();
-  return cut > 1 && lead.length < 240 && rest.length > 30 ? [lead, rest] : null;
-}
-const inline = t => marked.parseInline(t);
-function emphasize(t) {
-  const s = splitLead(t); if (!s) return null;
-  let [lead, rest] = s, next = '';
-  // a short label says little alone, so the sentence after it stays visible in "Key points only"
-  if (lead.length < 45 || lead.endsWith(':')) { const cut = sentenceEnd(rest); next = cut < 0 ? rest : rest.slice(0, cut + 1); rest = rest.slice(next.length).trim(); }
-  return `<span class="lead">${inline(lead)}</span>${/^[,.;:)]/.test(s[1]) ? '' : ' '}` + (next && `<span class="next">${inline(next)}</span> `) + (rest && `<span class="dots">…</span><span class="rest">${inline(rest)}</span>`);
-}
-marked.use({ breaks: true, renderer: {
-  html: t => esc(t.text),                       // "<title>" in a spec is text, not markup
-  text(t) { return t.tokens ? emphasize(t.text) || false : false; },
-  paragraph(t) {
-    if (t.text.length < 90 && !/[.!?]$/.test(t.text) && !t.text.startsWith('**') && !/\n/.test(t.text)) return `<p class="label">${this.parser.parseInline(t.tokens)}</p>`;
-    const e = emphasize(t.text); return e ? `<p>${e}</p>` : false;
-  },
-} });
 const plain = t => t.replace(/!?\[((?:[^\[\]]|\[[^\]]*\])*)\]\([^)]*\)/g, '$1');   // links to their text, for use inside a link
-const cap1 = t => /^[a-z]+ /.test(t) ? t[0].toUpperCase() + t.slice(1) : t;
-const titleParts = text => { const t = plain(text), s = splitLead(t, true); return s ? [s[0].trim().replace(/[:;.]$/, ''), cap1(s[1])] : [t.replace(/\.$/, ''), '']; };
-const bugParts = b => titleParts(b.text);
+const bare = t => plain(t).replace(/\*\*|`/g, ''), cap1 = t => /^[a-z]+ /.test(t) ? cap(t) : t;
+function titleParts(text) {
+  const t = plain(text), cut = sentenceEnd(t, true), lead = t.slice(0, cut + 1), rest = t.slice(cut + 1).trim();
+  return cut > 1 && lead.length < 240 && rest ? [lead.trim().replace(/[:;.]$/, ''), cap1(rest)] : [t.replace(/\.$/, ''), ''];
+}
+function bugParts(b) { const [text, ...cause] = b.text.split(/\s*\bCause:\s*/); return [...titleParts(text), cause.join(' ')]; }
+function firstSentence(md) {
+  const p = md.replace(/```[^]*?```/g, '').split(/\n\s*\n/).map(x => x.trim()).find(x => x && !/^(#|\||!\[|<)/.test(x)) || '';
+  const t = bare(p.replace(/^([-*]|\d+[.)])\s+/, '').split(/\n(?=[-*]|\d+[.)])/)[0].replace(/\s+/g, ' ')), cut = sentenceEnd(t);
+  const s = cut > 0 ? t.slice(0, cut + 1) : t;
+  return s.length > 190 ? s.slice(0, 180).replace(/\s+\S*$/, '') + '…' : s.replace(/:$/, '.');
+}
+// the "## " parts of a file; the first one is what stands above them
+function sections(text) {
+  const out = [{ title: '', key: '', body: '' }]; let fence = false;
+  for (const line of text.split('\n')) {
+    if (/^\s*(```|~~~)/.test(line)) fence = !fence;
+    if (!fence && /^## /.test(line)) { const title = line.slice(3).trim(); out.push({ title, key: slug(bare(title)), body: '' }); } else out.at(-1).body += line + '\n';
+  }
+  return out;
+}
+marked.use({ breaks: true, renderer: { html: t => esc(t.text) } });   // "<title>" in a spec is text, not markup
+const inline = t => marked.parseInline(t), md = t => marked.parse(t);
 
-function resolve(from, href) {
+function resolve(from, to) {
   const p = from.split('/').slice(0, -1);
-  for (const s of href.split('/')) { if (s === '..') p.pop(); else if (s && s !== '.') p.push(s); }
+  for (const s of to.split('/')) { if (s === '..') p.pop(); else if (s && s !== '.') p.push(s); }
   return p.join('/');
 }
 const REF = new RegExp(String.raw`\[(${[...D.repos, 'contract', 'root'].join('|')})\]|\b(B-\d{3})\b|\b(BL-\d\d)\b|(?<![\w.#:\/-])(0\d\d)(?![\w-])`, 'g');
-function finish(el, from, self) {
+function finish(el, from, self) { // links and pictures work from the page, and numbers like 034 or B-014 say what they are
   for (const a of $$('a[href]', el)) {
-    const href = a.getAttribute('href');
-    if (/^(\w+:|#)/.test(href)) continue;
-    const t = resolve(from, decodeURI(href.split('#')[0])), bug = t.match(/^bugs\/(B-\d+)-[^/]+$/);
-    a.setAttribute('href', D.docs[t] ? '#' + encodeURI(t) : bug && bugById[bug[1]] ? '#bug/' + bug[1] : D.docs[t + '/spec.md'] ? '#' + encodeURI(t + '/spec.md') : t);
+    const to = a.getAttribute('href');
+    if (/^(\w+:|#)/.test(to)) continue;
+    const t = resolve(from, decodeURI(to.split('#')[0])), bug = t.match(/^bugs\/(B-\d+)-[^/]+$/);
+    a.setAttribute('href', D.docs[t] ? '#' + encodeURI(t) : bug && bugById[bug[1]] ? '#bug/' + bug[1] : D.docs[t + '/spec.md'] ? '#' + encodeURI(t + '/spec.md') : encodeURI(t));
   }
   for (const i of $$('img', el)) { const s = i.getAttribute('src'); if (!/^\w+:/.test(s)) i.src = resolve(from, s); }
-  // plain numbers like 034 or B-014 become links that say what they are
-  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, n => n.parentElement.closest('a,code,pre') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT), nodes = [];
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, n => n.parentElement.closest('a,code,pre,button,small') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT), nodes = [];
   while (walk.nextNode()) nodes.push(walk.currentNode);
   for (const n of nodes) {
     const h = esc(n.data).replace(REF, (all, repo, bug, idea, feat) => {
       if (repo) return `<span class="tag">${repo}</span>`;
       if (all === self) return all;
       const b = bugById[bug], f = featureById[feat];
-      if (b) return `<a class="ref" href="#bug/${bug}" title="${esc(bugParts(b)[0])} (${LABEL[b.state]})">${all}</a>`;
-      if (f) return `<a class="ref" href="#${encodeURI(f.path)}" title="${esc(f.title)} (${LABEL[f.state]})">${all}</a>`;
-      return idea ? `<a class="ref" href="#backlog?q=${idea}">${all}</a>` : all;
+      if (b) return `<a class="ref" href="#bug/${bug}" title="${esc(bare(bugParts(b)[0]))}">${all}</a>`;
+      if (f) return `<a class="ref" href="${href(f)}" title="${esc(f.title)}">${all}</a>`;
+      return idea ? `<a class="ref" href="#ideas?q=${idea}">${all}</a>` : all;
     });
     if (h !== esc(n.data)) { const s = document.createElement('span'); s.innerHTML = h; n.replaceWith(...s.childNodes); }
   }
 }
 
+/* ---------- pieces ---------- */
+const STEPS = ['Spec', 'Plan', 'Build', 'Review', 'Test', 'Merge'];
+const tick = '<path d="m4.7 8.3 2.3 2.3 4.4-4.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>', bang = c => `<path d="M8 4.4v4.4M8 11.3v.1" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>`;
+const mark = (s, say = '') => `<svg class="icon" viewBox="0 0 16 16" ${say ? `role="img" aria-label="${say}"` : 'aria-hidden="true"'}>${{
+  done: `<circle cx="8" cy="8" r="7.5" fill="var(--green)"/>${tick}`, open: `<circle cx="8" cy="8" r="7.5" fill="var(--red)"/>${bang('#fff')}`,
+  turn: `<circle cx="8" cy="8" r="6.8" fill="#ffe58a" stroke="#1c1d21" stroke-width="1.4"/>${bang('#1c1d21')}`, owner: '<circle cx="8" cy="8" r="6.8" fill="#ffe58a" stroke="#1c1d21" stroke-width="1.4"/>',
+  none: '<circle cx="8" cy="8" r="6.8" fill="none" stroke="var(--edge)" stroke-width="1.6"/>' }[s]}</svg>`;
+const cmd = (t, cls = '') => t ? `<button type="button" class="cmd ${cls}" data-copy="${esc(t)}"><span>${esc(t)}</span><i aria-live="polite">Copy</i></button>` : '';
+const bars = f => `<div class="bars" role="img" aria-label="Step ${Math.min(f.step, 5) + 1} of 6: ${STEPS[Math.min(f.step, 5)]}">${STEPS.map((_, i) => `<i class="${i < f.step ? 'past' : i > f.step ? '' : f.group === 'turn' ? 'you' : f.group === 'built' ? 'on' : ''}" style="--p:${f.part}%"></i>`).join('')}</div>`;
+const summaries = new Map(), what = f => {
+  if (!summaries.has(f)) { const s = sections(D.docs[f.path].text), get = r => s.find(x => r.test(x.key))?.body || ''; summaries.set(f, firstSentence(get(/^what/)) || firstSentence(get(/^why/))); }
+  return summaries.get(f);
+};
+const nowCell = f => `<div class="now"><span class="${f.group === 'turn' ? 'hot' : ''}">${esc(f.now)}</span><small>${esc(f.note)}</small></div>`;
+const partOf = f => f.parent ? `<small>Part of <a href="${href(featureById[f.parent])}">${esc(featureById[f.parent].title)}</a></small>` : '';
+const fRow = f => `<li class="row"><div class="name n"><div><a href="${href(f)}">${esc(f.title)}</a> <small>${f.id}</small></div><div class="soft">${esc(what(f))}</div>${partOf(f)}</div>${bars(f)}${nowCell(f)}</li>`;
+const more = (rows, n, word) => rows.length > n + 1 ? rows.slice(0, n).join('') + `</ul><details><summary>Show ${rows.length - n} more ${word}</summary><ul class="l">${rows.slice(n).join('')}</ul></details><ul class="l">` : rows.join('');
+const table = (heads, rows, cls = '') => `<div class="scroll"><table class="t ${cls}"><thead><tr>${heads.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const hd = (title, side = '') => `<div class="hd"><h2>${title}</h2>${side}</div>`;
+const draw = (html, title) => { $('#main').innerHTML = `<div>${html}</div>`; document.title = title ? `${bare(title)} | ${D.name}` : `${D.name} docs`; };
+const nothing = t => `<p class="say" aria-live="polite">${t}</p>`;
+
 /* ---------- overview ---------- */
-const byState = (rows, s) => rows.filter(r => r.state === s);
-const featureHref = f => '#' + encodeURI(f.path);
-let played = false;
+const SHELF = { Product: `What ${D.name} must do and how it should look`, Technical: 'How the parts work and talk to each other', 'Running it': 'How to load each part and send out a version', 'How we work': 'How an idea becomes a merged feature, and who does what' };
+const shelves = [...new Set([...D.groups, ...D.documents.map(d => d.group)])], onShelf = g => D.documents.filter(d => d.group === g);
+const inGroup = (g, list = D.features) => list.filter(f => f.group === g);
+const waiting = [...inGroup('turn').sort(newest), ...D.bugs.filter(b => b.group === 'turn')];
 function overview() {
-  const F = D.features, B = D.bugs, n = s => byState(F, s).length, going = byState(F, 'in-progress'), open = byState(B, 'open');
-  const waiting = [...byState(F, 'merged'), ...byState(B, 'fix-merged')];
-  const seg = f => `<a class="seg s-${f.state}" href="${featureHref(f)}" data-cap="${esc(f.id)}" aria-label="${esc(`${f.id} ${f.title}, ${LABEL[f.state]}`)}">${openBugs(f).length ? '<b></b>' : ''}<i>${f.id}</i></a>`;
-  const track = F.filter(f => !f.parent).map(f => { const ps = parts(f);
-    return ps.length ? `<div class="grp s-${f.state}" style="flex:${ps.length} 1 0"><div class="segs">${ps.map(seg).join('')}</div><a href="${featureHref(f)}" data-cap="${f.id}">${f.id} ${esc(f.title)}</a></div>`
-      : `<div class="grp" style="flex:1 1 0"><div class="segs">${seg(f)}</div></div>`; }).join('');
-  const row = (href, state, id, title, when, sub = '') => `<li><a class="row" href="${href}">${glyph(state)}<span class="tt"><span class="id">${id}</span>${title}</span><span class="when">${ago(when)}</span>${sub}</a></li>`;
-  const fRow = f => row(featureHref(f), f.state, f.id, esc(f.title), f.updated, `<span class="sub">${[f.tasks && count(f.tasks, 'task'), openBugs(f).length && count(openBugs(f).length, 'open bug'), mergeText(f) || (f.state === 'in-progress' && f.repos.length && 'not merged yet')].filter(Boolean).join(', ').replace(', Merged', ', merged')}</span>${steps(f.state)}`);
-  const bRow = b => row('#bug/' + b.id, b.state, b.id, inline(bugParts(b)[0]), b.found);
-  const wRow = x => row(x.path ? featureHref(x) : '#bug/' + x.id, x.state, x.id, x.path ? esc(x.title) : inline(bugParts(x)[0]), x.merged[0].date, `<span class="sub">${x.path ? 'Spec still says in progress' : 'Bug still says open'}, merged in ${[...new Set(x.merged.map(m => `${m.repo} PR ${m.pr}`))].join(', ')}</span>`);
-  $('#main').innerHTML = `<div class="page">
-  <section class="hud ${played ? '' : 'play'}" style="--tickc:var(--hud)" aria-label="All features">
-    <h1>${n('done')} of ${F.length} features are done, ${n('in-progress') + n('ready') + n('draft')} still to finish.</h1>
-    <div class="track">${track}</div>
-    <p class="cap" aria-live="polite"></p>
-    <div class="legend">${['done', 'merged', 'in-progress', 'ready', 'draft', 'replaced'].filter(n).map(s => `<a href="#features?status=${s}">${glyph(s)}${LABEL[s]} <span class="num">${n(s)}</span></a>`).join('')}<a href="#bugs?status=open">${glyph('open')}Open bugs <span class="num">${open.length}</span></a></div>
-  </section>
-  <div class="cols"><div>
-    <section class="block"><h2>In progress</h2><ul class="rows">${[...going, ...byState(F, 'ready'), ...byState(F, 'draft')].sort((a, b) => b.updated.localeCompare(a.updated)).map(fRow).join('') || '<li>Nothing is being built right now.</li>'}</ul></section>
-    ${waiting.length ? `<section class="block"><h2>Merged, not closed</h2><p>The work is on main, but the doc hasn't been updated. Check each one, then set it to done or fixed.</p><ul class="rows">${waiting.map(wRow).join('')}</ul></section>` : ''}
-  </div><div>
-    <section class="block"><h2>Open bugs</h2><ul class="rows">${open.map(bRow).join('') || '<li>No open bugs.</li>'}</ul><a class="more" href="#bugs">All ${B.length} bugs</a></section>
-    <section class="block"><h2>Recently changed</h2><ul class="rows">${[...F].sort((a, b) => b.updated.localeCompare(a.updated)).filter(f => !going.includes(f)).slice(0, 6).map(f => row(featureHref(f), f.state, f.id, esc(f.title), f.updated)).join('')}</ul><a class="more" href="#features?sort=-updated">All features by date</a></section>
-  </div></div></div>`;
-  played = true;
-  const cap = $('.cap'), idle = 'Each block is a feature. A red dot means it has an open bug.';
-  cap.textContent = idle;
-  const show = e => { const id = e.target.closest('[data-cap]')?.dataset.cap, f = featureById[id]; if (!f) return cap.textContent = idle;
-    const nb = openBugs(f).length; cap.innerHTML = `<b>${f.id} ${esc(f.title)}</b>, ${LABEL[f.state].toLowerCase()}${f.replacedBy ? ' by ' + f.replacedBy : ''}${nb ? ', ' + count(nb, 'open bug') : ''}`; };
-  $('.track').addEventListener('mouseover', show); $('.track').addEventListener('focusin', show); $('.track').addEventListener('mouseleave', () => cap.textContent = idle);
+  const turn = waiting.map(x => x.path
+    ? `<li class="row"><div class="name n"><div><a href="${href(x)}">${esc(x.title)}</a></div></div><div class="do">${esc(x.now)}.<small>${esc(x.note)}.</small></div><div class="c">${cmd(x.cmd)}</div></li>`
+    : `<li class="row"><div class="name n"><div><a href="#bug/${x.id}">${inline(bugParts(x)[0])}</a></div></div><div class="do">Check the fix, then close the bug.<small>The fix was merged on ${day(last(x.merged))}.</small></div><div class="c">${cmd(`${x.id} works, close it`)}</div></li>`);
+  const built = inGroup('built').sort(newest), open = D.bugs.filter(b => b.group === 'open');
+  const totals = [['done', 'Done'], ['turn', 'Your turn', 'turn1', 'you'], ['built', 'Being built'], ['planned', 'Planned'], ['old', 'Replaced']].map(([g, t, a = g, b = g]) => ({ n: inGroup(g).length, t, a, b })).filter(x => x.n);
+  draw(`<h1>${esc(D.name)}</h1>${D.about ? `<p class="say">${inline(cap(D.about))}</p>` : ''}<div style="height:28px"></div>
+  ${turn.length ? `<section class="turn">${hd(`Your turn: ${count(turn.length, 'thing')}`, '<small>Copy the words and paste them into Claude</small>')}<ul class="l">${more(turn, 6, 'things')}</ul></section>`
+    : D.features.length ? `<div class="slim">${mark('done')}<div><b>Nothing waits for you</b><br><span class="soft">${built.length ? `The agents have ${count(built.length, 'feature')}` : 'Start the next feature when you want'}</span></div></div>` : `<section class="turn">${hd('Start with the first feature', '<small>Copy the words and paste them into Claude</small>')}<div style="max-width:320px;margin-bottom:14px">${cmd('/feature new')}</div></section>`}
+  ${built.length ? `<section class="block">${hd('Being built', '<small>The agents have these, nothing to do for you</small>')}<ul class="l">${more(built.map(fRow), 6, 'features')}</ul></section>` : ''}
+  <div class="two"><section>${hd('Open bugs', D.bugs.length ? `<a href="#bugs">All ${count(D.bugs.length, 'bug')}</a>` : '')}<ul class="l n">${open.slice(0, 5).map(b => `<li class="bug1">${mark('open')}<div><a href="#bug/${b.id}">${inline(bugParts(b)[0])}</a><br><small>${esc(featureById[b.feature]?.title || 'No feature')}</small></div></li>`).join('') || '<li class="soft">No open bugs</li>'}</ul></section>
+  ${D.features.length ? `<section>${hd('All features', `<a href="#features">All ${count(D.features.length, 'feature')}</a>`)}<div class="all" role="img" aria-label="${totals.map(x => `${x.n} ${x.t.toLowerCase()}`).join(', ')}">${totals.map(x => `<span class="${x.a}" style="flex:${x.n}"></span>`).join('')}</div><ul class="l count">${totals.map(x => `<li><span class="sw ${x.b}"></span><b>${x.n}</b>${x.t}</li>`).join('')}</ul></section>` : ''}</div>
+  <section style="padding-top:28px;border-top:1px solid var(--line)">${hd('Documentation', '<a href="#docs">All documents</a>')}<div class="shelves">${shelves.filter(g => g === 'Technical' || onShelf(g).length).map(g => `<div><h3 class="n"><a href="#docs?g=${slug(g)}">${esc(g)}</a></h3><div class="soft">${esc(SHELF[g] || onShelf(g).map(d => d.title).join(', '))}.</div></div>`).join('')}</div></section>`);
 }
 
-/* ---------- lists: one table with text filter, facets and sortable columns ---------- */
-const FSTATES = ['in-progress', 'merged', 'ready', 'draft', 'done', 'replaced'], BSTATES = ['open', 'fix-merged', 'fixed'];
-const repoTags = rs => rs.map(r => `<span class="tag">${r}</span>`).join(' ');
-const num = (n, hot) => n ? `<span class="num ${hot ? 'hot' : ''}">${n}</span>` : '<span class="none">0</span>';
-const LISTS = {
-  features: {
-    title: 'Features', rows: D.features, states: FSTATES, sort: 'status', find: 'Filter by name, number or branch',
-    text: f => `${f.id} ${f.title} ${f.branch} ${featureById[f.parent]?.title || ''}`, href: featureHref,
-    facets: { status: ['Status', f => [f.state], FSTATES], repo: ['Repo', f => f.repos, D.repos], has: ['Has', f => [openBugs(f).length ? 'open bugs' : ''], ['open bugs']] },
-    cols: [
-      { key: 'id', label: 'Feature', cls: 'name', by: f => D.features.indexOf(f), cell: f => `<a href="${featureHref(f)}"><span class="id">${f.id}</span>${esc(f.title)}</a>${f.parent ? `<div class="sub">Part of ${f.parent} ${esc(featureById[f.parent].title)}</div>` : ''}` },
-      { key: 'status', label: 'Status', by: f => FSTATES.indexOf(f.state), cell: f => { const ps = parts(f), d = byState(ps, 'done').length;
-        return pill(f.state) + (f.replacedBy ? `<div class="sub">by ${f.replacedBy} ${esc(featureById[f.replacedBy]?.title || '')}</div>` : ps.length ? `<div class="bar"><i style="width:${100 * d / ps.length}%"></i></div><div class="sub">${d} of ${ps.length} parts done</div>` : mergeText(f) ? `<div class="sub">${mergeText(f)}</div>` : ''); } },
-      { key: 'bugs', label: 'Open bugs', cls: 'r mid', desc: true, by: f => openBugs(f).length, cell: f => num(openBugs(f).length, true) },
-      { key: 'tasks', label: 'Tasks', cls: 'r wide', desc: true, by: f => f.tasks, cell: f => num(f.tasks) },
-      { key: 'repo', label: 'Repos', cls: 'r wide', by: f => f.repos.join(), cell: f => repoTags(f.repos) },
-      { key: 'updated', label: 'Updated', cls: 'r mid', desc: true, by: f => f.updated, cell: f => ago(f.updated) },
-    ],
+/* ---------- features ---------- */
+const keepUrl = (page, params) => { for (const [k, v] of [...params]) if (!v) params.delete(k); history.replaceState(null, '', `#${page}${params.size ? '?' + params : ''}`); };
+function features(params) {
+  const apps = D.repos.filter(r => D.features.some(f => f.repos.includes(r)));
+  draw(`<div class="top"><h1>Features</h1><div><input class="field" id="f" type="search" placeholder="Find a feature" aria-label="Find a feature" value="${esc(params.get('q') || '')}">${apps.length > 1 ? `<div class="seg" role="group" aria-label="Show features of">${['', ...apps].map(a => `<button type="button" data-app="${a}">${a ? esc(cap(a)) : 'Everything'}</button>`).join('')}</div>` : ''}</div></div><div id="list"></div>`, 'Features');
+  const list = () => {
+    const app = params.get('app') || '', ws = words(params.get('q') || ''), seen = D.features.filter(f => (!app || f.repos.includes(app)) && ws.every(w => `${f.id} ${f.title} ${what(f)} ${f.branch} ${featureById[f.parent]?.title || ''}`.toLowerCase().includes(w)));
+    $$('[data-app]').forEach(b => b.setAttribute('aria-pressed', b.dataset.app === app));
+    const done = inGroup('done', seen).sort((a, b) => doneOn(b).localeCompare(doneOn(a))), old = inGroup('old', seen); let first = true;
+    $('#list').innerHTML = [['turn', 'Your turn', 'They wait for you'], ['built', 'Being built', 'The agents have these'], ['planned', 'Planned', 'Not started']].map(([g, name, say]) => {
+      const fs = inGroup(g, seen); if (g !== 'planned') fs.sort(newest); if (!fs.length) return '';
+      const ends = first ? '<span>Spec</span><span>Merge</span>' : ''; first = false;
+      return `<section class="block"><div class="grouph"><h2>${name} <small>${fs.length}</small></h2><div>${ends}</div><p>${say}</p></div><ul class="l">${fs.map(fRow).join('')}</ul></section>`;
+    }).join('') + (done.length ? `<section class="block">${hd(`Done <small>${done.length}</small>`)}<ul class="l grid n">${done.map(f => `<li>${mark('done')}<a href="${href(f)}" title="${esc(f.id)}">${esc(f.title)}</a><small>${f.asBuilt ? 'Was there before' : day(doneOn(f), 'short')}</small></li>`).join('')}</ul></section>` : '')
+      + (old.length ? `<details ${ws.length ? 'open' : ''}><summary>Show ${count(old.length, 'replaced feature')}</summary><ul class="l n">${old.map(f => `<li style="padding:6px 0"><a href="${href(f)}">${esc(f.title)}</a> <span class="soft">was replaced${featureById[f.replacedBy] ? ` by <a href="${href(featureById[f.replacedBy])}">${esc(featureById[f.replacedBy].title)}</a>` : ''}</span></li>`).join('')}</ul></details>` : '')
+      || nothing(D.features.length ? 'No feature has that in its name or description. Try another word, or show everything.' : 'No features yet. Tell Claude /feature new and what you have in mind.');
+  };
+  $('#f').oninput = e => { params.set('q', e.target.value.trim()); keepUrl('features', params); list(); };
+  $('.top').onclick = e => { const b = e.target.closest('[data-app]'); if (b) { params.set('app', b.dataset.app); keepUrl('features', params); list(); } };
+  list();
+}
+
+/* ---------- one feature: overview, technical, checks, bugs ---------- */
+const TABS = { overview: ['Overview', 'What it does'], technical: ['Technical', 'How it is built'], checks: ['Checks', 'What was tested'], bugs: ['Bugs', ''] };
+const TITLES = { what: 'What you get', 'out-of-scope': 'Not included', 'technical-design': 'How it is built' };
+const tabOf = key => /^(|why|what|out-of-scope|open-questions|sub-features|goal|summary|background)$|^what-|^why-/.test(key) ? 'overview' : /acceptance|criteria/.test(key) ? 'checks' : 'technical';
+const strip = text => text.replace(/^# .+\n/m, '').replace(/^See the parent, \[[^\]]*\]\([^)]*\)\. +(?=\S)/m, '').replace(/^(Kind|Parent|Status|Repos|Branch|Backlog|Source):.*(\n|$)/gm, '');
+const part = (s, title = TITLES[s.key] || s.title) => s.body.trim() ? `<section id="s-${s.key}">${title ? `<h2>${inline(title)}</h2>` : ''}${md(s.body)}</section>` : '';
+function panel(f) {
+  if (f.group === 'old') { const by = featureById[f.replacedBy]; return `<div class="slim">${mark('none')}<div><b>Replaced</b><br><span class="soft">${by ? `<a href="${href(by)}">${esc(by.title)}</a> took its place. ` : ''}Kept for history.</span></div></div>`; }
+  if (f.group === 'done') return `<div class="slim">${mark('done')}<div><b>Done</b><br><span class="soft">${f.asBuilt ? 'It was there before this workflow. The text describes what it does today.' : f.merged.length ? `Merged on ${day(last(f.merged))} in ${prs(f.merged)}` : `Last changed on ${day(f.updated)}`}</span></div></div>`;
+  const own = parts(f), runs = k => { const all = Object.values(f.checks).map(c => c[k]).filter(Boolean); return all.length ? `${all.some(c => c[0] === 'skipped') ? 'Skipped' : 'Passed'}, round ${Math.max(...all.map(c => c[2]))}` : 'Not written down'; };
+  const notes = [f.step ? f.created ? day(f.created) : 'Written' : f.group === 'turn' ? 'Your turn' : 'Draft', own.length ? count(own.length, 'part') : f.tasks ? count(f.tasks, 'task') : f.step === 1 ? 'Next' : f.step > 1 ? 'Not written down' : 'Not yet',
+    f.step < 2 || f.group === 'planned' ? 'Not yet' : own.length ? f.note.replace(' parts are', '') : f.tasks ? `${f.tasksDone} of ${f.tasks} done` : 'Under way',
+    f.step < 3 ? 'Not yet' : f.step === 3 ? 'Now' : runs('review'), f.step < 4 ? 'Not yet' : f.step === 4 ? 'Now' : runs('qa'), f.step < 5 ? 'Not yet' : f.group === 'turn' ? 'Your turn' : 'Waits'];
+  const left = f.owner.length && f.group === 'turn' ? ` <a href="${tabHref(f, 'checks')}">See ${f.owner.length > 1 ? 'them' : 'it'}</a>` : '';
+  return `<section class="panel ${f.group}" aria-label="Where it stands"><div><div><h2>${f.group === 'turn' ? 'Your turn: ' + esc(f.now[0].toLowerCase() + f.now.slice(1)) : esc(f.now)}</h2><p>${f.note ? esc(f.note) + '.' : ''}${left}${f.group === 'built' ? ' Nothing to do for you.' : ''}</p></div>${cmd(f.cmd)}</div><ol>${STEPS.map((s, i) => `<li class="${i < f.step ? 'past' : i === f.step ? 'at' : ''}" ${i === f.step ? 'aria-current="step"' : ''}>${s}<small>${notes[i]}</small></li>`).join('')}</ol></section>`;
+}
+const toc = (links, foot = '') => links.length > 1 || foot ? `<nav class="toc n" aria-label="On this page">${links.length > 1 ? `<b>On this page</b>${links.map(([id, t]) => `<a href="#" data-to="${id}">${t}</a>`).join('')}` : ''}${foot}</nav>` : '';
+const withToc = (body, foot) => `<div class="side"><div class="prose">${body}</div>${toc([...body.matchAll(/<section id="([^"]+)"><h2>(.*?)<\/h2>/g)].map(m => [m[1], m[2].replace(/<[^>]+>/g, '')]), foot)}</div>`;
+
+function readTasks(f) { // the numbered tasks as rows, and what else the file says
+  const s = sections(strip(D.docs[f.folder + '/tasks.md']?.text || '')), rows = [], left = [];
+  for (const line of s[0].body.split('\n')) {
+    const m = line.match(/^\d+\w?\.\s+(?:\[(\w+)\]\s*)?(.+)$/);
+    if (m) { const commit = m[2].match(/\bdone `?([0-9a-f]{7,})`?/); rows.push({ app: m[1] || '', commit: commit?.[1] || '', text: m[2].replace(/\s+—\s+[^—]*$/, t => t.trim().length < 60 || commit ? '' : t) }); }
+    else if (rows.length && /^\s+\S/.test(line) && !left.join('').trim()) rows.at(-1).text += ' ' + line.trim(); else left.push(line);
+  }
+  return { rows, left: left.join('\n'), more: s.slice(1) };
+}
+const TAB = {
+  overview(f, s) {
+    const own = parts(f), asks = s.find(x => x.key === 'open-questions' && x.body.trim()), design = D.docs[f.folder + '/design.md']?.text || '';
+    const shots = [...design.matchAll(/^- `?(design\/[^\s`]+\.(?:png|jpe?g|gif|webp))`?\s*(?:[—–:-]\s*)?(.*)$/gm)], source = design.match(/^Source:.*?(https?:\/\/[^\s)>]+)/m)?.[1];
+    const look = shots.length || source ? `<section><h2>How it looks</h2><div class="shots">${shots.map(([, src, say]) => `<figure><a href="${encodeURI(f.folder + '/' + src)}"><img src="${encodeURI(f.folder + '/' + src)}" alt="${esc(bare(say))}" loading="lazy"></a><figcaption>${inline(say)}</figcaption></figure>`).join('')}${source ? `<p style="margin:0"><a href="${esc(source)}">Open the design</a></p>` : ''}</div></section>` : '';
+    return `${asks ? `<section class="ask prose" id="s-open-questions" style="margin:0 0 36px"><h2>Open questions</h2>${md(asks.body)}</section>` : ''}<div class="side half"><div class="prose">${s.filter(x => tabOf(x.key) === 'overview' && x !== asks && !(x.key === 'sub-features' && own.length)).map(x => part(x)).join('')}</div>${look}</div>
+      ${own.length ? `<section>${hd(`Parts <small>${own.length}</small>`)}<ul class="l">${own.map(p => `<li class="row"><div class="name n"><div><a href="${href(p)}">${esc(p.title)}</a> <small>${p.id}</small></div><div class="soft">${esc(what(p))}</div></div>${bars(p)}${nowCell(p)}</li>`).join('')}</ul></section>` : ''}`;
   },
-  bugs: {
-    title: 'Bugs', rows: D.bugs, states: BSTATES, sort: 'status', find: 'Filter by number, words, fix or test',
-    text: b => [b.id, b.text, b.fix, b.test, b.feature, featureById[b.feature]?.title].join(' '), href: b => '#bug/' + b.id,
-    facets: { status: ['Status', b => [b.state], BSTATES], kind: ['Kind', b => [b.kind], ['bug', 'improvement', 'inconsistency']] },
-    cols: [
-      { key: 'id', label: 'Bug', cls: 'name', desc: true, by: b => b.id, cell: b => { const [t, r] = bugParts(b); return `<a href="#bug/${b.id}"><span class="id">${b.id}</span>${inline(t)}</a>${r ? `<div class="sub clamp">${inline(r)}</div>` : ''}`; } },
-      { key: 'status', label: 'Status', by: b => BSTATES.indexOf(b.state), cell: b => pill(b.state) },
-      { key: 'kind', label: 'Kind', cls: 'r wide', by: b => b.kind, cell: b => esc(b.kind[0].toUpperCase() + b.kind.slice(1)) },
-      { key: 'feature', label: 'Feature', cls: 'wide', by: b => b.feature || '~', cell: b => b.feature ? `<a class="ref" href="${featureHref(featureById[b.feature])}">${b.feature} ${esc(featureById[b.feature].title)}</a>` : '<span class="none">None</span>' },
-      { key: 'found', label: 'Found', cls: 'r mid', desc: true, by: b => b.found, cell: b => ago(b.found) },
-    ],
+  technical(f, s) {
+    const t = readTasks(f), file = n => D.docs[`${f.folder}/${n}.md`], others = Object.keys(D.docs).filter(p => p.startsWith(f.folder + '/') && !/\/(spec|tasks|bugs|design)\.md$/.test(p) && !parts(f).some(x => p.startsWith(x.folder + '/')));
+    const branch = f.branch ? table(['App', 'Branch', 'Pull request'], (f.repos.length ? f.repos : ['']).map(r => [esc(r), `<code>${esc(f.branch)}</code>`, prs(f.merged.filter(m => m.repo === r)) || (f.landed ? 'On its parent’s branch' : 'None merged yet')])) : '';
+    return withToc(s.filter(x => tabOf(x.key) === 'technical').map(x => part(x)).join('')
+      + (branch ? `<section id="s-branches"><h2>Branches and pull requests</h2>${branch}</section>` : '')
+      + (t.rows.length || t.left.trim() ? `<section id="s-tasks"><h2>Tasks</h2>${t.rows.length ? table(['Task', 'App', 'Commit'], t.rows.map(r => [inline(r.text), esc(r.app), r.commit ? `<code>${r.commit}</code>` : f.group === 'done' ? '' : 'Not done yet'])) + '<div style="height:14px"></div>' : ''}${md(t.left)}</section>` : '')
+      + t.more.filter(x => !/^(checks|for-the-owner)/.test(x.key)).map(x => part(x)).join('')
+      + (file('design') ? `<section id="s-design"><h2>Design</h2>${md(strip(file('design').text).replace(/^## /gm, '### '))}</section>` : '')
+      + (others.length ? `<section id="s-files"><h2>Other files</h2><ul>${others.map(p => `<li><a href="#${encodeURI(p)}">${esc(D.docs[p].title)}</a></li>`).join('')}</ul></section>` : '')) || '';
   },
-  backlog: {
-    title: 'Backlog', rows: D.backlog, states: ['idea', 'picked-up'], sort: 'section', find: 'Filter ideas', intro: '<a href="#backlog.md">Read the full backlog</a>, with the "Won\'t do" list',
-    text: b => [b.id, b.text, b.source, b.section].join(' '), href: b => b.feature ? '#' + encodeURI(b.feature) : '',
-    facets: { status: ['Status', b => [b.state], ['idea', 'picked-up']], repo: ['Repo', b => b.repos, [...D.repos, 'contract', 'root']], section: ['When', b => [b.section], [...new Set(D.backlog.map(b => b.section))]] },
-    cols: [
-      { key: 'id', label: 'Idea', cls: 'name', by: b => b.id, cell: b => { const [t, r] = titleParts(b.text); return `<strong><span class="id">${b.id}</span>${inline(t)}</strong>${r ? `<div class="sub">${inline(r)}</div>` : ''}`; } },
-      { key: 'status', label: 'Status', by: b => b.state, cell: b => pill(b.state) + (b.feature ? `<div class="sub"><a href="#${encodeURI(b.feature)}">Open feature ${esc(D.features.find(f => f.path === b.feature)?.id || '')}</a></div>` : '') },
-      { key: 'repo', label: 'Repos', cls: 'wide', by: b => b.repos.join(), cell: b => repoTags(b.repos) },
-      { key: 'section', label: 'When', cls: 'r wide', by: b => [...new Set(D.backlog.map(x => x.section))].indexOf(b.section), cell: b => esc(b.section) },
-    ],
+  checks(f, s) {
+    const spec = s.find(x => tabOf(x.key) === 'checks'), blocks = [], known = Object.keys(f.criteria).length; let n = 0, item = false, fence = false;
+    for (const line of (spec?.body || '').split('\n')) { // every list item at the left edge is a criterion; other lines are headings between them
+      const m = !fence && line.match(/^(?:[-*]|\d+[.)])\s+(.+)$/);
+      if (/^\s*```/.test(line)) fence = !fence;
+      if (m) { blocks.push({ n: ++n, text: m[1] }); item = true; }
+      else if (item && (/^\s+\S/.test(line) || fence)) blocks.at(-1).text += '\n' + line.replace(/^ {2,3}/, '');
+      else if (line.trim()) { item && blocks.push({ text: line }) || (blocks.length ? blocks.at(-1).text += '\n' + line : blocks.push({ text: line })); item = false; }
+    }
+    const ok = Object.entries(f.criteria).filter(([k, v]) => v === 'passed' && k <= n).length, SAY = { passed: '', failed: 'Failed', owner: 'Only you can try it', 'not tested': 'Not tested' };
+    const list = blocks.map(b => { const r = f.criteria[b.n]; return b.n ? `<li class="crit">${mark({ passed: 'done', failed: 'open', owner: 'owner' }[r] || 'none', r === 'passed' ? 'Passed' : '')}<div>${md(b.text)}</div>${SAY[r] ? `<small>${SAY[r]}</small>` : ''}</li>` : `<li class="prose" style="padding:20px 0 4px;font-weight:600">${md(b.text)}</li>`; }).join('');
+    const result = c => c ? `${cap(c[0])}${c[0] === 'skipped' ? '' : `, round ${c[2]}`}` : f.group === 'done' ? 'Not written down' : 'Not yet', record = sections(D.docs[f.folder + '/tasks.md']?.text || '').find(x => x.key === 'checks')?.body.trim();
+    const sent = D.bugs.filter(b => b.feature === f.id && /^(review|qa)\b/i.test(b.how));
+    return `<div class="side half"><div>${f.owner.length ? `<section class="block"><h2>Only you can try ${f.owner.length > 1 ? 'these' : 'this'}</h2><ul class="l">${f.owner.map(o => { const [a, b] = titleParts(o); return `<li class="ask"><b>${inline(a)}</b>${b ? `<span>${inline(b)}</span>` : ''}</li>`; }).join('')}</ul></section>` : ''}
+      <section id="s-${spec?.key || 'criteria'}">${hd('What it must do', n && known ? `<small>${ok} of ${n} passed</small>` : '')}${list ? `<ul class="l">${list}</ul>` : '<p class="soft">No acceptance criteria are written down.</p>'}</section></div>
+      <section><h2>How it was checked</h2>${Object.keys(f.checks).length ? `<p>Agents that did not write the code check it: one reads it, one uses it.</p>${table(['App', 'Code review', 'Test'], Object.entries(f.checks).map(([r, c]) => [esc(r), result(c.review), result(c.qa)]), 'fit')}` : `<p class="soft">${f.group === 'done' ? 'No results were written down for this feature.' : 'Not checked yet.'}</p>`}
+      ${n && !known && Object.keys(f.checks).length ? '<p class="soft">The result of each point was not written down.</p>' : ''}
+      ${sent.length ? `<h3 style="margin:28px 0 6px">What was sent back</h3><ul style="margin:0;padding-left:20px">${sent.map(b => `<li style="margin-bottom:10px">${/^qa/i.test(b.how) ? 'Test' : 'Code review'}: <a href="#bug/${b.id}">${inline(bugParts(b)[0])}</a></li>`).join('')}</ul>` : ''}
+      ${record ? `<details style="margin-top:28px"><summary>Show the whole record</summary><div class="prose" style="font-size:14px">${md(record)}</div></details>` : ''}</section></div>`;
+  },
+  bugs(f) {
+    const own = D.bugs.filter(b => b.feature === f.id);
+    return (own.length ? table(['Bug', 'State', 'Found', 'Test that proves the fix'], own.map(b => [`<a href="#bug/${b.id}">${inline(bugParts(b)[0])}</a><br><small>${b.id}</small>`, { done: cap(b.status), turn: 'Your turn: check the fix', open: 'Open' }[b.group], foundSay(b), b.test ? inline(b.test) : 'None yet'])) : '<h2>No bugs found</h2>')
+      + `<section style="margin-top:44px"><h2>Something wrong with it?</h2><p class="soft" style="margin:6px 0 14px;max-width:560px">Tell Claude what you saw and what you expected. It finds the feature the bug belongs to.</p><div style="max-width:420px">${cmd('/bug ')}</div></section>`;
   },
 };
-const words = q => q.toLowerCase().split(/\s+/).filter(Boolean);
-function list(name, params, el = $('#main')) {
-  const L = LISTS[name], picked = k => (params.get(k) || '').split(',').filter(Boolean);
-  el.innerHTML = `<div class="page"><header><h1>${L.title}</h1><p id="n" role="status"></p><p>${L.intro || ''}</p></header>
-    <div class="tools"><div class="top"><input id="f" type="search" placeholder="${L.find}" aria-label="${L.find}" value="${esc(params.get('q') || '')}"><select id="so" aria-label="Sort by">${L.cols.map(c => `<option value="${(c.desc ? '-' : '') + c.key}">Sort by ${c.label.toLowerCase()}</option>`).join('')}</select></div><div class="facets"></div></div><div id="t"></div></div>`;
-  const keep = (r, skip) => words(params.get('q') || '').every(w => L.text(r).toLowerCase().includes(w)) &&
-    Object.entries(L.facets).every(([k, [, get]]) => k === skip || !picked(k).length || picked(k).some(v => get(r).includes(v)));
-  function draw() {
-    const focus = document.activeElement?.dataset?.k, sort = params.get('sort') || L.sort, key = sort.replace('-', ''), dir = sort[0] === '-' ? -1 : 1, col = L.cols.find(c => c.key === key) || L.cols[0];
-    const cmp = (a, b) => (a = col.by(a), b = col.by(b), (a > b) - (a < b)) * dir;
-    const rows = L.rows.filter(r => keep(r)).sort(cmp), filtered = ['q', ...Object.keys(L.facets)].some(k => params.get(k));
-    $('#n').textContent = rows.length === L.rows.length ? `${rows.length} in total` : `${rows.length} of ${L.rows.length} shown`;
-    $('#so').value = $$('#so option').find(o => o.value.replace('-', '') === key)?.value;
-    $('.facets').innerHTML = Object.entries(L.facets).map(([k, [label, get, vals]]) => `<div class="facet" role="group" aria-label="${label}">` + vals.map(v => {
-      const c = L.rows.filter(r => keep(r, k) && get(r).includes(v)).length, on = picked(k).includes(v);
-      return !c && !on && !L.rows.some(r => get(r).includes(v)) ? '' : `<button type="button" class="chip" data-k="${k}:${v}" aria-pressed="${on}" ${c ? '' : 'data-none'}>${k === 'status' ? glyph(v) + LABEL[v] : esc(v[0].toUpperCase() + v.slice(1))} <span class="num">${c}</span></button>`; }).join('') + '</div>').join('') + (filtered ? '<button type="button" class="link" data-k="clear">Clear filters</button>' : '');
-    const groupOf = key === 'status' ? r => r.state : key === 'section' ? r => r.section : null, tree = name === 'features' && key === 'id' && dir > 0;
-    const tr = r => `<tr ${L.href(r) ? `data-href="${esc(L.href(r))}"` : ''} class="${tree && r.parent ? 'part' : ''}">${L.cols.map(c => `<td class="${c.cls || ''}">${c.cell(r)}</td>`).join('')}</tr>`;
-    let body = '';
-    if (groupOf) for (const g of new Set(rows.map(groupOf))) { const rs = rows.filter(r => groupOf(r) === g); body += `<tbody><tr class="grouph"><th colspan="${L.cols.length}" scope="rowgroup">${key === 'status' ? glyph(g) + LABEL[g] : esc(g)}<span class="num">${rs.length}</span></th></tr>${rs.map(tr).join('')}</tbody>`; }
-    else body = `<tbody>${rows.map(tr).join('')}</tbody>`;
-    $('#t').innerHTML = !rows.length ? '<p class="empty">Nothing matches these filters. Remove one, or clear them all.</p>' : `<table class="list"><thead><tr>${L.cols.map(c => `<th class="${c.cls || ''}" ${c.key === key ? `aria-sort="${dir > 0 ? 'ascending' : 'descending'}"` : ''}><button type="button" data-k="sort:${c.key}">${c.label}<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 2 9 8H1z" fill="currentColor"/></svg></button></th>`).join('')}</tr></thead>${body}</table>`;
-    if (focus) $(`[data-k="${CSS.escape(focus)}"]`)?.focus();
-  }
-  const set = (k, v) => { v ? params.set(k, v) : params.delete(k); const s = decodeURIComponent(params.toString()); history.replaceState(null, '', '#' + name + (s ? '?' + s : '')); draw(); };
-  $('#f').oninput = e => set('q', e.target.value.trim());
-  $('#so').onchange = e => set('sort', e.target.value);
-  $('.page').onclick = e => {
-    const k = e.target.closest('[data-k]')?.dataset.k, href = e.target.closest('tr[data-href]')?.dataset.href;
-    if (k === 'clear') { for (const x of ['q', ...Object.keys(L.facets)]) params.delete(x); $('#f').value = ''; set('q', ''); $('#f').focus(); }
-    else if (k?.startsWith('sort:')) { const c = L.cols.find(c => 'sort:' + c.key === k), cur = params.get('sort') || L.sort, first = (c.desc ? '-' : '') + c.key; set('sort', cur === first ? (c.desc ? c.key : '-' + c.key) : first); }
-    else if (k) { const i = k.indexOf(':'), f = k.slice(0, i), v = k.slice(i + 1), p = picked(f); set(f, (p.includes(v) ? p.filter(x => x !== v) : [...p, v]).join()); }
-    else if (href && !e.target.closest('a') && !String(getSelection())) location.hash = href;
+function feature(f, params, file) {
+  const s = sections(strip(D.docs[f.path].text)), to = params.get('s'), tab = TABS[params.get('tab')] ? params.get('tab') : to ? tabOf(to) : { tasks: 'technical', design: 'technical', bugs: 'bugs' }[file] || 'overview';
+  const own = D.bugs.filter(b => b.feature === f.id), fixed = own.filter(b => b.group === 'done').length, parent = featureById[f.parent];
+  draw(`<a class="back" href="${parent ? href(parent) : '#features'}">${parent ? esc(parent.title) : 'All features'}</a><h1>${esc(f.title)} <small>${f.id}</small></h1><p class="say">${esc(what(f))}</p>${panel(f)}
+    <nav class="tabs" aria-label="Sections of this feature">${Object.entries(TABS).map(([k, [t, say]]) => `<a href="${tabHref(f, k)}" ${k === tab ? 'aria-current="page"' : ''}>${t}<small>${say || (own.length ? `${own.length} found, ${fixed} fixed` : 'None found')}</small></a>`).join('')}</nav><div id="tab">${TAB[tab](f, s)}</div>`, `${f.title}`);
+  const el = $('#tab'), base = f.path; if (!el.textContent.trim()) el.innerHTML = nothing('Nothing is written down here yet.');
+  finish(el, base, f.id); goTo(el, params);
+}
+
+/* ---------- bugs ---------- */
+const foundSay = b => `${day(b.found)}${{ review: ', in code review', qa: ', in the test', usage: ', while using the app', recording: ', in a screen recording' }[b.how.toLowerCase()] ?? (b.how ? ', ' + esc(b.how) : '')}`;
+let bugWord = '', bugPick = '';
+function bugs(id) {
+  if (!$('#bugs')) draw(`<div class="top"><h1>Bugs</h1><input class="field" id="f" type="search" placeholder="Find a bug" aria-label="Find a bug" value="${esc(bugWord)}"></div><div class="bugs" id="bugs"><div></div><article></article></div>`, 'Bugs');
+  const list = () => {
+    const ws = words(bugWord), seen = D.bugs.filter(b => ws.every(w => [b.id, b.text, b.fix, b.test, featureById[b.feature]?.title || ''].join(' ').toLowerCase().includes(w)));
+    const order = ['turn', 'open', 'done'].flatMap(g => seen.filter(b => b.group === g)), b = order.find(x => x.id === bugPick) || order[0];
+    const groups = [['turn', 'Your turn'], ['open', 'Open'], ['done', 'Fixed']].map(([g, name]) => { const all = seen.filter(x => x.group === g), some = ws.length || g !== 'done' ? all : all.filter((x, i) => i < 3 || x === b);
+      return all.length ? `<section><h2>${name} <small>${all.length}</small></h2>${some.map(x => `<a class="pick" href="#bug/${x.id}" ${x === b ? 'aria-current="true"' : ''}>${mark(g)}<span>${inline(bugParts(x)[0])}<small>${esc(featureById[x.feature]?.title || 'No feature')}</small></span></a>`).join('')}${some.length < all.length ? `<p class="small" style="padding:0 12px">These are the newest. Search finds the other ${all.length - some.length}.</p>` : ''}</section>` : ''; }).join('');
+    $('#bugs>div').innerHTML = groups || nothing(D.bugs.length ? 'No bug has that word. Is it new? Tell Claude with /bug and what you saw.' : 'No bugs yet. When something looks wrong, tell Claude with /bug and what you saw.');
+    const art = $('#bugs>article'); art.hidden = !b; if (!b) return;
+    const [title, rest, cause] = bugParts(b), f = featureById[b.feature], has = x => x && x !== '—', fixing = /fix\/B-/.test(b.fix), dir = Object.keys(D.attachments).find(k => k.startsWith(`bugs/${b.id}-`));
+    art.className = `bug ${b.group === 'turn' ? 'turn1' : ''}`;
+    art.innerHTML = `<header><h2>${inline(title)}</h2><div>${{ turn: 'Your turn: check the fix, then close it', open: fixing ? 'Being fixed, nothing to do for you' : 'Open, nobody is working on it', done: esc(cap(b.status)) }[b.group]}</div>${b.group === 'turn' ? cmd(`${b.id} works, close it`) : b.group === 'open' && !fixing ? cmd(`Fix ${b.id}`) : ''}</header>
+      <div>${rest ? `<h3>What happens</h3><p class="big">${inline(rest)}</p>` : ''}<p class="soft">Found on ${foundSay(b)}. ${f ? `It belongs to <a href="${href(f)}">${esc(f.title)}</a>.` : 'It belongs to no feature.'}</p>
+      ${dir ? `<div class="shots">${D.attachments[dir].map(n => { const u = encodeURI(dir + '/' + n), say = `<figcaption>${esc(n)}</figcaption>`; return /\.(png|jpe?g|gif|webp)$/i.test(n) ? `<figure><a href="${u}"><img src="${u}" alt="${esc(n)}" loading="lazy"></a>${say}</figure>` : /\.(mov|mp4|webm)$/i.test(n) ? `<figure><video src="${u}" controls></video>${say}</figure>` : `<a href="${u}">${esc(n)}</a>`; }).join('')}</div>` : ''}
+      <h3 class="tech">Technical</h3><dl>${cause ? `<dt>Cause</dt><dd>${inline(cap(cause))}</dd>` : ''}<dt>Fix</dt><dd>${has(b.fix) ? inline(b.fix) : 'None yet'}${b.merged.length ? `, merged in ${prs(b.merged)}` : ''}</dd><dt>Test</dt><dd>${has(b.test) ? inline(b.test) : b.group === 'done' ? 'None' : 'None yet. A fix starts with a test that fails because of this bug.'}</dd><dt>Kind</dt><dd>${esc(cap(b.kind))}</dd><dt>Number</dt><dd>${b.id}</dd></dl></div>`;
+    finish(art, b.doc, b.id);
   };
-  draw();
+  if (id) bugPick = id;
+  $('#f').oninput = e => { bugWord = e.target.value.trim(); list(); };
+  list();
+  if (id) { const box = $('#bugs>article').getBoundingClientRect(); if (innerWidth <= 860) $('#bugs>article').scrollIntoView(); else if (box.top > innerHeight) scrollTo(0, 0); }   // on a phone the detail sits under the list
 }
 
-/* ---------- reading ---------- */
-const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const TAB = { spec: 'Spec', design: 'Design', tasks: 'Tasks', bugs: 'Bugs' };
-const partRows = ps => `<ul class="rows">${ps.map(p => `<li><a class="row" href="${featureHref(p)}">${glyph(p.state)}<span class="tt"><span class="id">${p.id}</span>${esc(p.title)}</span><span class="when">${LABEL[p.state]}</span></a></li>`).join('')}</ul>`;
-let brief = false; try { brief = localStorage.brief === '1'; } catch { }
+/* ---------- ideas ---------- */
+function ideas(params) {
+  draw(`<div class="top"><h1>Ideas</h1><input class="field" id="f" type="search" placeholder="Find an idea" aria-label="Find an idea" value="${esc(params.get('q') || '')}"></div><div id="list"></div>`, 'Ideas');
+  const list = () => {
+    const ws = words(params.get('q') || ''), seen = D.backlog.filter(b => ws.every(w => [b.id, b.text, b.source, b.section].join(' ').toLowerCase().includes(w))), wont = b => /^won.?t do/i.test(b.section), started = b => b.feature || b.status !== 'idea';
+    const row = (b, side) => { const [t, r] = titleParts(b.text); return `<li class="row"><div class="name n"><div>${inline(t)} <small>${b.id}</small></div>${r ? `<div class="soft">${inline(r)}</div>` : ''}<small>${b.repos.map(x => esc(cap(x))).join(', ')}</small></div>${side}</li>`; };
+    const open = seen.filter(b => !wont(b) && !started(b)), gone = seen.filter(b => !wont(b) && started(b)), no = seen.filter(wont), fold = (title, rows) => rows.length ? `<details ${ws.length ? 'open' : ''} style="margin-bottom:12px"><summary>${title}</summary><ul class="l">${rows.join('')}</ul></details>` : '';
+    $('#list').innerHTML = [...new Set(open.map(b => b.section))].map(s => { const of = open.filter(b => b.section === s); return `<section class="block">${hd(`${esc(s)} <small>${of.length}</small>`, '<small>Copy the words to start one</small>')}<ul class="l">${of.map(b => row(b, `<div style="flex:0 1 270px">${cmd(`/feature new ${b.id}`, 'quiet')}</div>`)).join('')}</ul></section>`; }).join('')
+      + fold(`Show ${count(gone.length, 'idea')} that became features or fixes`, gone.map(b => { const f = D.features.find(x => x.path === b.feature); return row(b, f ? `<div class="now n"><a href="${href(f)}">${esc(f.title)}</a><small>${esc(f.now)}</small></div>` : ''); }))
+      + fold(`Show ${count(no.length, 'idea')} we won't do for now`, no.map(b => row(b, ''))) + `<p class="small" style="margin-top:28px"><a href="#backlog.md">Read the whole backlog</a></p>`;
+    if (!seen.length) $('#list').insertAdjacentHTML('afterbegin', nothing(D.backlog.length ? 'No idea has that word.' : 'No ideas yet. Tell Claude about one, and it goes into the backlog.'));
+  };
+  $('#f').oninput = e => { params.set('q', e.target.value.trim()); keepUrl('ideas', params); list(); };
+  list();
+}
 
+/* ---------- documentation ---------- */
+const { pic, SHAPE } = DocsMap, put = (k, x, y) => `<g transform="translate(${x} ${y}) scale(.68)">${SHAPE[k]}</g>`;
+const MINI = `<svg class="mini" viewBox="0 0 230 160" aria-hidden="true"><path d="M8 58l48 24v8L8 66z" fill="var(--edge-l)"/><path d="M56 82l48-24v8L56 90z" fill="var(--edge-r)"/><path d="M8 58l48-24 48 24-48 24z" fill="var(--slab)"/><path d="M76 97.5l94 47v8l-94-47z" fill="var(--cloud-l)"/><path d="M170 144.5l48-24v8l-48 24z" fill="var(--cloud-r)"/><path d="M76 97.5l48-24 94 47-48 24z" fill="var(--slab)"/><path d="M74 67 104 82" stroke="var(--wire)" stroke-width="2"/>${put('window', 56, 58)}${put('server', 124, 97.5)}${put('database', 171, 121)}</svg>`;
+function docsPage(params) {
+  const groups = shelves.filter(g => g === 'Technical' || onShelf(g).length), item = d => `<li class="n"><div><h3><a href="#${encodeURI(d.path)}">${inline(d.title)}</a></h3><p>${esc(firstSentence(sections(D.docs[d.path].text.replace(/^# .+\n/m, ''))[0].body))}${d.when ? ` Read it when ${inline(d.when)}.` : ''}</p></div><small>${D.docs[d.path].updated ? day(D.docs[d.path].updated) : ''}</small></li>`;
+  const map = `<li class="n"><div><h3><a href="#connects">How it connects</a></h3><p>${D.map ? 'A map of every app, service and database: what each one does, where it runs and what it talks to.' : 'A map of every app, service and database. It has not been drawn yet.'}</p></div><a href="#connects" tabindex="-1" aria-hidden="true">${MINI}</a></li>`;
+  draw(`<h1>Documentation</h1><p class="say" style="margin-bottom:40px">${count(D.documents.length, 'document')} and a map. What a single feature does is on its own page, under Features.</p>${groups.map(g => `<section class="shelf" id="g-${slug(g)}"><div><h2>${esc(g)}</h2><p>${esc(SHELF[g] || '')}</p></div><ul class="l">${g === 'Technical' ? map : ''}${onShelf(g).map(item).join('')}</ul></section>`).join('')}`, 'Documentation');
+  document.getElementById('g-' + params.get('g'))?.scrollIntoView();
+}
 function doc(path, params) {
-  const d = D.docs[path], dir = path.split('/').slice(0, -1).join('/');
-  const f = D.features.filter(x => path.startsWith(x.folder + '/')).sort((a, b) => b.folder.length - a.folder.length)[0], file = path.slice((f ? f.folder : dir).length + 1).replace('.md', '');
-  let text = d.text.replace(/^# .+\n/m, '');
-  if (f) text = text.replace(/^See the parent, \[[^\]]*\]\([^)]*\)\. +(?=\S)/m, '').replace(/^(Kind|Parent|Status|Repos|Branch|Backlog):.*\n/gm, '').replace(new RegExp(String.raw`^(\d+\w?\. \[.+?) — (${D.repos.join('|')})$`, 'gm'), '$1');
-  let head, side = '';
-  if (f) {
-    const idea = d.text.match(/^Backlog: (BL-\d+)/m)?.[1], parent = featureById[f.parent], files = Object.keys(D.docs).filter(p => p.startsWith(f.folder + '/') && !parts(f).some(x => p.startsWith(x.folder + '/'))).map(p => p.slice(f.folder.length + 1).replace('.md', ''));
-    const order = Object.keys(TAB), rank = x => (order.indexOf(x) + 1) || 9, bugs = D.bugs.filter(b => b.feature === f.id), live = byState(bugs, 'open').length;
-    head = `<nav class="crumbs" aria-label="Breadcrumb"><a href="#features">Features</a>${parent ? `<span>/</span><a href="${featureHref(parent)}">${parent.id} ${esc(parent.title)}</a>` : ''}<span>/</span><span>${f.id}</span></nav>
-      <h1>${esc(f.title)}</h1><div class="facts">${pill(f.state)}<span>${repoTags(f.repos)}</span><span>Updated ${ago(f.updated)}</span>${f.merged.length ? `<span>Merged in ${prs(f.merged)}</span>` : ''}${idea ? `<span>From <a href="#backlog?q=${idea}">${idea}</a></span>` : ''}</div>
-      ${f.state === 'merged' ? `<p class="note s-merged">The spec still says "in progress", but every PR for this feature is merged to main.</p>` : ''}
-      ${mergeText(f) ? `<p class="note s-in-progress">${mergeText(f)}.</p>` : ''}
-      ${f.replacedBy ? `<p class="note s-replaced">Replaced by <a href="${featureHref(featureById[f.replacedBy])}">${f.replacedBy} ${esc(featureById[f.replacedBy].title)}</a>. Kept for history.</p>` : steps(f.state)}
-      <div class="tabs">${files.sort((a, b) => rank(a) - rank(b)).map(x => `<a href="#${encodeURI(f.folder + '/' + x + '.md')}" ${x === file ? 'aria-current="page"' : ''}>${TAB[x] || esc(x)}${x === 'tasks' && f.tasks ? ` <span class="num">${f.tasks}</span>` : x === 'bugs' ? ` <span class="num">${live ? `${live} open` : bugs.length}</span>` : ''}</a>`).join('')}`;
-    const family = parts(parent || f);
-    if (family.length) side = `<h2>${parent ? 'Parts of ' + parent.id : 'Parts'}</h2><nav>${family.map(p => `<a href="${featureHref(p)}" ${p === f ? 'aria-current="page"' : ''}>${glyph(p.state)}<span>${esc(p.title)}</span></a>`).join('')}</nav>`;
-    if (file === 'bugs') { document.title = `${f.id} bugs`; return shell(head + '</div>', bugs.length ? `<ul class="rows">${bugs.map(b => `<li><a class="row" href="#bug/${b.id}">${glyph(b.state)}<span class="tt"><span class="id">${b.id}</span>${inline(bugParts(b)[0])}</span><span class="when">${LABEL[b.state]}</span></a></li>`).join('')}</ul>` : '<p class="empty">No bugs filed for this feature.</p>', side); }
-  } else head = `<nav class="crumbs" aria-label="Breadcrumb"><span>${esc(path)}</span></nav><h1>${esc(d.title)}</h1><div class="facts"><span>Updated ${ago(d.updated)}</span></div><div class="tabs">`;
-  document.title = f ? `${f.id} ${f.title}` : d.title;
-  const own = f && file === 'spec' ? parts(f) : [];
-  shell(head + `<button type="button" class="chip" id="brief" aria-pressed="${brief}">Key points only</button></div>`,
-    (own.length ? `<section class="block" style="margin-bottom:36px"><h2>${byState(own, 'done').length ? `${byState(own, 'done').length} of ${own.length} parts done` : count(own.length, 'part')}</h2>${partRows(own)}</section>` : '') +
-    `<article class="prose ${brief ? 'brief' : ''} ${f?.state === 'done' ? 'met' : ''}">${marked.parse(text)}</article>`, side, path);
-  const art = $('.prose');
-  finish(art, path, f?.id);
-  // one <section> per h2, so sections can be styled, linked and followed in the outline
-  for (const h of $$(':scope > h2', art)) { const s = document.createElement('section'); s.id = 's-' + slug(h.textContent); s.dataset.k = slug(h.textContent); h.before(s); for (let n = h; n && !(n !== h && n.tagName === 'H2');) { const next = n.nextSibling; s.append(n); n = next; } }
-  for (const r of $$('.rest', art)) r.parentElement.classList.add('has-rest');
-  art.onclick = e => { if (brief && !e.target.closest('a')) e.target.closest('.has-rest')?.classList.toggle('open'); };
-  $('#brief').onclick = e => { brief = !brief; try { localStorage.brief = brief ? '1' : '0'; } catch { } e.target.setAttribute('aria-pressed', brief); art.classList.toggle('brief', brief); };
-  const secs = $$('section', art);
-  if (secs.length > 1) $('.toc').insertAdjacentHTML('afterbegin', `<h2>On this page</h2><nav>${secs.map(s => `<a href="#${encodeURI(path)}?s=${s.dataset.k}" data-s="${s.id}">${esc($('h2', s).textContent)}</a>`).join('')}</nav>`);
-  if (params.get('q')) highlight(art, words(params.get('q')));
-  const to = params.get('s') && document.getElementById('s-' + params.get('s')) || $('mark', art);
-  if (to) to.scrollIntoView({ block: to.tagName === 'MARK' ? 'center' : 'start' });
-  spy();
+  const d = D.docs[path], known = D.documents.find(x => x.path === path), s = sections(d.text.replace(/^# .+\n/m, ''));
+  const back = path === 'backlog.md' ? ['#ideas', 'Ideas'] : D.features.filter(f => path.startsWith(f.folder + '/')).map(f => [tabHref(f, 'technical'), f.title]).at(-1) || ['#docs', 'All documents'];
+  draw(`<a class="back" href="${back[0]}">${esc(back[1])}</a><h1>${inline(known?.title || d.title)}</h1>${known?.when ? `<p class="say">Read it when ${inline(known.when)}.</p>` : ''}<div style="height:32px"></div>${withToc(s.map(x => part(x, x.title)).join(''), `<p>${d.updated ? `Changed on ${day(d.updated)}<br>` : ''}<code>${esc(path)}</code></p>`)}`, known?.title || d.title);
+  finish($('.prose'), path); goTo($('.prose'), params);
 }
-function shell(head, body, side = '') { $('#main').innerHTML = `<div class="read"><div>${head}${body}</div><div class="toc">${side}</div></div>`; }
-function spy() {
-  const links = $$('.toc a[data-s]'); if (!links.length) return;
-  const tops = links.map(a => document.getElementById(a.dataset.s).getBoundingClientRect().top), end = innerHeight + scrollY >= document.body.scrollHeight - 4;
-  const at = end && scrollY ? links.length - 1 : Math.max(0, tops.filter(t => t < 140).length - 1);
-  links.forEach((a, i) => i === at ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
-}
-const rx = ws => new RegExp('(' + ws.map(w => esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
-function highlight(el, ws) {
-  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [];
-  while (walk.nextNode()) nodes.push(walk.currentNode);
-  for (const n of nodes) { const h = esc(n.data).replace(rx(ws), '<mark>$1</mark>'); if (h !== esc(n.data)) { const s = document.createElement('span'); s.innerHTML = h; n.replaceWith(...s.childNodes); } }
-}
-
-function bug(id) {
-  const b = bugById[id], f = featureById[b.feature], [t, rest] = bugParts(b), dir = Object.keys(D.attachments).find(k => k.startsWith(`bugs/${id}-`)), has = x => x && x !== '—';
-  document.title = `${id} ${t}`;
-  shell(`<nav class="crumbs" aria-label="Breadcrumb"><a href="#bugs">Bugs</a><span>/</span><span>${id}</span></nav><h1 class="bug">${inline(t)}</h1>
-    <div class="facts">${pill(b.state)}<span>${esc(b.kind[0].toUpperCase() + b.kind.slice(1))}</span><span>Found ${ago(b.found)}${b.how ? ', ' + esc(b.how) : ''}</span></div>
-    ${b.state === 'fix-merged' ? `<p class="note s-merged">The bug list still says "open", but the fix is merged in ${prs(b.merged)}.</p>` : ''}`,
-    `<article class="prose">${rest ? `<p>${inline(rest)}</p>` : ''}<dl class="meta">${f ? `<dt>Feature</dt><dd><a href="${featureHref(f)}">${f.id} ${esc(f.title)}</a></dd>` : ''}<dt>Fix</dt><dd>${has(b.fix) ? inline(b.fix) : 'None yet'}</dd><dt>Test</dt><dd>${has(b.test) ? inline(b.test) : 'None yet'}</dd></dl></article>` +
-    (dir ? `<section class="block"><h2>Attachments</h2><div class="shots">${D.attachments[dir].map(n => { const u = encodeURI(dir + '/' + n), cap = `<figcaption>${esc(n)}</figcaption>`;
-      return /\.(png|jpe?g|gif|webp)$/i.test(n) ? `<figure><a href="${u}"><img src="${u}" alt="${esc(n)}" loading="lazy"></a>${cap}</figure>` : /\.(mov|mp4|webm)$/i.test(n) ? `<figure><video src="${u}" controls></video>${cap}</figure>` : `<a href="${u}">${esc(n)}</a>`; }).join('')}</div></section>` : ''));
-  finish($('.prose'), b.doc, id);
+function connects(params) {
+  if (!D.map) return draw(`<h1>How it connects</h1><p class="say">There is no map yet. Claude can draw it: every app, service, database and outside service, where each one runs and what it talks to.</p><div style="max-width:420px;margin:24px 0">${cmd('Write docs/connections.md, as docs/orchestration.md says under "Map of the system"')}</div><p class="soft">Then build this page again.</p>`, 'How it connects');
+  draw('<div id="map"></div>', 'How it connects');
+  DocsMap.show($('#map'), D.map, params.get('v') || 'all', v => history.replaceState(null, '', v === 'all' ? '#connects' : '#connects?v=' + v));
 }
 
 /* ---------- search ---------- */
+const secs = (p, tab) => sections(D.docs[p].text).map((s, i) => ({ name: i ? bare(s.title) : '', text: s.body, s: s.key }));
 const INDEX = [
-  ...D.features.map(f => ({ type: 'Features', title: `${f.id} ${f.title}`, where: LABEL[f.state], state: f.state, text: f.branch, href: featureHref(f) })),
-  ...D.bugs.map(b => ({ type: 'Bugs', title: `${b.id} ${bugParts(b)[0]}`, where: LABEL[b.state], state: b.state, text: [bugParts(b)[1], b.fix, b.test].join(' '), href: '#bug/' + b.id })),
-  ...D.backlog.map(b => ({ type: 'Backlog', title: `${b.id} ${b.text}`, where: LABEL[b.state], state: b.state, text: b.source, href: '#backlog?q=' + b.id })),
-  // docs are found section by section, so a result opens at the right place
-  ...Object.entries(D.docs).filter(([p]) => !p.endsWith('bugs.md') && p !== 'backlog.md').flatMap(([p, d]) => d.text.split(/^## /m).map((s, i) => { const nl = s.indexOf('\n');
-    return { type: 'Docs', title: i ? s.slice(0, nl < 0 ? undefined : nl) : d.title, where: i ? d.title : p.split('/').pop(), text: i ? s.slice(nl) : s, href: '#' + encodeURI(p) + (i ? '?s=' + slug(plain(s.slice(0, nl)).replace(/`/g, '')) : '?') }; })),
-].map(x => ({ ...x, lt: x.title.toLowerCase(), all: `${x.title} ${x.where} ${x.text}`.toLowerCase() }));
-let scope = 'All', at = 0;
+  ...D.features.flatMap(f => [{ name: f.title, kind: `Feature, ${f.now.toLowerCase()}`, text: `${f.id} ${f.branch}`, to: href(f), up: 8 }, ...Object.keys(D.docs).filter(p => p.startsWith(f.folder + '/') && /\/(spec|design|tasks)\.md$/.test(p) && !parts(f).some(x => p.startsWith(x.folder + '/')))
+    .flatMap(p => secs(p).map(s => ({ name: f.title, kind: s.name || cap(p.split('/').pop().replace('.md', '')), text: s.text, to: `#${encodeURI(p)}${p.endsWith('/spec.md') && s.s ? '?s=' + s.s : '?'}` })))]),
+  ...D.bugs.map(b => ({ name: bare(bugParts(b)[0]), kind: { turn: 'Bug, your turn', open: 'Bug, open', done: 'Bug, ' + b.status }[b.group], text: [b.id, b.text, b.fix, b.test].join(' '), to: '#bug/' + b.id, up: b.group === 'done' ? 4 : 10 })),
+  ...D.backlog.map(b => ({ name: bare(titleParts(b.text)[0]), kind: 'Idea', text: `${b.id} ${b.text} ${b.source}`, to: '#ideas?q=' + b.id, up: 2 })),
+  { name: 'How it connects', kind: 'Map', text: '', to: '#connects', up: 8 }, ...(D.map?.parts || []).map((p, i) => ({ name: p.name, kind: 'On the map', text: `${p.product} ${p.what}`, to: '#connects?v=part:' + i, up: 6 })),
+  ...D.documents.flatMap(d => secs(d.path).map(s => ({ name: s.name || d.title, kind: s.name ? d.title : 'Document', text: s.text, to: '#' + encodeURI(d.path) + (s.s ? '?s=' + s.s : '?'), up: s.name ? 0 : 6 }))),
+].map(x => ({ up: 0, ...x, low: x.name.toLowerCase(), all: `${x.name} ${x.kind} ${x.text}`.toLowerCase() }));
+const rx = ws => new RegExp('(' + ws.map(w => esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
+let at = -1;
 function search() {
-  const q = $('#q').value.trim(), ws = words(q);
-  const found = !ws.length ? INDEX.filter(x => ['in-progress', 'open'].includes(x.state)) : INDEX.filter(x => ws.every(w => x.all.includes(w)))
-    .map(x => ({ x, s: ws.reduce((n, w) => n + (x.lt.includes(w) ? 20 : 0) + Math.min(5, x.all.split(w).length - 1), 0) + (x.lt.startsWith(q.toLowerCase()) ? 60 : 0) + (x.type === 'Docs' ? 0 : 8) + (['open', 'in-progress'].includes(x.state) ? 6 : 0) })).sort((a, b) => b.s - a.s).map(o => o.x);
-  $('#scopes').innerHTML = ['All', 'Features', 'Bugs', 'Docs', 'Backlog'].map(s => `<button type="button" class="chip" data-scope="${s}" aria-pressed="${s === scope}">${s} <span class="num">${s === 'All' ? found.length : found.filter(x => x.type === s).length}</span></button>`).join('');
-  const hits = found.filter(x => scope === 'All' || x.type === scope).slice(0, 60), hl = t => ws.length ? esc(t).replace(rx(ws), '<mark>$1</mark>') : esc(t);
-  at = 0;
-  $('#hits').innerHTML = hits.map((x, i) => { const t = x.text.replace(/[\s`*]+/g, ' '), p = ws.length ? Math.max(-1, ...ws.map(w => t.toLowerCase().indexOf(w))) : -1;
-    const href = x.type === 'Docs' && q ? x.href + (x.href.endsWith('?') ? '' : '&') + 'q=' + encodeURIComponent(q) : x.href;
-    return `<a href="${href}" id="h${i}" role="option" tabindex="-1" aria-selected="${!i}">${x.state ? glyph(x.state) : '<svg class="g" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 1.800h6l3 3v9.400h-9zM5.800 8h4.400M5.800 10.800h4.400"/></svg>'}<span class="tt">${hl(x.title.replace(/[`*]/g, ''))}</span><span class="where">${esc(x.where)}</span>${p >= 0 ? `<small>${hl((p > 40 ? '…' : '') + t.slice(Math.max(0, p - 40), p + 120))}</small>` : ''}</a>`; }).join('') || `<p class="empty">Nothing found for "${esc(q)}". Try fewer words, or a number like 034 or B-014.</p>`;
-  $('#q').setAttribute('aria-activedescendant', hits.length ? 'h0' : '');
+  const q = $('#q').value.trim(), ws = words(q); at = -1;
+  $('#nav').hidden = !!ws.length; $('#hits').hidden = !ws.length; if (!ws.length) return;
+  const found = INDEX.filter(x => ws.every(w => x.all.includes(w))).map(x => ({ x, s: x.up + ws.reduce((n, w) => n + (x.low.includes(w) ? 20 : 0) + Math.min(5, x.all.split(w).length - 1), 0) + (x.low.startsWith(q.toLowerCase()) ? 60 : 0) })).sort((a, b) => b.s - a.s).map(o => o.x);
+  const hl = t => esc(t).replace(rx(ws), '<mark>$1</mark>');
+  $('#hits').innerHTML = `<p aria-live="polite">${found.length ? count(found.length, 'result') + (found.length > 40 ? ', the best 40' : '') : 'Nothing found. Try another word.'}</p>` + found.slice(0, 40).map(x => {
+    const t = x.text.replace(/[\s`*|#]+/g, ' '), p = Math.max(-1, ...ws.map(w => t.toLowerCase().indexOf(w))), inName = ws.every(w => x.low.includes(w));
+    return `<a href="${x.to.includes('?') && !x.to.startsWith('#ideas') && !x.to.startsWith('#connects') ? x.to + (x.to.endsWith('?') ? '' : '&') + 'q=' + encodeURIComponent(q) : x.to}"><span>${hl(x.name)}</span><small>${esc(x.kind)}</small>${!inName && p >= 0 ? `<small class="bit">${hl((p > 12 ? '…' : '') + t.slice(Math.max(0, p - 12), p + 60))}</small>` : ''}</a>`; }).join('');
 }
-const dlg = $('#search'), openSearch = () => { if (!dlg.open) { dlg.showModal(); search(); $('#q').select(); } };
-$('.find').onclick = openSearch;
 $('#q').oninput = search;
-$('#scopes').onclick = e => { const s = e.target.closest('[data-scope]')?.dataset.scope; if (s) { scope = s; search(); $('#q').focus(); } };
-dlg.onclick = e => { if (e.target === dlg || e.target.closest('#hits a')) dlg.close(); };
-dlg.onkeydown = e => {
+$('#q').onkeydown = e => {
   const hs = $$('#hits a');
-  if (e.key === 'Enter' && e.target.id === 'q' && hs[at]) { e.preventDefault(); hs[at].click(); }
+  if (e.key === 'Escape') { $('#q').value = ''; search(); }
+  if (e.key === 'Enter' && hs.length) { e.preventDefault(); hs[Math.max(at, 0)].click(); }
   if (!['ArrowDown', 'ArrowUp'].includes(e.key) || !hs.length) return;
   e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + hs.length) % hs.length;
-  hs.forEach((h, i) => h.setAttribute('aria-selected', i === at)); hs[at].scrollIntoView({ block: 'nearest' }); $('#q').setAttribute('aria-activedescendant', 'h' + at);
+  hs.forEach((h, i) => h.setAttribute('aria-selected', i === at)); hs[at].scrollIntoView({ block: 'nearest' });
 };
-addEventListener('keydown', e => { if ((e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) || (e.key === 'k' && (e.metaKey || e.ctrlKey))) { e.preventDefault(); openSearch(); } });
-
-/* ---------- navigation ---------- */
-const I = p => `<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const openCount = byState(D.bugs, 'open').length;
-$('#nav').innerHTML = `
-  <a href="#" data-n="">${I('<path d="M2.500 6.500h3v5h-3zM7.500 4h3v10h-3zM12.500 7.500h3v3h-3z"/>')}<span class="t">Overview</span></a>
-  <a href="#features" data-n="features">${I('<rect x="2.500" y="2.500" width="5" height="5" rx="1.200"/><rect x="10.500" y="2.500" width="5" height="5" rx="1.200"/><rect x="2.500" y="10.500" width="5" height="5" rx="1.200"/><rect x="10.500" y="10.500" width="5" height="5" rx="1.200"/>')}<span class="t">Features</span><span class="num">${D.features.length}</span></a>
-  <a href="#bugs" data-n="bugs">${I('<rect x="5.500" y="6" width="7" height="9" rx="3.500"/><path d="M7 6a2 2 0 0 1 4 0M2.500 7l3 1.500M15.500 7l-3 1.500M2.300 11h3.200M12.500 11h3.200M3 15.300l2.800-1.800M15 15.300l-2.800-1.800"/>')}<span class="t">Bugs</span><span class="num">${openCount} open</span></a>
-  <a href="#backlog" data-n="backlog">${I('<path d="M6.800 12.500c0-1.500-2-2.300-2-5a4.200 4.200 0 0 1 8.400 0c0 2.700-2 3.500-2 5zM7.200 15.300h3.600"/>')}<span class="t">Backlog</span><span class="num">${byState(D.backlog, 'idea').length}</span></a>
-  <div class="small live"><h2>In progress</h2>${byState(D.features, 'in-progress').map(f => `<a href="${featureHref(f)}" data-n="${esc(f.folder)}" title="${esc(f.title)}">${glyph(f.state)}<span class="t">${esc(f.title)}</span></a>`).join('')}</div>
-  <h2>Documents</h2>${Object.keys(D.docs).filter(p => p.startsWith('docs/')).map(p => `<a style="font-size:14px;padding-block:5px" href="#${encodeURI(p)}" data-n="${esc(p)}" title="${esc(D.docs[p].title)}"><span class="t">${esc(D.docs[p].title.split(':')[0])}</span></a>`).join('')}`;
-
-function route() {
-  const [raw, qs = ''] = location.hash.slice(1).split('?'), h = decodeURI(raw), params = new URLSearchParams(qs);
-  document.title = D.name + ' docs'; scrollTo(0, 0);
-  if (LISTS[h]) { document.title = LISTS[h].title; list(h, params); }
-  else if (h.startsWith('bug/') && bugById[h.slice(4)]) bug(h.slice(4));
-  else if (D.docs[h]) doc(h, params);
-  else overview();
-  const links = $$('#nav a'), exact = links.find(a => a.dataset.n && (a.dataset.n === h || h.startsWith(a.dataset.n + '/')) && a.dataset.n !== 'features');
-  const on = exact || links.find(a => a.dataset.n === (h.startsWith('features') ? 'features' : h.startsWith('bug') ? 'bugs' : h.startsWith('backlog') ? 'backlog' : ''));
-  for (const a of links) a === on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+function goTo(el, params) { // open at the section or the word the search found
+  const ws = words(params.get('q') || '');
+  if (ws.length) {
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
+    for (const n of nodes) { const h = esc(n.data).replace(rx(ws), '<mark>$1</mark>'); if (h !== esc(n.data)) { const s = document.createElement('span'); s.innerHTML = h; n.replaceWith(...s.childNodes); } }
+  }
+  const s = params.get('s') && document.getElementById('s-' + params.get('s')), m = ws.length && $('mark', s || el);
+  (m || s)?.scrollIntoView({ block: m ? 'center' : 'start' });
 }
+
+/* ---------- menu and navigation ---------- */
+const I = p => `<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON = { overview: '<path d="M2.5 6.5h3v5h-3zM7.5 4h3v10h-3zM12.5 7.5h3v3h-3z"/>', features: '<rect x="2.5" y="2.5" width="5" height="5" rx="1.2"/><rect x="10.5" y="2.5" width="5" height="5" rx="1.2"/><rect x="2.5" y="10.5" width="5" height="5" rx="1.2"/><rect x="10.5" y="10.5" width="5" height="5" rx="1.2"/>',
+  bugs: '<rect x="5.5" y="6" width="7" height="9" rx="3.5"/><path d="M7 6a2 2 0 0 1 4 0M2.5 7l3 1.5M15.5 7l-3 1.5M2.3 11h3.2M12.5 11h3.2M3 15.3l2.800-1.800M15 15.3l-2.800-1.800"/>', ideas: '<path d="M6.800 12.500c0-1.500-2-2.300-2-5a4.200 4.200 0 0 1 8.400 0c0 2.700-2 3.500-2 5zM7.200 15.300h3.600"/>',
+  docs: '<path d="M9 4.500C7.500 3.300 5.300 3 2.500 3v10.500c2.800 0 5 .3 6.500 1.500 1.500-1.200 3.700-1.500 6.500-1.500V3c-2.800 0-5 .3-6.500 1.500zM9 4.500V15"/>' };
+function menu(page, path) {
+  const open = page === 'connects' ? 'Technical' : D.documents.find(d => d.path === path)?.group, now = on => on ? 'aria-current="page"' : '';
+  const link = (k, t, badge = '') => `<a href="#${k === 'overview' ? '' : k}" ${now(page === k)}>${I(ICON[k])}<span>${t}</span>${badge}</a>`;
+  $('#nav').innerHTML = link('overview', 'Overview', waiting.length ? `<b title="${count(waiting.length, 'thing')} waiting for you">${waiting.length}</b>` : '') + link('features', 'Features') + link('bugs', 'Bugs') + link('ideas', 'Ideas') + '<hr>' + link('docs', 'Documentation')
+    + shelves.filter(g => g === 'Technical' || onShelf(g).length).map(g => `<a class="g" href="#docs?g=${slug(g)}">${esc(g)}</a>` + (g === open ? (g === 'Technical' ? `<a class="d" href="#connects" ${now(page === 'connects')}>How it connects</a>` : '') + onShelf(g).map(d => `<a class="d" href="#${encodeURI(d.path)}" ${now(d.path === path)}><span>${inline(d.title)}</span></a>`).join('') : '')).join('');
+}
+function route() {
+  const [raw, qs = ''] = location.hash.slice(1).split('?'), h = decodeURI(raw), params = new URLSearchParams(qs), id = h.startsWith('bug/') && bugById[h.slice(4)] ? h.slice(4) : '';
+  const f = D.docs[h] && /\/(spec|design|tasks|bugs)\.md$/.test(h) && D.features.find(x => x.folder === h.slice(0, h.lastIndexOf('/')));
+  const page = h === 'features' || f ? 'features' : h === 'bugs' || id ? 'bugs' : h === 'ideas' || h === 'backlog' || h === 'backlog.md' ? 'ideas' : h === 'docs' ? 'docs' : h === 'connects' || h === 'docs/connections.md' ? 'connects' : D.docs[h] ? 'doc' : 'overview';
+  if (!(id && $('#bugs'))) scrollTo(0, 0);
+  $('aside').classList.remove('open'); $('#menu').setAttribute('aria-expanded', 'false');
+  if (f) feature(f, params, h.split('/').pop().replace('.md', '')); else if (page === 'features') features(params); else if (page === 'bugs') bugs(id); else if (h === 'backlog.md') doc(h, params);
+  else if (page === 'ideas') ideas(params); else if (page === 'docs') docsPage(params); else if (page === 'connects') connects(params); else if (page === 'doc') doc(h, params); else overview();
+  menu(page, h);
+}
+$('#brand').textContent = D.name + ' docs';
+$('#made').textContent = `Made from the project’s files on ${day(D.built)} at ${D.built.slice(11)}`;
+$('#menu').onclick = () => { $('#menu').setAttribute('aria-expanded', $('aside').classList.toggle('open')); };
+addEventListener('click', async e => {
+  const to = e.target.closest('[data-to]'), c = e.target.closest('[data-copy]');
+  if (to) { e.preventDefault(); document.getElementById(to.dataset.to).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
+  if (!c) return;
+  let ok = false; const say = $('i', c);
+  try { await navigator.clipboard.writeText(c.dataset.copy); ok = true; } catch { const s = getSelection(); s.selectAllChildren($('span', c)); ok = document.execCommand('copy'); if (ok) s.removeAllRanges(); }
+  say.textContent = ok ? 'Copied' : 'Try again'; setTimeout(() => say.textContent = 'Copy', 1800);
+});
+addEventListener('keydown', e => { if ((e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) || (e.key === 'k' && (e.metaKey || e.ctrlKey))) { e.preventDefault(); $('#q').focus(); $('#q').select(); } });
 addEventListener('hashchange', route);
-addEventListener('scroll', spy, { passive: true });
 route();
 </script></body></html>

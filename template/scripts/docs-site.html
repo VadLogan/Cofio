@@ -79,7 +79,8 @@ main>div{max-width:1240px}
 .past{background:var(--ink)!important}.bars .you,.sw.you{background:#ffe58a;box-shadow:inset 0 0 0 1.5px #1c1d21}.bars .on{background:linear-gradient(90deg,var(--blue) var(--p),var(--blue-rest) var(--p))}
 .grouph{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 24px;margin-bottom:12px;font-size:14px;color:var(--soft)}.grouph h2{flex:3 1 340px;color:var(--ink)}.grouph div{flex:0 0 147px;display:flex;justify-content:space-between}.grouph p{flex:1 1 200px;margin:0}
 .block{margin-bottom:44px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0 32px}.grid li{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 0;border-top:1px solid var(--line)}.grid .icon{margin:0}.grid a{flex:1}
+.apps+.apps{margin-top:28px}.apps h3{margin-bottom:8px}.apps h3 small{font-weight:500;font-size:1em}
+.list{max-width:740px}.list li{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 0;border-top:1px solid var(--line)}.list .icon{margin:0}.list a{flex:1}
 details>summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--edge);border-radius:8px;list-style:none}details>summary::-webkit-details-marker{display:none}details[open]>summary{margin-bottom:14px}
 
 /* your turn */
@@ -178,7 +179,8 @@ function day(iso, month = 'long') { // 19 November, with the year once it isn't 
 /* ---------- data ---------- */
 const featureById = Object.fromEntries(D.features.map(f => [f.id, f])), bugById = Object.fromEntries(D.bugs.map(b => [b.id, b]));
 const parts = f => D.features.filter(x => x.parent === f.id), href = f => '#' + encodeURI(f.path), tabHref = (f, t) => href(f) + (t === 'overview' ? '' : '?tab=' + t);
-const newest = (a, b) => b.updated.localeCompare(a.updated), last = ms => ms.map(m => m.date).sort().at(-1) || '', doneOn = f => last(f.merged) || f.updated;
+const last = ms => ms.map(m => m.date).sort().at(-1) || '', doneOn = f => last(f.merged) || f.updated;
+const newestBy = on => (a, b) => on(b).localeCompare(on(a)) || b.id.localeCompare(a.id), newest = newestBy(f => f.updated); // on the same day the higher number is newer
 const prs = ms => ms.map(m => `<a href="${esc(m.url)}">${ms.length > 1 || D.repos.length > 1 ? esc(m.repo) + ' ' : ''}PR ${m.pr}</a>`).join(', ');
 for (const b of D.bugs) b.group = b.status !== 'open' ? 'done' : b.merged.length ? 'turn' : 'open';
 for (const d of D.documents) d.title = d.name || (d.path === 'CLAUDE.md' ? 'Rules and project facts' : D.docs[d.path].title.split(':')[0]);
@@ -300,15 +302,20 @@ const keepUrl = (page, params) => { for (const [k, v] of [...params]) if (!v) pa
 function features(params) {
   const apps = D.repos.filter(r => D.features.some(f => f.repos.includes(r)));
   draw(`<div class="top"><h1>Features</h1><div><input class="field" id="f" type="search" placeholder="Find a feature" aria-label="Find a feature" value="${esc(params.get('q') || '')}">${apps.length > 1 ? `<div class="seg" role="group" aria-label="Show features of">${['', ...apps].map(a => `<button type="button" data-app="${a}">${a ? esc(cap(a)) : 'Everything'}</button>`).join('')}</div>` : ''}</div></div><div id="list"></div>`, 'Features');
+  const byApp = (fs, ul) => { // a section per app; what belongs to several apps has its own
+    if (apps.length < 2) return ul(fs);
+    const of = Object.groupBy(fs, f => f.repos.join()), at = k => k ? k.split(',').length * 100 + apps.indexOf(k.split(',')[0]) : Infinity;
+    return Object.keys(of).sort((a, b) => at(a) - at(b)).map(k => `<div class="apps"><h3>${k ? esc(k.split(',').map(cap).join(' and ')) : 'No app'} <small>${of[k].length}</small></h3>${ul(of[k])}</div>`).join('');
+  };
   const list = () => {
     const app = params.get('app') || '', ws = words(params.get('q') || ''), seen = D.features.filter(f => (!app || f.repos.includes(app)) && ws.every(w => `${f.id} ${f.title} ${what(f)} ${f.branch} ${featureById[f.parent]?.title || ''}`.toLowerCase().includes(w)));
     $$('[data-app]').forEach(b => b.setAttribute('aria-pressed', b.dataset.app === app));
-    const done = inGroup('done', seen).sort((a, b) => doneOn(b).localeCompare(doneOn(a))), old = inGroup('old', seen); let first = true;
+    const done = inGroup('done', seen).sort(newestBy(doneOn)), old = inGroup('old', seen); let first = true;
     $('#list').innerHTML = [['turn', 'Your turn', 'They wait for you'], ['built', 'Being built', 'The agents have these'], ['planned', 'Planned', 'Not started']].map(([g, name, say]) => {
       const fs = inGroup(g, seen); if (g !== 'planned') fs.sort(newest); if (!fs.length) return '';
       const ends = first ? '<span>Spec</span><span>Merge</span>' : ''; first = false;
-      return `<section class="block"><div class="grouph"><h2>${name} <small>${fs.length}</small></h2><div>${ends}</div><p>${say}</p></div><ul class="l">${fs.map(fRow).join('')}</ul></section>`;
-    }).join('') + (done.length ? `<section class="block">${hd(`Done <small>${done.length}</small>`)}<ul class="l grid n">${done.map(f => `<li>${mark('done')}<a href="${href(f)}" title="${esc(f.id)}">${esc(f.title)}</a><small>${f.asBuilt ? 'Was there before' : day(doneOn(f), 'short')}</small></li>`).join('')}</ul></section>` : '')
+      return `<section class="block"><div class="grouph"><h2>${name} <small>${fs.length}</small></h2><div>${ends}</div><p>${say}</p></div>${byApp(fs, fs => `<ul class="l">${fs.map(fRow).join('')}</ul>`)}</section>`;
+    }).join('') + (done.length ? `<section class="block">${hd(`Done <small>${done.length}</small>`)}${byApp(done, fs => `<ul class="l list n">${fs.map(f => `<li>${mark('done')}<a href="${href(f)}" title="${esc(f.id)}">${esc(f.title)}</a><small>${f.asBuilt ? 'Was there before' : day(doneOn(f), 'short')}</small></li>`).join('')}</ul>`)}</section>` : '')
       + (old.length ? `<details ${ws.length ? 'open' : ''}><summary>Show ${count(old.length, 'replaced feature')}</summary><ul class="l n">${old.map(f => `<li style="padding:6px 0"><a href="${href(f)}">${esc(f.title)}</a> <span class="soft">was replaced${featureById[f.replacedBy] ? ` by <a href="${href(featureById[f.replacedBy])}">${esc(featureById[f.replacedBy].title)}</a>` : ''}</span></li>`).join('')}</ul></details>` : '')
       || nothing(D.features.length ? 'No feature has that in its name or description. Try another word, or show everything.' : 'No features yet. Tell Claude /feature new and what you have in mind.');
   };

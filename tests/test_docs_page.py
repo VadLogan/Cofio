@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the data behind docs.html, and the layout of its map if Node is installed. Run: python3 tests/test_docs_page.py"""
+"""Check the data behind docs.html, and its map and list of features if Node is installed. Run: python3 tests/test_docs_page.py"""
 import json, re, shutil, subprocess, tempfile
 from pathlib import Path
 from test_status import HOME, git, run, spec
@@ -90,6 +90,31 @@ def legend(the_map):
     assert ".board{position:relative}" in (HOME / "template/scripts/docs-site.html").read_text(encoding="utf-8")
 
 
+def feature_list(page, data):
+    """Features are a list with a section per app, and the newest comes first, also among those finished on one day."""
+    done = next(x for x in data["features"] if x["group"] == "done")
+    make = lambda i, repos, day: {**done, "id": i, "title": f"Feature {i}", "parent": "", "merged": [], "repos": repos, "updated": day}
+    some = [make("101", ["app"], "2026-12-30"), make("102", ["api"], "2026-12-29"), make("103", ["app"], "2026-12-30"), make("104", ["app", "api"], "2026-12-31"), make("105", ["app"], "2027-01-01"), make("106", [], "2026-12-28")]
+    start = page.index("const D = ") + len("const D = ")
+    _, end = json.JSONDecoder().raw_decode(page, start)
+    stub = """const els = {}, el = () => ({ classList: { remove() {}, toggle() {} }, setAttribute() {}, querySelector: () => el(), querySelectorAll: () => [] });
+      const document = { querySelector: s => els[s] ??= el(), querySelectorAll: () => [] }, location = { hash: HASH }, scrollTo = () => {}, addEventListener = () => {};"""
+
+    def show(features, hash="#features"):
+        changed = page[:start] + json.dumps({**data, "features": features, "bugs": []}).replace("<", "\\u003c") + page[end:]
+        code = stub.replace("HASH", json.dumps(hash)) + "\n".join(re.findall(r"<script>(.*?)</script>", changed, re.S)) + "\nconsole.log(els['#list'].innerHTML)"
+        code = f"require('vm').runInNewContext({json.dumps(code)}, {{ console, URLSearchParams }})"  # like a browser: no module, no require
+        html = subprocess.run(["node", "-"], input=code, capture_output=True, text=True, check=True).stdout
+        assert "grid" not in html, "features stand side by side"
+        return re.findall(r"<h3>(.*?) <small>|>Feature (\d+)</a>", html)
+
+    flat = lambda found: [a or b for a, b in found]
+    assert flat(show(some)) == ["App", "105", "103", "101", "Api", "102", "App and Api", "104", "No app", "106"], show(some)
+    assert flat(show(some, "#features?app=api")) == ["Api", "102", "App and Api", "104"]
+    assert flat(show([x for x in some if x["repos"] == ["app"]])) == ["105", "103", "101"], "one app needs no sections"
+    assert flat(show([{**x, "group": "built"} for x in some[:3]])) == ["App", "103", "101", "Api", "102"]
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp) / "demo"
@@ -169,8 +194,9 @@ def main():
         if shutil.which("node"):
             layout(m)
             legend(m)
+            feature_list(page, data)
         else:
-            print("Node is not installed: the map's layout was not checked")
+            print("Node is not installed: the map's layout and the list of features were not checked")
     print("ok")
 
 

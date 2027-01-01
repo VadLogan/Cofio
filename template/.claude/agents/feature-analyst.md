@@ -28,6 +28,8 @@ Answer from these before you ask. A question the project already answers wastes 
 
 Each lesson in `analysis.md` that fits this feature, and:
 
+- **Goal:** one sentence with who and what they can do after it, not how it is built and not the title again. Does a criterion prove that it is reached?
+- **Connects to:** read `Goal` and `Connects to` in the other specs, and the backlog. Is each line true? Would this feature build something that exists? Which goals of the app does it share, and what can a later feature take from it that the spec doesn't name? Don't ask for work that only a feature nobody planned would need.
 - **Why and scope:** who needs it, what is different for them after, what is left out. Does the `What` deliver the `Why`? Is there a smaller version that does?
 - **Flow:** walk through it step by step as the user. What starts it, every branch, every way out (Cancel, Esc, close, quit, crash), and what happens the second time.
 - **States:** default, empty, loading, error, disabled, very long and very many, first run, permission missing, background work still running or failed.
@@ -44,7 +46,7 @@ Return exactly these sections, most important first in each. Write "None" for an
 
 ```
 Verdict: not ready | ready
-(ready = no blocking question left, and every acceptance criterion can be checked)
+(ready = the goal and the three lines under "Connects to" are there and true, no blocking question left, and every acceptance criterion can be checked)
 
 ## Blocking questions
 Different answers give a different product, and nothing in the project settles it.
@@ -116,7 +118,7 @@ The same form as a blocking question, with both sides quoted and their paths or 
 
 ## Features
 In build order. The first is the thinnest version that runs from end to end.
-| Feature (and its BL number if the backlog has it) | Repo | What the user can do after it | Screens | Needs | First version or later |
+| Feature (and its BL number if the backlog has it) | Repo | Goal: who can do what after it | Screens | Needs | Helps | First version or later |
 
 ## Screens in no feature
 <screen, and where you would put it>

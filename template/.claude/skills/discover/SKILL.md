@@ -56,9 +56,11 @@ A project without requirements gets `docs/requirements.md`:
 <what is in it, by name. Agreed by the owner on <date>, or "Proposed">
 ## 4. Features
 ### 4.1 <Feature>
-<what the user can do after it, and what was decided>
+Goal: <one sentence: who can do what after it>
+<what was decided>
 Screens: <artboard paths, or "none">
 Needs: <features that have to exist before it, or "nothing">
+Helps: <features whose goal it serves too or makes easier, or "nothing">
 For its spec: <questions /feature new has to ask>
 ## 5. Limits and risks
 <each with its source and date, and what happens if it turns out wrong>
@@ -75,7 +77,7 @@ Send the same analyst the answers with SendMessage and have it read the files ag
 
 ## 6. The feature list
 
-Show the features in build order: number · what the user can do after it · screens · needs · first version or later. The first one is the thinnest version that runs from end to end. Name every screen that is in no feature; the owner puts it in one or rules it out. Name the screens a feature needs and nobody drew, and note them in its section: its spec waits for them.
+Show the features in build order: number · goal (what the user can do after it) · screens · needs · helps · first version or later. A feature whose goal nobody can name isn't one yet: ask, or leave it out. The first one is the thinnest version that runs from end to end. Name every screen that is in no feature; the owner puts it in one or rules it out. Name the screens a feature needs and nobody drew, and note them in its section: its spec waits for them.
 
 After their yes, write them to `backlog.md`, the first version under MVP and the rest under Later:
 

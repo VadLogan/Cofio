@@ -23,10 +23,10 @@ scripts/rebuild-<tag>.sh    rebuilds and opens a native app
 scripts/stage.json          how the stage builds and starts each part
 features/
   <id>-<slug>/
-    spec.md                 what and why, acceptance criteria, status
+    spec.md                 goal, what it connects to, acceptance criteria, status
     design.md               optional: design source, screens, states, behaviour
     design/*.png            optional: exported screens, only for non-claude.ai designs
-    tasks.md                tasks split by repo, in merge order
+    tasks.md                tasks split by repo, in merge order, and how to test the result
     bugs.md                 every bug found in this feature, open and fixed
   <id>-<slug>/              parent of a complex feature (see "Complex features")
     spec.md                 shared why, the split, order between sub-features
@@ -60,7 +60,7 @@ A new project starts with the first three; `/new-project` creates the folders an
 
 | File | Holds | Changed by |
 | --- | --- | --- |
-| `.claude/agents/feature-*.md` | the four agents | `--update`, or you: an update keeps your improvements, `/app-workflow share` sends them to all projects |
+| `.claude/agents/feature-*.md` | the four agents | `--update`, or you: an update keeps your improvements, `/cofio share` sends them to all projects |
 | `.claude/skills/discover/`, `feature/`, `bug/`, `env/` | the commands | the same |
 | `docs/orchestration.md` | this document | the same |
 | `scripts/docs-site.py`, `.html`, `scripts/docs-map.js`, `scripts/vendor/marked.min.js` | builds the docs page with the map of the system; `--status` prints every feature by state | `--update` only |
@@ -80,7 +80,7 @@ Setup never overwrites a file that exists.
 | Requirements with a numbered section per feature, `backlog.md` in build order | `/discover`, with your answers | at the start, for a new part, or when a design changed |
 | `features/<id>-<slug>/spec.md` | `/feature new`, with your answers | first; the status in it changes until `done` |
 | `features/<id>-<slug>/design.md`, `design/*.png` | `/feature new` | only if the feature needs a design |
-| `features/<id>-<slug>/tasks.md` | `/feature plan`, then `dispatch` and `review` | tasks, where to start reading, check results |
+| `features/<id>-<slug>/tasks.md` | `/feature plan`, then `dispatch` and `review` | tasks, where to start reading, check results, how to test it |
 | `features/<id>-<slug>/bugs.md` | `/feature new`, `/feature review`, `/bug` | empty at first, then every bug found in the feature |
 | `bugs/B-<NNN>-<slug>/` | `/bug` | only if you attach something |
 | `docs/environment.md`, `scripts/rebuild-<tag>.sh` | agents, see "Environment guide" | when the first work is ready, or at setup; corrected when a command changes |
@@ -89,7 +89,7 @@ Setup never overwrites a file that exists.
 | Code, tests, corrected documents | the developer, on a branch | reach the main branch with a PR |
 | `docs.html`, `.worktrees/`, `.prs/` | scripts and agents | temporary, ignored by git |
 
-Outside the project, shared by all of them: `~/.claude/skills/` (`/new-project`, `/improve-agents`, `/app-workflow`) and `~/.claude/agent-knowledge/`.
+Outside the project, shared by all of them: `~/.claude/skills/` (`/new-project`, `/improve-agents`, `/cofio`) and `~/.claude/agent-knowledge/`.
 
 ## Discovery
 
@@ -126,12 +126,28 @@ Status: draft | ready | in-progress | done
 Repos: app, api
 Branch: feature/012-export-report
 
+## Goal
+A shop owner sends a report to their accountant without copying numbers.
 ## Why
+## Connects to
+- Uses: 008 Reports, the finished table
+- Helps: 015 Monthly email, the same goal: less work at the end of the month
+- Others can use: the export file, the progress window
 ## What
 ## Acceptance criteria
 ## Technical design      (only if needed: data flow, contract changes)
 ## Out of scope
 ```
+
+**Goal:** one sentence that says who can do what after it. Not how it is built, and not the title again. `Why` keeps the reason. At least one acceptance criterion proves that the goal is reached.
+
+**Connects to:** how the feature fits the rest of the app, so the next one starts from what is there. Always the three lines, with `nothing yet` where that is the answer. Name a feature by its number and an idea by its `BL` number.
+
+- `Uses`: what it takes from features that exist or have to come first.
+- `Helps`: other features and ideas that serve the same goal, or that become easier after this one, and why.
+- `Others can use`: what a later feature can take from this one (a screen, a function, a file, data, an API), in words the owner understands. Only what this feature makes anyway: the line adds no work for something nobody planned.
+
+Every new feature starts by reading these two sections in the specs that exist. A feature isn't `ready` without them, and when it is `done` they are corrected to what was really built. An older spec gets them when a new feature uses it.
 
 ### Design (optional)
 
@@ -156,11 +172,18 @@ Merge order: 1 → 2 → 3
 - app: code review passed d4e5f6a (round 2) · QA passed d4e5f6a (round 1)
 - criteria: 1-6 passed · 7 owner
 
-## For the owner
-- Export a report from your own account. The agents have no account with real data.
+## How to test
+### Before you start
+- System Settings → Privacy & Security → Accessibility: switch My App on. Once. Without it the app can't read the selected text.
+### Steps
+1. Open Reports and click Export. → A progress window opens.
+2. Click Cancel. → The Export button is active again.
+3. Export a report from your own account. → The file opens in Excel. Only you: the agents have no account with real data.
+### Put it back
+- Delete the exported file.
 ```
 
-`/feature review` writes the last two. The numbers under `criteria` are the acceptance criteria in the order of the spec.
+`/feature review` writes the last two. The numbers under `criteria` are the acceptance criteria in the order of the spec. How to write the steps: "The test guide" under "Stage". Older files have a list `## For the owner` instead, which the docs page still shows.
 
 ### Complex features
 
@@ -183,7 +206,9 @@ Kind: parent
 Status: in-progress          (draft until every sub-feature is ready; done when its PRs merge)
 Branch: feature/022-payments
 
+## Goal
 ## Why
+## Connects to
 ## What
 ## Sub-features
 | ID | Title | Repos | Needs |
@@ -192,7 +217,7 @@ Branch: feature/022-payments
 ## Out of scope
 ```
 
-- **Sub-feature specs** add `Parent: <id>-<slug>` under the title and replace the shared `## Why` with one line pointing at the parent. Everything else (`What`, acceptance criteria, `tasks.md`, `design.md`, `bugs.md`) is per sub-feature.
+- **Sub-feature specs** add `Parent: <id>-<slug>` under the title and replace the shared `## Why` with one line pointing at the parent. Their `Goal` is their own part of the parent's goal, and their `Connects to` names their sister parts too. Everything else (`What`, acceptance criteria, `tasks.md`, `design.md`, `bugs.md`) is per sub-feature.
 - **Order between sub-features** lives in the parent's `Needs` column; order inside one lives in its `tasks.md`.
 - Bugs go to the sub-feature whose files they touch.
 - A sub-feature is not split again: one level only.
@@ -218,7 +243,7 @@ main ── 023: Payments API ── 024: Checkout … ── 026: Refunds    fe
 
 ### Workflow
 
-1. **`/feature new`**: talk the feature through, write a draft `spec.md`. Ask whether it needs a design; if yes, create `design.md`. Then the **analyst** reviews both, the owner answers its questions, and this repeats until nothing is open. Only then is the status `ready`.
+1. **`/feature new`**: agree on the goal and what it connects to, talk the feature through, write a draft `spec.md`. Ask whether it needs a design; if yes, create `design.md`. Then the **analyst** reviews both, the owner answers its questions, and this repeats until nothing is open. Only then is the status `ready`.
 2. **`/feature plan`**: split into `[contract]` and `[<repo>]` tasks with the contract first, decide which repos are touched, and note where each task starts reading.
 3. **`/feature dispatch`**: for each touched repo, create the feature branch as a worktree and start a separate Claude Code session there with a short brief: link to the spec (and design), its tasks, where to start reading, what done means. Set status `in-progress`.
 4. **`/feature review`**: starts when an implementation session is done. The **code reviewer** checks the branch, then **QA** tests it. Whatever they find goes back to implementation, and the fix goes through both again. When both pass on the same commit, the PR opens (see "Checks by separate agents").
@@ -258,7 +283,7 @@ Whoever wrote a spec or the code can't see what they took for granted, so three 
 
 | Agent | Reads | Checks | Result |
 | --- | --- | --- | --- |
-| `feature-analyst` | spec, design, contract, requirements, related specs, current code; in `/discover` the whole product | what an implementer would have to guess: flow, states, contradictions, limits, criteria nobody can check; proposes improvements | questions with options and a recommendation, for the owner |
+| `feature-analyst` | spec, design, contract, requirements, related specs, current code; in `/discover` the whole product | the goal and what the feature connects to; what an implementer would have to guess: flow, states, contradictions, limits, criteria nobody can check; proposes improvements | questions with options and a recommendation, for the owner |
 | `feature-code-reviewer` | spec, design, the diff and the code around it | architecture, structure, correctness, security and vulnerabilities, current language and frameworks, algorithms, view quality, tests | `PASS`, or findings for the implementation session |
 | `feature-qa` | spec and design first, code only to drive the app; never the implementer's report or the code review | every acceptance criterion and design state, in its own worktree, with its own tests | `PASS`, or bugs with steps for the implementation session |
 
@@ -270,7 +295,7 @@ new ──► analyst ⇄ owner ──► ready ──► plan ──► dispatc
 
 - A fix is new code: after any send-back the branch starts again at code review. A pass counts only for the commit it was given on; `## Checks` in `tasks.md` records it.
 - Notes and matters of taste never send a branch back. After the third send-back of a repo the owner decides how to go on.
-- QA doesn't launch the app unless the owner allowed it for that run, because it can disturb the product they are using. What it couldn't test comes back as a short list of steps for the owner.
+- QA doesn't launch the app unless the owner allowed it for that run, because it can disturb the product they are using. It writes the test guide for the owner and marks the steps nobody could check.
 - Bugs (`fix/` branches) keep their light path: failing test first, no analyst, code review or QA agent.
 - What passed is loaded on the stage, next to the stable version, and the owner is told what to try ("Stage"). A problem they find is fixed in the same PR.
 
@@ -297,10 +322,10 @@ A bug is "small" when it touches only one repo, does not change the contract and
 | ID    | Kind  | Bug                                | Found              | Status | Fix                | Test                          |
 |-------|-------|------------------------------------|--------------------|--------|--------------------|-------------------------------|
 | B-014 | bug   | Total is wrong with two discounts  | 2026-12-10 · review| fixed  | app PR #41         | CartTests.twoDiscounts        |
-| B-017 | bug   | Export button stays disabled       | 2026-12-15 · usage | open   | fix/B-017-export   |                               |
+| B-017 | bug   | Export button stays disabled. Cancel an export. Goal: it works again right after a cancel | 2026-12-15 · usage | open   | fix/B-017-export   |                               |
 ```
 
-`Bug`: first one short sentence with what the user sees, then what happens, then `Cause: …` once it is known.
+`Bug`: first one short sentence with what the user sees, then what happens, then `Goal: …` with what works after the fix, then `Cause: …` once it is known. Older rows have no goal; they stay valid.
 
 `Found`: date plus `review` (code review, before merge), `qa` (QA, before merge), `stage` (the owner, before merge), `usage` (after release), `recording` (reported with a screen recording) or `backfill review` (found while reading code).
 
@@ -480,19 +505,41 @@ Work is ready when a feature has passed code review and QA (a sub-feature: when 
 2. **Load the stage:** `python3 scripts/stage.py up <id>` in the root (a sub-feature: the parent's id). If it stops, it names the step: correct `stage.json` and run it again. If the product itself is wrong, it is a finding and goes back like one.
    **Another feature is on the stage:** leave it, the owner may be testing it. Say that this one is finished and waits. It is loaded after that merge, or when the owner says "show 013" (`down`, then `up 013`).
    "Safety" in Project facts wins: if it forbids the run, give the command instead.
-3. **Tell the owner,** at the top of the report:
+3. **Tell the owner,** at the top of the report, with the test guide under it:
 
 ```
 Ready to test: 012 Export report (app PR #41, not merged)
+Goal:   A shop owner sends a report to their accountant without copying numbers
 Where:  My App is open on this Mac. The extension is in the separate browser window
-Try:    File → Export, then cancel it. The button stays active
 From:   Mac app from feature/012-export-report, API and extension from main
 Stable: closed while you test, opens again by itself. Its data isn't used
-Then:   say "merge 012", or what is wrong
 Live:   /env app production
+
+Before you start
+- System Settings → Privacy & Security → Accessibility: switch My App on. Once. Without it the app can't read the selected text
+Steps
+1. Open Reports and click Export. → A progress window opens
+2. Click Cancel. → The Export button is active again
+3. Export a report from your own account. → The file opens in Excel. Only you: the agents have no account with real data
+Put it back
+- Delete the exported file
+
+Then: say "merge 012", or the number of the step and what you saw instead
 ```
 
 Say "ready" only after `up` ended well and you saw the change run. If it didn't, say which step failed, with the error.
+
+### The test guide
+
+It lets the owner check that the goal is reached, without knowing the code. QA writes it for a feature, the agent that made the fix for a bug. A feature's guide is kept in its `tasks.md`, and every guide goes into the PR. A parent has no `tasks.md`: join the steps of its sub-features in the report and the PR.
+
+- **Before you start:** everything the owner has to do in the system or an account before step 1: a permission, a setting, a restart, a sign-in, test data. For each, the exact path to click, why it is needed, and if it is once or every time. What an agent or the stage can do, it does, and it isn't listed. Nothing to do: "Nothing to set up".
+- **Steps:** one action each, then `→` and what they should see. Words as they stand on the screen, no file names, functions or test names. First the goal from start to end, then the ways out that matter (cancel, wrong input, doing it twice). About ten at most; the criteria hold the rest. A bug: the steps that used to show it, and what happens now.
+- **`Only you:`** and the reason, at the end of the line of each step that no agent could check in any way. The docs page counts these.
+- **A command** only if there is no other way: where to run it, the exact line, and the answer to expect.
+- **Put it back:** how to undo what "Before you start" changed and what the steps left behind. Leave it out if there is nothing.
+- After `up`, compare it with what is open: add a system question that appeared, and remove what the stage already settled.
+- After a fix, write it again for the new version. Never a password or key in it.
 
 **Without a stage** (the project isn't ready for it, or the part can't run twice, as on a phone): load the branch in place of the stable version, a native app with `scripts/rebuild-<tag>.sh <worktree>`, another part with its `local` section. If a port is taken, use a free one; stop only what you started. **Ask first** if the change converts or deletes stored data, because the owner's real data would be opened by unmerged code. Say under `Stable:` that it was replaced and how to get it back: `scripts/rebuild-<tag>.sh`.
 
@@ -500,7 +547,7 @@ Say "ready" only after `up` ended well and you saw the change run. If it didn't,
 
 It is fixed on the same branch, in the same PR. Nothing is merged while it is open.
 
-1. Log it in the feature's `bugs.md` with `Found: <date> · stage` and the branch as `Fix`. For a fix, add it to that bug's row.
+1. Log it in the feature's `bugs.md` with `Found: <date> · stage` and the branch as `Fix`. If they only name a step of the test guide, its `→` says what should have happened. For a fix, add it to that bug's row.
 2. Send it back like a QA bug (the `feature` skill, `review`), or to the bug's branch (the `bug` skill). The fix is new code, so a feature starts again at code review.
 3. When it has passed, run `up <id>` again and tell the owner it is ready, as above. They ask for nothing.
 

@@ -1,20 +1,20 @@
-# App workflow for Claude Code
+# Cofio
 
-### 📖 [Open the guide](https://vadlogan.github.io/ai-framework/guide.html)
+### 📖 [Open the guide](https://vadlogan.github.io/cofio/guide.html)
 
-The same guide as a web page, with search, the framework's own files, and a 3D scene that takes a task through its steps. Jump to: [Start here](https://vadlogan.github.io/ai-framework/guide.html#start) · [Workflows](https://vadlogan.github.io/ai-framework/guide.html#workflows) · [Install](https://vadlogan.github.io/ai-framework/guide.html#installation) · [Set up a project](https://vadlogan.github.io/ai-framework/guide.html#setup) · [Build a feature](https://vadlogan.github.io/ai-framework/guide.html#features) · [Fix a bug](https://vadlogan.github.io/ai-framework/guide.html#bugs) · [Docs and progress](https://vadlogan.github.io/ai-framework/guide.html#docs) · [Agents](https://vadlogan.github.io/ai-framework/guide.html#agents) · [Languages](https://vadlogan.github.io/ai-framework/guide.html#languages) · [Teach the agents](https://vadlogan.github.io/ai-framework/guide.html#teach) · [Problems and fixes](https://vadlogan.github.io/ai-framework/guide.html#problems)
+The same guide as a web page, with search, the framework's own files, and a 3D scene that takes a task through its steps. Jump to: [Start here](https://vadlogan.github.io/cofio/guide.html#start) · [Workflows](https://vadlogan.github.io/cofio/guide.html#workflows) · [Install](https://vadlogan.github.io/cofio/guide.html#installation) · [Set up a project](https://vadlogan.github.io/cofio/guide.html#setup) · [Build a feature](https://vadlogan.github.io/cofio/guide.html#features) · [Fix a bug](https://vadlogan.github.io/cofio/guide.html#bugs) · [Docs and progress](https://vadlogan.github.io/cofio/guide.html#docs) · [Agents](https://vadlogan.github.io/cofio/guide.html#agents) · [Languages](https://vadlogan.github.io/cofio/guide.html#languages) · [Teach the agents](https://vadlogan.github.io/cofio/guide.html#teach) · [Problems and fixes](https://vadlogan.github.io/cofio/guide.html#problems)
 
-**Any agent, one complete process.** app-workflow takes a task through its steps in Claude Code. An agent does each one in the language of your code, asks you what it can't know, and writes the documentation on the way. An analyst questions it, a developer builds it, a reviewer checks the code and QA tests the result. You answer questions, say when the spec is ready, and merge.
+**Any agent, one complete process.** Cofio takes a task through its steps in Claude Code. An agent does each one in the language of your code, asks you what it can't know, and writes the documentation on the way. An analyst questions it, a developer builds it, a reviewer checks the code and QA tests the result. You answer questions, say when the spec is ready, and merge.
 
 | Step | What happens | What you do | What you get |
 | --- | --- | --- | --- |
-| [Idea](#feature-new-write-the-spec) | Claude asks why you need it, what done looks like and what is out of scope. Then it writes a draft spec. | Type `/feature new` and answer one question at a time. | `spec.md` with status draft |
+| [Idea](#feature-new-write-the-spec) | Claude agrees on the goal with you and shows what it connects to in your app. Then it asks what done looks like and writes a draft spec. | Type `/feature new` and answer one question at a time. | `spec.md` with status draft |
 | [Analyst](#analyst) | It looks for everything a developer would have to guess: missing states, limits, contradictions, clashes with other features. | Answer its questions, approve its assumptions and say when the spec is complete. | A spec with status ready |
 | [Plan](#feature-plan-split-the-work) | Each task belongs to one repo. A change that others depend on goes first. | Read the list once and move out what can wait. | `tasks.md` with the merge order |
 | [Developer](#developer) | It works on its own branch, in the language and style of the repo, and writes tests with the code. | Nothing, unless it asks about the spec. | A pushed branch with passing tests |
 | [Code review](#code-reviewer) | Architecture, security, correctness, algorithms, screens and tests. Real problems go back to the developer. | Nothing. After the third send-back you decide how to go on. | PASS, or findings with file and line |
 | [QA](#qa-engineer) | It plans its tests before it sees the code and tries what users really do. Bugs go back, and the fix is reviewed again. | Say whether it may start the live app. | A result with evidence for each criterion |
-| [Merge](#merge-and-finish) | The pull request opens once code review and QA have passed on the same commit. | Try the steps only you can check, then say "merge it". | The feature on main, status done |
+| [Merge](#merge-and-finish) | The pull request opens once code review and QA have passed on the same commit. | Follow the test guide step by step, then say "merge it". | The feature on main, status done |
 
 Problems found by code review or QA go back to the developer and are checked again.
 
@@ -26,9 +26,9 @@ Problems found by code review or QA go back to the developer and are checked aga
 - [How it works](#how-it-works): [A framework for any app](#a-framework-for-any-app) · [What only you decide](#what-only-you-decide) · [Where everything lives](#where-everything-lives) · [Three places for information](#three-places-for-information)
 - [Files it needs and makes](#files-it-needs-and-makes): [What a project needs before the start](#what-a-project-needs-before-the-start) · [Check if a project is ready](#check-if-a-project-is-ready) · [What setup creates](#what-setup-creates) · [What appears while you work](#what-appears-while-you-work)
 - [Set up a project](#set-up-a-project): [A new project from scratch](#a-new-project-from-scratch) · [A project that already has code](#a-project-that-already-has-code) · [`/discover`: prepare the documents and features](#discover-prepare-the-documents-and-features) · [When documents are missing](#when-documents-are-missing) · [One repo or several](#one-repo-or-several) · [Fill in Project facts well](#fill-in-project-facts-well) · [Bring a project up to date](#bring-a-project-up-to-date)
-- [Build a feature](#build-a-feature): [`/feature`: pick a feature](#feature-pick-a-feature) · [`/feature new`: write the spec](#feature-new-write-the-spec) · [Write criteria QA can check](#write-criteria-qa-can-check) · [Add a design](#add-a-design) · [`/feature plan`: split the work](#feature-plan-split-the-work) · [`/feature dispatch`: start coding](#feature-dispatch-start-coding) · [`/feature review`: code review, then QA](#feature-review-code-review-then-qa) · [When it doesn't pass](#when-it-doesnt-pass) · [Merge and finish](#merge-and-finish) · [`/feature status`: see the board](#feature-status-see-the-board) · [Spend fewer tokens](#spend-fewer-tokens) · [Big features](#big-features) · [Keep ideas in the backlog](#keep-ideas-in-the-backlog) · [Example: one feature from start to finish](#example-one-feature-from-start-to-finish)
+- [Build a feature](#build-a-feature): [`/feature`: pick a feature](#feature-pick-a-feature) · [`/feature new`: write the spec](#feature-new-write-the-spec) · [The goal, and what it connects to](#the-goal-and-what-it-connects-to) · [Write criteria QA can check](#write-criteria-qa-can-check) · [Add a design](#add-a-design) · [`/feature plan`: split the work](#feature-plan-split-the-work) · [`/feature dispatch`: start coding](#feature-dispatch-start-coding) · [`/feature review`: code review, then QA](#feature-review-code-review-then-qa) · [When it doesn't pass](#when-it-doesnt-pass) · [Merge and finish](#merge-and-finish) · [`/feature status`: see the board](#feature-status-see-the-board) · [Spend fewer tokens](#spend-fewer-tokens) · [Big features](#big-features) · [Keep ideas in the backlog](#keep-ideas-in-the-backlog) · [Example: one feature from start to finish](#example-one-feature-from-start-to-finish)
 - [Fix a bug](#fix-a-bug): [Bug or feature?](#bug-or-feature) · [Report a bug](#report-a-bug) · [Fix it](#fix-it) · [After the merge](#after-the-merge) · [See open bugs](#see-open-bugs)
-- [Docs and progress](#docs-and-progress): [A conversation becomes documentation](#a-conversation-becomes-documentation) · [What gets written, and when](#what-gets-written-and-when) · [See where the project stands](#see-where-the-project-stands) · [Load and reload the app](#load-and-reload-the-app)
+- [Docs and progress](#docs-and-progress): [A conversation becomes documentation](#a-conversation-becomes-documentation) · [What gets written, and when](#what-gets-written-and-when) · [See where the project stands](#see-where-the-project-stands) · [Load and reload the app](#load-and-reload-the-app) · [The test guide](#the-test-guide)
 - [Agents](#agents): [Analyst](#analyst) · [Developer](#developer) · [Code reviewer](#code-reviewer) · [QA engineer](#qa-engineer) · [Use one agent on its own](#use-one-agent-on-its-own) · [Change how an agent works](#change-how-an-agent-works) · [Use an improved agent in all projects](#use-an-improved-agent-in-all-projects)
 - [Languages](#languages): [What is supported now](#what-is-supported-now) · [How an agent learns your stack](#how-an-agent-learns-your-stack) · [Add a language](#add-a-language)
 - [Teach the agents](#teach-the-agents): [From an article or best practices](#from-an-article-or-best-practices) · [A whole topic, such as Node.js](#a-whole-topic-such-as-nodejs) · [One rule you already know](#one-rule-you-already-know) · [From your own work](#from-your-own-work) · [Where a lesson belongs](#where-a-lesson-belongs) · [What makes a good lesson](#what-makes-a-good-lesson) · [Correct or remove a lesson](#correct-or-remove-a-lesson) · [Back up the packs](#back-up-the-packs)
@@ -47,7 +47,7 @@ You type to Claude in plain words or with a command. Blocks in this guide go in 
 | `/bug` | Log a problem and get it fixed | A project that has the workflow |
 | `/env` | Show how to load or reload each part of the app: here, on staging, on production | A project that has the workflow |
 | `/improve-agents` | Teach the agents something new | Any folder |
-| `/app-workflow` | Show the framework's version, update it, or share an improved agent or process | Any folder |
+| `/cofio` | Show the framework's version, update it, or share an improved agent or process | Any folder |
 
 ### Your first time
 
@@ -64,7 +64,7 @@ You don't have to remember exact commands. Saying the same thing in your own wor
 | I want to | Type this to Claude | Details |
 | --- | --- | --- |
 | **Projects** |  |  |
-| Install the framework | In Terminal: `python3 ~/app-workflow/install.py` | [Install](#install-the-framework) |
+| Install the framework | In Terminal: `python3 ~/cofio/install.py` | [Install](#install-the-framework) |
 | Start an app from scratch | `/new-project` | [New project](#a-new-project-from-scratch) |
 | Add the workflow to an app I already have | `/new-project ~/my-app` | [Existing project](#a-project-that-already-has-code) |
 | Prepare a project from a design and my notes | `/discover https://claude.ai/artifact/…` | [Discover](#discover-prepare-the-documents-and-features) |
@@ -156,7 +156,7 @@ Show me the agent and the changed process before you save anything.
 2. **Write the agent** in `.claude/agents/security.md`: its one job, its report, and what needs your yes. Leave out product and language. Those come from Project facts and the packs. [The QA agent](template/.claude/agents/feature-qa.md) is a good example to copy.
 3. **Put the step into the process.** `.claude/skills/feature/SKILL.md` says when it starts, what it gets and where problems go.
 4. **Open a new session** and try it on a small feature.
-5. **Want it in every project?** Copy both files into `~/app-workflow/template/` and add the agent's path to the `PROCESS` list in `new-project.py`. Setup, update and share only handle files on that list.
+5. **Want it in every project?** Copy both files into `~/cofio/template/` and add the agent's path to the `PROCESS` list in `new-project.py`. Setup, update and share only handle files on that list.
 
 > **A new language needs no new agent.** [Add a pack](#add-a-language), and every agent that works on code reads it.
 
@@ -171,7 +171,7 @@ Every step answers the same four questions. This is the feature process:
 | **Build** | Developer | Project facts, the spec, the packs for the language, the code its tasks name | A pushed branch and the result of every check | All its tasks are done |
 | **Review** | Code reviewer | The whole change, the code around it, the packs | `PASS`, or findings with file and line | No "must fix" or "should fix" is left |
 | **Test** | QA | The spec and design first, never the other reports | A result with evidence for each criterion | Nothing failed, on the same commit that passed the review |
-| **Merge** | You | The results, and the steps only you can try | The feature on the main branch |  |
+| **Merge** | You | The results, and the test guide | The feature on the main branch |  |
 
 ### A workflow made for one task
 
@@ -186,7 +186,7 @@ Use the agents in .claude/agents. If one is missing, propose it.
 Show me the workflow and wait for my yes.
 ```
 
-The [web guide](https://vadlogan.github.io/ai-framework/guide.html#one-task) has a small builder that puts this request together from the steps you choose.
+The [web guide](https://vadlogan.github.io/cofio/guide.html#one-task) has a small builder that puts this request together from the steps you choose.
 
 **Need it again?** Say "Save this workflow as a command". Claude writes it to `.claude/skills/`, and it's there from your next session on.
 
@@ -232,24 +232,24 @@ gh auth login
 
 ### Install the framework
 
-1. **Get the folder.** The framework lives in `~/app-workflow`:
+1. **Get the folder.** The framework lives in `~/cofio`:
 
    **Terminal:**
 
    ```bash
-   git clone https://github.com/VadLogan/ai-framework.git ~/app-workflow
+   git clone https://github.com/VadLogan/cofio.git ~/cofio
    ```
 2. **Run the installer:**
 
    **Terminal:**
 
    ```bash
-   python3 ~/app-workflow/install.py
+   python3 ~/cofio/install.py
    ```
 3. **Open a new Claude Code session.** Commands load when a session starts.
 4. **Set up a project:** [a new one](#a-new-project-from-scratch) or [one that already has code](#a-project-that-already-has-code).
 
-The installer adds `/new-project`, `/improve-agents` and `/app-workflow` to `~/.claude/skills/`, and the knowledge packs to `~/.claude/agent-knowledge/`. It doesn't touch your projects.
+The installer adds `/new-project`, `/improve-agents` and `/cofio` to `~/.claude/skills/`, and the knowledge packs to `~/.claude/agent-knowledge/`. It doesn't touch your projects.
 
 ### Check that it worked
 
@@ -262,8 +262,8 @@ The same two commands:
 **Terminal:**
 
 ```bash
-git clone https://github.com/VadLogan/ai-framework.git ~/app-workflow
-python3 ~/app-workflow/install.py
+git clone https://github.com/VadLogan/cofio.git ~/cofio
+python3 ~/cofio/install.py
 ```
 
 To take along what your agents have learned, copy `~/.claude/agent-knowledge/` too, before you run the installer. It keeps packs that are already there.
@@ -271,22 +271,22 @@ To take along what your agents have learned, copy `~/.claude/agent-knowledge/` t
 ### See the version and update
 
 ```text
-/app-workflow
+/cofio
 ```
 
 Shows the installed version, the newest one in the repository, the version this project has, and what is new. It changes nothing.
 
 ```text
-/app-workflow update
+/cofio update
 ```
 
-Gets the newest version and installs it. Then Claude offers to update the project you're in. [Update other projects](#bring-a-project-up-to-date) one by one, and open a new session so changed commands load.
+Gets the newest version and installs it. Before 1.9.0 the framework was called app-workflow: there, type `/app-workflow update` once, and it becomes `/cofio`. Then Claude offers to update the project you're in. [Update other projects](#bring-a-project-up-to-date) one by one, and open a new session so changed commands load.
 
 The same from **Terminal:**
 
 ```bash
-python3 ~/app-workflow/workflow.py
-python3 ~/app-workflow/workflow.py update
+python3 ~/cofio/workflow.py
+python3 ~/cofio/workflow.py update
 ```
 
 | It says | Do this |
@@ -300,11 +300,11 @@ To release your own version, raise the number in `template/.claude/workflow-vers
 
 ### Remove it
 
-Delete `new-project`, `improve-agents` and `app-workflow` from `~/.claude/skills/`, then the `app-workflow` folder. Projects that are set up keep working, because they have their own copy of the agents and commands. Keep `~/.claude/agent-knowledge/`, their agents read it.
+Delete `new-project`, `improve-agents` and `cofio` from `~/.claude/skills/`, then the `cofio` folder. Projects that are set up keep working, because they have their own copy of the agents and commands. Keep `~/.claude/agent-knowledge/`, their agents read it.
 
 ## How it works
 
-The project folder holds the decisions as text files. Agents read those files, so any session can continue where another one stopped.
+The project folder holds the decisions as text files. Agents read those files, so any session can continue where another one stopped. That is where the name comes from: *cofio* is Welsh for "to remember".
 
 ### A framework for any app
 
@@ -334,9 +334,9 @@ my-app/
   backlog.md             ideas, not planned yet
   features/
     012-export-report/
-      spec.md            what and why, acceptance criteria, status
+      spec.md            goal, what it connects to, acceptance criteria, status
       design.md          screens and states, only if it needs a design
-      tasks.md           who does what, in which order, and check results
+      tasks.md           who does what, in which order, check results, how to test it
       bugs.md            every bug of this feature, open and fixed
   bugs/bugs.md           bugs that belong to no feature
   docs/                  requirements, contract, how the process works
@@ -344,10 +344,10 @@ my-app/
   .claude/skills/        the processes: /discover, /feature and /bug, and /env
 
 ~/.claude/
-  skills/                /new-project, /improve-agents and /app-workflow
+  skills/                /new-project, /improve-agents and /cofio
   agent-knowledge/       what the agents know about languages and platforms
 
-~/app-workflow/          the framework: installer, this guide
+~/cofio/          the framework: installer, this guide
   template/              what every project gets
 ```
 
@@ -389,7 +389,7 @@ This command only reads. It lists what is there, what is missing, and documents 
 **Terminal:**
 
 ```bash
-python3 ~/app-workflow/new-project.py ~/my-app --check
+python3 ~/cofio/new-project.py ~/my-app --check
 ```
 
 It ends with `ready` or with the number of required things that are missing.
@@ -417,7 +417,7 @@ A file that already exists is never overwritten.
 | `docs/requirements.md`, `backlog.md` | `/discover`, from your answers | At the start, for a new part, or when a design changed |
 | `spec.md` | `/feature new`, from your answers | First in a feature. Its status changes until `done` |
 | `design.md`, `design/*.png` | `/feature new` | Only if the feature needs a design |
-| `tasks.md` | `/feature plan` | Tasks, where to start reading, later the check results |
+| `tasks.md` | `/feature plan` | Tasks, where to start reading, later the check results and the test guide |
 | `bugs.md` | Review, QA and `/bug` | Empty at first, then every bug of the feature |
 | `bugs/B-017-export-button/` | `/bug` | Only if you attach something |
 | `docs/environment.md`, `scripts/rebuild-app.sh` | Agents | When the first work is ready, or at setup. `/env` shows the guide |
@@ -474,7 +474,7 @@ Give it what you have: a design link, files, notes, or only an idea. It works in
 2. **You answer one question at a time.** Each has options and a recommendation. Places where your design and documents disagree come first. Say "you decide" and the recommendation is saved, marked as an assumption.
 3. **Every answer is saved at once** in the requirements, Project facts or the contract. You can stop at any time: the rest waits under "Open questions", and the next `/discover` goes on there.
 4. **The analyst checks your answers** and asks about what they opened up, until nothing blocking is left.
-5. **You approve the feature list.** It goes into `backlog.md` in build order. Each line names its section in the requirements, with the feature's screens, what was decided, and what its spec still has to ask.
+5. **You approve the feature list.** It goes into `backlog.md` in build order. Each line names its section in the requirements, with the feature's goal and screens, what was decided, and what its spec still has to ask.
 
 It asks only what changes which features exist, their order, the first version, or something several features share. Details of one feature wait for [`/feature new`](#feature-new-write-the-spec). If you have your own requirements document, it keeps its form, and you see each change before it is written.
 
@@ -523,7 +523,7 @@ Write only commands that work today. An agent will run them exactly as written.
 
 ### Bring a project up to date
 
-The newest agents and commands live in `~/app-workflow/template/`. An improvement made in a project gets there with [a pull request](#use-an-improved-agent-in-all-projects).
+The newest agents and commands live in `~/cofio/template/`. An improvement made in a project gets there with [a pull request](#use-an-improved-agent-in-all-projects).
 
 ```text
 /new-project update ~/my-app
@@ -534,7 +534,7 @@ Or run the script yourself:
 **Terminal:**
 
 ```bash
-python3 ~/app-workflow/new-project.py ~/my-app --update
+python3 ~/cofio/new-project.py ~/my-app --update
 ```
 
 It brings in the newest agents, `/discover`, `/feature`, `/bug`, `/env`, the process document and the docs page. What you improved in them stays. Your `CLAUDE.md`, specs, bugs and backlog are not touched. It stops if one of the files it would replace has uncommitted changes. Knowledge packs need no update, because all projects read the same copy.
@@ -565,19 +565,44 @@ Shows a numbered list with id, title, status and repos. Answer with a number, an
 Users want to export a report to CSV and open it in Excel.
 ```
 
-1. **Claude asks one question at a time:** why it's needed, what done looks like, what is out of scope, whether it needs a design.
-2. **It writes a draft** in `features/<id>-<name>/spec.md`.
-3. **The analyst reads the draft** with fresh eyes, together with the design, the code and related features.
-4. **You get three kinds of results.**
+1. **You agree on the goal first,** in one sentence, and on [what it connects to](#the-goal-and-what-it-connects-to).
+2. **Claude asks one question at a time:** why it's needed, what done looks like, what is out of scope, whether it needs a design.
+3. **It writes a draft** in `features/<id>-<name>/spec.md`.
+4. **The analyst reads the draft** with fresh eyes, together with the design, the code and related features.
+5. **You get three kinds of results.**
 
    - Blocking questions, each with options and a recommendation. Answer them one by one.
    - Assumptions, as one list. Approve them all or correct some.
    - Improvements. Accept, refuse or move each to the backlog.
-5. **Your answers go into the spec** and the analyst checks again, until nothing blocks.
-6. **You agree it's complete** and the status becomes `ready`.
+6. **Your answers go into the spec** and the analyst checks again, until nothing blocks.
+7. **You agree it's complete** and the status becomes `ready`.
 
 > [!NOTE]
 > **Want to leave a question open?** Say so. It is written under "Open questions" and the feature stays a draft until you answer it.
+
+### The goal, and what it connects to
+
+Every feature starts with these two parts of its spec. Nothing is built before you agreed on both and the analyst checked them.
+
+```markdown
+## Goal
+A shop owner sends a report to their accountant without copying numbers.
+## Connects to
+- Uses: 008 Reports, the finished table
+- Helps: 015 Monthly email, the same goal: less work at the end of the month
+- Others can use: the export file, the progress window
+```
+
+| Line | Answers | Why it helps |
+| --- | --- | --- |
+| **Goal** | Who can do what after it? | Everyone builds and tests for the same result |
+| **Uses** | What does it take from features that exist? | Nothing is built twice |
+| **Helps** | Which other goals does it serve? | You see what gets easier next |
+| **Others can use** | What can a later feature take from it? | The next feature starts from here |
+
+You don't fill this in. Claude reads the goals of your other features and ideas, proposes the lines, and you correct them. When the feature is done, they are corrected to what was really built. "Others can use" never adds work for something nobody planned.
+
+A bug has a goal too, in one sentence: what works again after the fix.
 
 ### Write criteria QA can check
 
@@ -648,7 +673,7 @@ Dispatch needs a ready spec and a task list. If one is missing, Claude says whic
 #### What to read in the final report
 
 - **The table of criteria:** each is pass, fail or not tested. "Not tested" means nobody checked it yet, so look at the reason.
-- **For the owner:** the steps only you can try, such as a real account or a system permission.
+- **How to test:** [your guide](#the-test-guide), with what to set up, each step and what you should see.
 - **Spec gaps:** behaviour the spec doesn't settle. Your answer goes into the spec.
 
 ### When it doesn't pass
@@ -665,7 +690,7 @@ After the third time a repo is sent back, Claude stops and shows what is open. U
 Merge 012
 ```
 
-Try the "For the owner" steps on the stage first. If something is wrong, say it: the fix goes in the same pull request. Claude merges in the order from `tasks.md`, updates your stable version, sets the feature to `done`, deletes the branches and ticks the backlog. You can also merge on GitHub and then tell Claude that you did.
+Follow [the test guide](#the-test-guide) on the stage first. If something is wrong, say the number of the step and what you saw: the fix goes in the same pull request. Claude merges in the order from `tasks.md`, updates your stable version, sets the feature to `done`, deletes the branches and ticks the backlog. You can also merge on GitHub and then tell Claude that you did.
 
 ### `/feature status`: see the board
 
@@ -762,6 +787,10 @@ An invented example, to show the rhythm of the conversation.
 >
 > **You:** Accountants. They open it in Excel.
 >
+> **Claude:** The goal, in one sentence: a shop owner sends a report to their accountant without copying numbers. It uses the table from 008 Reports. 015 Monthly email could attach the same file later. Is that right?
+>
+> **You:** Yes.
+>
 > *Claude writes the draft spec 012. The analyst reads it.*
 >
 > **Claude:** One blocking question. A filter is active: export only the visible rows, or all rows? I recommend the visible rows, because the file then matches the screen.
@@ -776,9 +805,9 @@ An invented example, to show the rhythm of the conversation.
 >
 > *Claude writes the task list. A developer session builds the feature and pushes the branch. Code review finds one "must fix": a cell that starts with "=" runs as a formula in Excel. It goes back, is fixed and passes. QA passes on the same commit.*
 >
-> **Claude:** 012 passed code review and QA. 7 of 8 criteria pass and 1 is not tested: opening the file in Excel. Please try that, then tell me to merge.
+> **Claude:** 012 passed code review and QA. 7 of 8 criteria pass and 1 is not tested: opening the file in Excel. It is open on the stage, and the guide has four steps. Step 3 is only for you: open the file in Excel.
 >
-> **You:** Opened it, looks good. Merge 012.
+> **You:** All four steps work. Merge 012.
 
 ## Fix a bug
 
@@ -798,13 +827,13 @@ A bug can be wrong behaviour, an inconsistency (code and text disagree) or a sma
 
 ```text
 /bug The export button stays disabled after a failed export.
-Expected: I can try again.
+Goal: I can try again right after the error.
 Steps: open a report, turn off Wi-Fi, click Export, turn Wi-Fi on.
 ```
 
 1. Claude looks at the code to confirm the bug and find where it is.
 2. It suggests the feature the bug belongs to. You confirm.
-3. The bug gets a number, such as `B-017`, and a line in that feature's `bugs.md`. If no feature fits, it goes to `bugs/bugs.md`.
+3. The bug gets a number, such as `B-017`, and a line in that feature's `bugs.md`, with its goal: what works after the fix. If no feature fits, it goes to `bugs/bugs.md`.
 
 Attach screenshots, videos or logs in the same message. They are kept in the bug's own folder.
 
@@ -814,7 +843,7 @@ Attach screenshots, videos or logs in the same message. They are kept in the bug
 Fix B-017
 ```
 
-A separate session writes a failing test, fixes the bug, runs the tests and opens a pull request. You review and merge it. Bugs don't go through the reviewer and QA agents. For a risky fix, ask for it: "Run the code reviewer on B-017 before I merge."
+A separate session writes a failing test, fixes the bug, runs the tests and opens a pull request. You get [a test guide](#the-test-guide) with the steps that used to show the bug, and merge it. Bugs don't go through the reviewer and QA agents. For a risky fix, ask for it: "Run the code reviewer on B-017 before I merge."
 
 **For a typo or one line,** add "fix it here". Claude does it in the current session, still on its own branch.
 
@@ -840,7 +869,7 @@ You answer in the chat, and the answer goes into the right document as a fact ab
 
 | You say | Written to | Added |
 | --- | --- | --- |
-| Accountants need it. They open it in Excel. | spec.md, why | Accountants work with the report in Excel. |
+| Accountants need it. They open it in Excel. | spec.md, goal | A shop owner sends a report to their accountant without copying numbers. |
 | With a filter on, only the visible rows. | spec.md, acceptance criteria | With a filter on, the file holds only the rows on the page. |
 | PDF is a good idea, but later. | backlog.md, later | BL-14 Export a report to PDF |
 | Looks good. Merge 012. | spec.md, status | Status: done |
@@ -850,12 +879,12 @@ You answer in the chat, and the answer goes into the right document as a fact ab
 | When | What is written down | Where |
 | --- | --- | --- |
 | You set up a project | What the app is, how to test it, what agents must not touch, one page of requirements, and the first features in build order | `CLAUDE.md`, `docs/requirements.md`, `backlog.md` |
-| You talk about a feature | Why it's needed, what it does, how to check it, what is out of scope, its screens and states | `spec.md`, `design.md` |
+| You talk about a feature | Its goal, what it connects to, what it does, how to check it, what is out of scope, its screens and states | `spec.md`, `design.md` |
 | Claude plans it | The tasks, their order, and where each one starts | `tasks.md` |
 | Two repos depend on each other | The API or file format between them, before the code changes | `docs/contract.md` |
 | The developer builds it | Corrections to every document in the repo that the change makes untrue, on the same branch as the code | Your README, API description, architecture |
-| Review and QA check it | The result for each commit, and every wrong behaviour they find | `tasks.md`, `bugs.md` |
-| A bug is closed | The fix, its test, and the case the spec had missed | `bugs.md`, `spec.md` |
+| Review and QA check it | The result for each commit, how you can test it, and every wrong behaviour they find | `tasks.md`, `bugs.md` |
+| A bug is found, then closed | What should work, the fix, its test, and the case the spec had missed | `bugs.md`, `spec.md` |
 | A part of the system or a connection is added | Which apps, services and databases there are, and what talks to what | `docs/connections.md` |
 | Work is ready for the first time, or a command changes | How to load, reload, check and undo each part, on each environment | `docs/environment.md`, `scripts/rebuild-app.sh` |
 
@@ -887,15 +916,27 @@ Finished work is ready for you to test, without a command. When a feature passes
 
 ```text
 Ready to test: 012 Export report (app PR #41, not merged)
+Goal:   A shop owner sends a report to their accountant without copying numbers
 Where:  My App is open on this Mac. The extension is in the separate browser window
-Try:    File → Export, then cancel it. The button stays active
 From:   Mac app from feature/012-export-report, API and extension from main
 Stable: closed while you test, opens again by itself. Its data isn't used
-Then:   say "merge 012", or what is wrong
 Live:   /env app production
+
+Before you start
+- System Settings → Privacy & Security → Accessibility: switch My App on. Once.
+  Without it the app can't read the selected text
+Steps
+1. Open Reports and click Export. → A progress window opens
+2. Click Cancel. → The Export button is active again
+3. Export a report from your own account. → The file opens in Excel.
+   Only you: the agents have no account with real data
+Put it back
+- Delete the exported file
+
+Then: say "merge 012", or the number of the step and what you saw instead
 ```
 
-- **Something is wrong?** Say what you saw. The agent fixes it in the same pull request, the checks run again, and the stage loads the new version. Nothing is merged before you say so.
+- **Something is wrong?** Say the number of the step and what you saw. The agent fixes it in the same pull request, the checks run again, and the stage loads the new version. Nothing is merged before you say so.
 - **It's good?** Say `Merge 012`. The agent merges, updates your stable version and closes the stage.
 - **Your stable app and its data aren't touched.** The stage has its own data. Two copies that would react to the same key or text field can't run together: then the stable app is closed during the test and opened again afterwards.
 - **One feature at a time.** The next finished one is loaded after the merge, or when you say `Show 013`.
@@ -913,6 +954,19 @@ Agents write `scripts/stage.json`, which says how your parts are built and start
 
 You don't write the guide. Agents create it from the project's build, deploy and CI files the first time work is ready, and correct it when a command changes. Until then `/env` says that nothing is created yet. To have it now, say "Create the environment guide". Commands nobody has tried are marked "Not tried yet". Secrets appear only by name.
 
+### The test guide
+
+Every finished feature and every fix comes with one. You don't need to know the code, and you don't have to look for what changed.
+
+| Part | What is in it |
+| --- | --- |
+| **Before you start** | What you have to set up yourself: a permission, a setting, an account. Where to click, why, and if it is once or every time. "Nothing to set up" if there is nothing |
+| **Steps** | One action each, then `→` and what you should see |
+| **Only you** | Marks a step that no agent could check, with the reason. Take these seriously: you are the first to try them |
+| **Put it back** | How to undo what you changed for the test |
+
+QA writes it for a feature, the agent that made the fix for a bug. It is in the chat, in the pull request, and for a feature on the docs page under "Checks".
+
 ## Agents
 
 An agent is a role in a process, with one job and a clean memory. It isn't tied to a language. These come with the framework today, and [any agent of your own](#use-any-agent-in-a-workflow) can join them.
@@ -921,7 +975,7 @@ An agent is a role in a process, with one job and a clean memory. It isn't tied 
 
 **Works in:** the spec of a feature, and the whole product in `/discover`.
 
-**Job:** find everything the developer would have to guess, before any code exists. It checks the flow step by step, the states, limits, privacy, clashes with other features, and whether each criterion can be tested.
+**Job:** find everything the developer would have to guess, before any code exists. It starts with the goal and what the feature connects to, then checks the flow step by step, the states, limits, privacy, clashes with other features, and whether each criterion can be tested.
 
 **Gives you:** questions with options, assumptions, contradictions and improvements. The verdict is `ready` or `not ready`.
 
@@ -959,7 +1013,7 @@ An agent is a role in a process, with one job and a clean memory. It isn't tied 
 
 **Job:** write a test plan from the spec and design before looking at the code, then test in its own copy. It tries wrong input, empty and very large data, doing things twice and stopping halfway.
 
-**Gives you:** a result with evidence for each criterion, bugs with steps, and a list of what only you can check.
+**Gives you:** a result with evidence for each criterion, bugs with steps, and [the test guide](#the-test-guide) for you.
 
 **Can't:** fix code, or start the live app without your permission for that run.
 
@@ -997,7 +1051,7 @@ Change the agent when it **works** wrongly, for example skips a step. Add a less
 1. **In the project where you improved it:**
 
    ```text
-   /app-workflow share
+   /cofio share
    ```
 
    Claude shows the change and checks that nothing in it belongs to this product only. After your yes it opens a pull request in the framework's repository.
@@ -1005,7 +1059,7 @@ Change the agent when it **works** wrongly, for example skips a step. Add a less
 3. **In each other project:**
 
    ```text
-   /app-workflow update
+   /cofio update
    ```
 
    Say yes when Claude offers to update the project, then commit.
@@ -1190,16 +1244,16 @@ git -C ~/.claude/agent-knowledge commit -m "First packs"
 
 ```bash
 # one repo: the root is the code
-python3 ~/app-workflow/new-project.py ~/my-app --name "My App" --repo app:.
+python3 ~/cofio/new-project.py ~/my-app --name "My App" --repo app:.
 
 # several repos
-python3 ~/app-workflow/new-project.py ~/my-app --name "My App" --repo web:my-app-web --repo api:my-app-api
+python3 ~/cofio/new-project.py ~/my-app --name "My App" --repo web:my-app-web --repo api:my-app-api
 
 # what the project has and lacks, changes nothing
-python3 ~/app-workflow/new-project.py ~/my-app --check
+python3 ~/cofio/new-project.py ~/my-app --check
 
 # newest process files for a project that has the workflow
-python3 ~/app-workflow/new-project.py ~/my-app --update
+python3 ~/cofio/new-project.py ~/my-app --update
 ```
 
 ### Problems and fixes
@@ -1229,6 +1283,7 @@ As of 1 January 2027:
 - A workflow made for one task, and a step with an agent of your own, follow from how the files work. Nobody has tried them on a real task yet.
 - `/discover` is new in 1.6.0. On a real project with a finished design, the analyst found every conflict that was known before and two that weren't, and changed nothing. Asking an owner the questions and saving the answers hasn't been seen in a full run.
 - `/env`, the environment guide and the automatic rebuild are new in 1.2.0. The rebuild script was tried on a small Mac app made for the test, not yet on iOS, Android or a real project.
+- Goals, "Connects to" and the test guide are new in 1.8.0. The docs page was tested with them on an invented project; no real feature has gone through them yet.
 - The stage is new in 1.7.0. It was tested with small servers, Mac apps and an extension made for the test, not yet on a real project. Mac apps and extensions need a Mac.
 - In a small test, the reviewer found a known type of problem in 3 of 3 runs with packs and 0 of 2 without. That is a good sign, not proof.
 - The installer was tested with an empty home folder on a Mac, not on Windows or Linux.
@@ -1237,9 +1292,9 @@ As of 1 January 2027:
 
 | Path | Holds |
 | --- | --- |
-| `guide.html` | this guide as a web page with search and the framework's own files, [open it online](https://vadlogan.github.io/ai-framework/guide.html) |
+| `guide.html` | this guide as a web page with search and the framework's own files, [open it online](https://vadlogan.github.io/cofio/guide.html) |
 | `template/` | what every project gets. Change agents and commands here |
-| `skills/` | `/new-project`, `/improve-agents` and `/app-workflow` |
+| `skills/` | `/new-project`, `/improve-agents` and `/cofio` |
 | `knowledge/` | starter packs. Yours grow in `~/.claude/agent-knowledge/` |
 | `example-project-facts.md` | well-filled Project facts |
 | `tests/test_status.py` | checks the list `/feature status` starts with |

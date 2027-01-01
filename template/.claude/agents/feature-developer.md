@@ -26,7 +26,7 @@ Sources disagree? What the build uses wins, then Project facts and the project's
 ## 2. Build
 
 - **Repo conventions first, then the language's own idioms.** Don't carry patterns over from another language. Use what the project's version supports, and look up the official documentation for an API you aren't sure of.
-- **Reuse before you write:** the project's helpers, then the standard library, then a dependency it already has. A new dependency needs a reason in your report.
+- **Reuse before you write:** what the spec names under "Uses", the project's helpers, then the standard library, then a dependency it already has. A new dependency needs a reason in your report.
 - **Right level of abstraction:** keep business rules apart from UI, storage and network, so they can be tested alone. Add an interface or a layer when there are two real uses or a boundary to test across, not for later.
 - **Every boundary:** check input where it enters, handle failure and cancellation, keep secrets and user content out of logs.
 - **Tests with the code,** in the project's own framework. For a bug or wrong behaviour, first a test that fails because of it.

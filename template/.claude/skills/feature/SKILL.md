@@ -16,12 +16,12 @@ If the repo table has a single repo with path `.`, the root is also the code rep
 Specs, designs, tasks, bugs and backlog stay on `main`. Only code gets branches.
 
 Every feature has a folder `features/<id>-<slug>/` with:
-- `spec.md`: what the feature should do; the acceptance criteria a review checks against.
+- `spec.md`: the goal, what it connects to, what the feature should do; the acceptance criteria a review checks against.
 - `bugs.md`: every bug found in this feature, open and fixed (format and rules: the `bug` skill). It's history, so it stays out of `spec.md`.
-- `tasks.md`: how it was split and dispatched (new features only).
+- `tasks.md`: how it was split and dispatched, what the checks said and how the owner tests it (new features only).
 - `design.md`: optional. Points at a claude.ai design canvas (artboard paths), or at exported `design/*.png` for other sources.
 
-**Complex features** are split into a parent and sub-features, with the sub-features inside the parent's folder: `features/<pid>-<slug>/<id>-<slug>/`. IDs stay global, so a sub-feature is a normal feature one level down (own branch, tasks, design, bugs). The parent's `spec.md` has `Kind: parent`, `Branch: feature/<pid>-<slug>`, the shared Why, and a `## Sub-features` table (ID · Title · Repos · Needs); it has no tasks, design or bugs of its own. **Sub-features never PR to `main`:** each is built on `feature/<id>-<slug>` cut from the parent branch, then lands on the parent branch as **one commit** `<id>: <Title>`. The parent branch stays `main` + one commit per sub-feature (rebase on `main`, never merge) and ships as one PR per repo, merged without squashing. Steps: "Branches and merging" in `docs/orchestration.md`. Sub-feature specs carry `Parent: <pid>-<slug>` and point their Why at the parent. One level only. Full format: "Complex features" in `docs/orchestration.md`. Wherever this skill reads `features/*/spec.md` or `features/*/bugs.md`, read `features/*/*/` too.
+**Complex features** are split into a parent and sub-features, with the sub-features inside the parent's folder: `features/<pid>-<slug>/<id>-<slug>/`. IDs stay global, so a sub-feature is a normal feature one level down (own branch, tasks, design, bugs). The parent's `spec.md` has `Kind: parent`, `Branch: feature/<pid>-<slug>`, the shared Goal, Why and Connects to, and a `## Sub-features` table (ID · Title · Repos · Needs); it has no tasks, design or bugs of its own. **Sub-features never PR to `main`:** each is built on `feature/<id>-<slug>` cut from the parent branch, then lands on the parent branch as **one commit** `<id>: <Title>`. The parent branch stays `main` + one commit per sub-feature (rebase on `main`, never merge) and ships as one PR per repo, merged without squashing. Steps: "Branches and merging" in `docs/orchestration.md`. Sub-feature specs carry `Parent: <pid>-<slug>` and point their Why at the parent. One level only. Full format: "Complex features" in `docs/orchestration.md`. Wherever this skill reads `features/*/spec.md` or `features/*/bugs.md`, read `features/*/*/` too.
 
 **`feature-developer` writes the code**, in whatever language the repo uses. It runs as a separate session in the code repo; the brief in `dispatch` points it to its instructions.
 
@@ -49,7 +49,7 @@ Goal: the user picks a feature and work on it starts, with its context loaded.
 
 1. Read the header of every `features/*/spec.md` and `features/*/*/spec.md` (title line, `Status:`, `Repos:`, `Kind:`). Order newest first: IDs are given in sequence, so the highest ID is the most recently added. Don't sort by file dates; they change on every edit.
 2. Show a numbered table: id · title · status · repos, with each parent's sub-features indented under it. Then ask which one, and stop until the user answers (the id, `10`, or a slug or title fragment all count). If several match, ask again.
-3. Load the context for the chosen one: read `spec.md`, `design.md` (and the artboards or `design/*.png` it lists), `tasks.md`, `bugs.md`, whichever exist. If it came from the backlog, read that line. Then give the user a short brief: what the feature does, its status, what exists, what's missing (open questions in the spec, design not linked or images not exported, no `tasks.md`, open bugs).
+3. Load the context for the chosen one: read `spec.md`, `design.md` (and the artboards or `design/*.png` it lists), `tasks.md`, `bugs.md`, whichever exist. If it came from the backlog, read that line. Then give the user a short brief: its goal, what it connects to, its status, what exists, what's missing (open questions in the spec, design not linked or images not exported, no `tasks.md`, open bugs).
 4. Start the next step for its status, following that subcommand's section:
    - parent → show its sub-features table (and whether each has landed on the parent branch) with each one's status and ask which sub-feature; continue with that one.
    - `draft` → `new` from step 3: finish the spec with the user, starting from what's missing. If the draft is already complete, go straight to step 9 (analyst review).
@@ -62,10 +62,15 @@ Goal: the user picks a feature and work on it starts, with its context loaded.
 
 Goal: a `features/<id>-<slug>/spec.md` good enough that an agent with no conversation history can build it.
 
-1. **ID**: next number after the highest folder in `features/` (3 digits). Slug: 2–4 lowercase words. Check the existing specs first: if the idea changes an existing feature's behaviour in a small way, it may be an `improvement` bug for that feature (`bug` skill) rather than a new feature.
+1. **ID**: next number after the highest folder in `features/` (3 digits). Slug: 2–4 lowercase words. Check the existing specs first, above all their `## Goal` and `## Connects to`: they say what this feature can use and which goals it shares. If the idea changes an existing feature's behaviour in a small way, it may be an `improvement` bug for that feature (`bug` skill) rather than a new feature.
 2. If it comes from `backlog.md`, read that line and the section of the requirements it names. `/discover` left the feature's screens, decisions and the questions "For its spec" there: use them, and ask those questions in step 3.
-   **Too big for one feature?** If it has parts that can be specced, built and reviewed on their own (each its own PRs), propose a split: a parent plus sub-features. With the user's yes, write the parent `spec.md` (`Kind: parent`, shared Why/What, `## Sub-features` table), then run steps 3–10 for each sub-feature in `features/<pid>-<slug>/<id>-<slug>/`, adding `Parent: <pid>-<slug>` and a one-line Why pointing at the parent. A new part of an existing parent goes into that parent's folder and table.
-3. Talk it through with the user. Ask one question at a time, only what you can't infer: the why, what done looks like, what's out of scope. Get enough for a first draft; the analyst in step 9 finds the details. Check the requirements ("Documents" in Project facts) and the "Won't do" list in `backlog.md` — if the idea is on that list, say so before going on.
+   **Too big for one feature?** If it has parts that can be specced, built and reviewed on their own (each its own PRs), propose a split: a parent plus sub-features. With the user's yes, write the parent `spec.md` (`Kind: parent`, shared Goal/Why/Connects to/What, `## Sub-features` table), then run steps 3–10 for each sub-feature in `features/<pid>-<slug>/<id>-<slug>/`, adding `Parent: <pid>-<slug>` and a one-line Why pointing at the parent. A new part of an existing parent goes into that parent's folder and table.
+3. Talk it through with the user, in this order, one question at a time and only what you can't infer:
+   - **The goal.** Who can do what after it that they can't do today? Say it back in one sentence and get their yes before any detail. Several goals usually mean several features.
+   - **What it connects to.** Propose the three lines from the specs, the requirements and `backlog.md`: what it uses, which other goals it helps, what a later feature can use from it. The user corrects them. Nothing is built for a later feature that isn't planned.
+   - **The rest:** the why, what done looks like, what's out of scope.
+
+   Get enough for a first draft; the analyst in step 9 finds the details. Check the requirements ("Documents" in Project facts) and the "Won't do" list in `backlog.md` — if the idea is on that list, say so before going on.
 4. Ask: **does it need a design?** "Design" in Project facts says what does.
 5. Write `spec.md`:
 
@@ -75,7 +80,13 @@ Status: draft
 Repos: <repo>, <repo>
 Branch: feature/<id>-<slug>
 
+## Goal
+<one sentence: who can do what after it>
 ## Why
+## Connects to
+- Uses: <feature and what it takes from it, or "nothing yet">
+- Helps: <features or BL ideas with a goal this one serves too, and why, or "nothing yet">
+- Others can use: <what a later feature can take from this one, or "nothing yet">
 ## What
 ## Acceptance criteria
 1. <checkable statements; these are what review is done against. Their numbers are used in `## Checks`, so add new ones at the end>
@@ -83,6 +94,8 @@ Branch: feature/<id>-<slug>
 <only if needed: data flow, contract changes>
 ## Out of scope
 ```
+
+   What belongs in `Goal` and `Connects to`: "`spec.md`" in `docs/orchestration.md`. If a feature under `Uses` has an older spec without them, add them there too, from what it does today.
 
 6. If a design is needed, write `design.md`:
 
@@ -109,13 +122,13 @@ hover, keyboard shortcuts, Esc, animations
    - Show the assumptions as one list to approve or correct, and each improvement as accept / refuse / backlog.
    - Write every answer into `spec.md` or `design.md` right away, as behaviour and acceptance criteria, not as a question-and-answer log. Put accepted improvements in the spec, later ones in `backlog.md` at their place in the order of priority, refused ones under `## Out of scope` when an agent might propose them again.
    - Send the analyst the answers and have it read the files again. Repeat until its verdict is `ready`. A question the user wants to leave open goes under `## Open questions` in `spec.md`, and the feature stays `draft`.
-10. Set `Status: ready` only when the analyst's verdict is `ready`, the user agrees the spec is complete, and, if a design is needed, it is linked by artboard path or its images are in.
+10. Set `Status: ready` only when `Goal` and `Connects to` are filled in, the analyst's verdict is `ready`, the user agrees the spec is complete, and, if a design is needed, it is linked by artboard path or its images are in.
 
 ## plan
 
 Goal: `tasks.md` that says who does what, in what order, and where each task starts reading.
 
-1. Read `spec.md` (and `design.md`).
+1. Read `spec.md` (and `design.md`). A spec without `Goal` or `Connects to` was written before they existed: agree on both with the user first (`new`, step 3).
 2. Split into tasks tagged `[contract]` or `[<repo>]`. What a `[contract]` task covers and which repo it runs in: "Contract" in Project facts.
    One task = one reviewable chunk in one repo, with its own commit.
 3. **Note where to start reading,** from what you already know after writing the spec: per task the files, the functions that matter, their tests and an example to follow. A few searches by name are fine. Don't start an agent for this and don't read the code here, the developer reads it anyway. Names, not line numbers: lines move. In a project without code, skip this.
@@ -202,25 +215,31 @@ Run it per repo, contract order first. It starts when an implementation session 
 - <repo>: code review passed a1b2c3d (round 2) · QA sent back a1b2c3d (round 1)
 - criteria: 1-6 passed · 7, 8 owner · 9 failed
 
-## For the owner
-- <what to try, as one sentence>. <Why the agents couldn't>
+## How to test
+### Before you start
+- <where to click, why, once or every time; or "Nothing to set up">
+### Steps
+1. <one action>. → <what the owner should see>.
+2. <one action>. → <what they should see>. Only you: <why the agents couldn't>.
+### Put it back
+- <how to undo what was changed; leave it out if nothing was>
 ```
 
-Keep one line per repo and one `criteria` line, with the latest result of every criterion by its number: `passed`, `failed`, `not tested`, or `owner` for what only the owner can try. `## For the owner` is QA's list of the same name; leave it out when it is empty. The docs page shows both, so write only what an agent reported.
+Keep one line per repo and one `criteria` line, with the latest result of every criterion by its number: `passed`, `failed`, `not tested`, or `owner` for what only the owner can try. `## How to test` is QA's section of the same name, written when it passes and again after a later fix; the rules are under "The test guide" in `docs/orchestration.md`. The docs page shows both, so write only what an agent reported.
 
 1. **Code review.** Start `feature-code-reviewer` with: repo, worktree, branch, base (`main`, or the parent branch for a sub-feature), commit, absolute paths of the spec and design, the "Start reading here" lists, round. `BACK TO IMPLEMENTATION` → send back. `PASS` → QA.
 2. **QA.** Start `feature-qa` with: the root path, repo, branch, commit, absolute paths of the spec and design, the "Start reading here" lists pasted in (not the path of `tasks.md`, it holds the check results), round, and `Live app: allowed` or `not allowed`. Give it nothing from the implementer or the code review: it has to reach its own result. A live run can disturb the product the owner is using ("Safety" in Project facts), so say `allowed` only after the owner agreed for this run; ask when a criterion can only be checked that way. If the repo needs unmerged work from another one, add the path of that worktree. `BACK TO IMPLEMENTATION` → send back. `PASS` → step 3.
    **Spec gaps** QA reports are questions for the owner: get the answer, put it in the spec, and send it back only if the code has to change.
    **Send back** (from either check):
-   - Log wrong behaviour (code review findings marked `Wrong behaviour: yes`, and all QA bugs) in the feature's `bugs.md` before it's fixed, with `Found: <date> · review` or `<date> · qa` and `Fix` = the branch. It shows how much rework the feature needed. Structure and style findings get no row, and neither do findings in a repo that has no bugs (Project facts): they are only sent back.
+   - Log wrong behaviour, with what should happen as its `Goal:` (code review findings marked `Wrong behaviour: yes`, and all QA bugs) in the feature's `bugs.md` before it's fixed, with `Found: <date> · review` or `<date> · qa` and `Fix` = the branch. It shows how much rework the feature needed. Structure and style findings get no row, and neither do findings in a repo that has no bugs (Project facts): they are only sent back.
    - Send the findings as written; don't fix them here. They go to **a new session at `high` effort** in the same worktree, with the `dispatch` brief, all findings of this round and: "Fix each finding on this branch (wrong behaviour: a failing test first), or say with evidence why it's wrong. Reply with the new commit and what you did per finding." Medium effort didn't get it right, and changing the effort of a running session loads its whole context again.
    - Exception: every finding is small and names its fix, and the session that wrote the code reported less than an hour ago. Then send them to that session as it is.
    - When it replies with a new commit, start again at 1, also after a QA bug: the fix is new code. Set the fixed rows to `fixed`, with the test, once QA has passed.
    - If it rejects a finding, give its reason to the agent that raised it. If they still disagree, the owner decides.
    - After the third time a repo is sent back, stop and show the owner what is still open. Going on is their call.
-3. **PR, stage and report.** Both checks passed on the branch tip: open the PR to `main` with the feature id in the title and QA's "For the owner" list in the body (a sub-feature gets no PR: it lands in step 4 and is loaded with the parent's id after that). Then follow "When it is ready" in `docs/orchestration.md` without being asked, so the owner finds the feature running next to the stable version and only has to test it. Report QA's table of acceptance criteria, what was found and fixed, and the "For the owner" list as steps to try. Without `gh`, write the body to `.prs/<id>-<slug>-<repo>.md` and give the owner the compare link `https://github.com/<owner>/<repo>/compare/main...feature/<id>-<slug>`. Check the CI status once the PR is open; a red CI goes back like a finding.
+3. **PR, stage and report.** Both checks passed on the branch tip: open the PR to `main` with the feature id in the title and the goal and QA's "How to test" in the body (a sub-feature gets no PR: it lands in step 4 and is loaded with the parent's id after that). Then follow "When it is ready" in `docs/orchestration.md` without being asked, so the owner finds the feature running next to the stable version and only has to test it. The report starts with its "Ready to test" block and the test guide. Then QA's table of acceptance criteria, and what was found and fixed. Without `gh`, write the body to `.prs/<id>-<slug>-<repo>.md` and give the owner the compare link `https://github.com/<owner>/<repo>/compare/main...feature/<id>-<slug>`. Check the CI status once the PR is open; a red CI goes back like a finding.
    **The owner found a problem while testing** → log it with `Found: <date> · stage` and send it back like a QA bug. The PR stays open. Once both checks passed again, load the stage again and tell them ("The owner found a problem" in `docs/orchestration.md`).
 4. Merging is the owner's decision. Merge only when the user says so, in the merge order from `tasks.md`, and never while a problem they found on the stage is open: name it instead.
    **Sub-feature that passed review** → land it (no need to wait for a merge go-ahead; nothing reaches `main`): in the parent's worktree, rebase the parent branch on `main` if `main` moved, squash the sub-feature onto it as one commit `<id>: <Title>` with the original commit subjects in the body, resolve conflicts with earlier sub-features in that commit, run the repo's tests, push (`--force-with-lease` after a rebase), then rebase still-open sibling branches onto the new tip. Later fixes go into that sub-feature's commit with `--fixup` + `rebase --autosquash`. Delete the sub-feature branch and worktree, and set its `Branch:` to `feature/<id>-<slug> → feature/<pid>-<slug>`. When the last sub-feature in a repo has landed, open the parent's PR from `feature/<pid>-<slug>` to `main` (title `<pid>: <Title>`, body lists the sub-feature commits); the owner merges it by rebase or merge commit, never squash.
-5. When all PRs are merged: follow "After the merge" in `docs/orchestration.md` (close the stage, update the stable version, load the next finished one), set `Status: done` (for a parent: on it and every sub-feature), delete the feature branches (remote and worktrees), tick related lines in `backlog.md`, and update the root documents in Project facts that this feature made untrue, `docs/environment.md` included, and `docs/connections.md` if it added, removed or reconnected an app, service, database or outside service ("Map of the system" in `docs/orchestration.md`; create it if it is missing).
+5. When all PRs are merged: follow "After the merge" in `docs/orchestration.md` (close the stage, update the stable version, load the next finished one), set `Status: done` (for a parent: on it and every sub-feature), correct `Connects to` to what was really built, in this spec and in the ones it names, delete the feature branches (remote and worktrees), tick related lines in `backlog.md`, and update the root documents in Project facts that this feature made untrue, `docs/environment.md` included, and `docs/connections.md` if it added, removed or reconnected an app, service, database or outside service ("Map of the system" in `docs/orchestration.md`; create it if it is missing).
 6. Bugs found after that go to this feature's `bugs.md` through the `bug` skill; they get their own `fix/` branches and never reopen the feature.

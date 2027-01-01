@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>App workflow docs</title>
-<meta name="claude:search" content="The documentation of app-workflow, a framework that runs a coding task through steps done by any agents in Claude Code. The head is a live 3D scene in which a flock of code characters lands as specs, code and reviews. Below it, a sidebar opens the guide (install, set up a project, features, bugs, agents, languages) and the framework's own files: process, commands, agent instructions and knowledge packs. Full-text search. Also: manual, handbook, reference.">
+<title>Cofio docs</title>
+<meta name="claude:search" content="The documentation of Cofio, a framework that runs a coding task through steps done by any agents in Claude Code. The head is a live 3D scene in which a flock of code characters lands as specs, code and reviews. Below it, a sidebar opens the guide (install, set up a project, features, bugs, agents, languages) and the framework's own files: process, commands, agent instructions and knowledge packs. Full-text search. Also: manual, handbook, reference.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script>try{const t=localStorage.getItem('app-workflow-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<script>try{const t=localStorage.getItem('cofio-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <style>
 /* the head is a sunset, the documentation a calm sheet in front of it */
 :root{color-scheme:light dark;--ink:#2a0d18;--cream:#ffeedd;--lemon:#ffe46b;--mint:#8ff0b4;--quiet:#c39aa0;
@@ -155,11 +155,11 @@ table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.5}th{text
 <body>
 <div id="head">
   <div id="air" aria-hidden="true"><canvas id="sky"></canvas></div>
-  <claude-header class="top"><a class="mark" href="#start">app-workflow</a><a class="plain" href="https://github.com/VadLogan/ai-framework">GitHub</a></claude-header>
+  <claude-header class="top"><a class="mark" href="#start">Cofio</a><a class="plain" href="https://github.com/VadLogan/cofio">GitHub</a></claude-header>
   <div class="hero" id="hero">
     <div class="say">
       <h1 data-q>Any agent, one complete process</h1>
-      <p class="lede" data-q>app-workflow takes a task through its steps in Claude Code. An agent does each one in the language of your code, asks you what it can't know, and writes the documentation on the way.</p>
+      <p class="lede" data-q>Cofio takes a task through its steps in Claude Code. An agent does each one in the language of your code, asks you what it can't know, and writes the documentation on the way.</p>
       <form id="ask" role="search">
         <label class="vh" for="find">Search the documentation</label>
         <span class="prompt" aria-hidden="true">❯</span>
@@ -181,7 +181,7 @@ table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.5}th{text
     <button type="button" class="open-find" data-find><span>Search</span><kbd>/</kbd></button>
     <nav id="nav" aria-label="Documentation"></nav>
     <button type="button" id="theme">Dark theme</button>
-    <p id="version">Version 1.8.0</p>
+    <p id="version">Version 1.9.0</p>
   </aside>
   <main id="book">
 <section id="start" data-nav="Start here" data-group="Get started">
@@ -194,7 +194,7 @@ table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.5}th{text
 <div>
 <h4>Projects</h4>
 <ul>
-<li><div><a href="#install">Install the framework</a><code><b>python3</b> ~/app-workflow/install.py</code></div></li>
+<li><div><a href="#install">Install the framework</a><code><b>python3</b> ~/cofio/install.py</code></div></li>
 <li><div><a href="#new-project">Start an app from scratch</a><code><b>/new-project</b></code></div></li>
 <li><div><a href="#existing-project">Add the workflow to an app I already have</a><code><b>/new-project</b> ~/my-app</code></div></li>
 <li><div><a href="#discover">Prepare a project from a design and my notes</a><code><b>/discover</b> https://claude.ai/artifact/…</code></div></li>
@@ -253,7 +253,7 @@ table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.5}th{text
 <tr><td><code>/bug</code></td><td>Log a problem and get it fixed</td><td>A project that has the workflow</td></tr>
 <tr><td><code>/env</code></td><td>Show how to load or reload each part of the app: here, on staging, on production</td><td>A project that has the workflow</td></tr>
 <tr><td><code>/improve-agents</code></td><td>Teach the agents something new</td><td>Any folder</td></tr>
-<tr><td><code>/app-workflow</code></td><td>Show the framework's version, update it, or share an improved agent or process</td><td>Any folder</td></tr>
+<tr><td><code>/cofio</code></td><td>Show the framework's version, update it, or share an improved agent or process</td><td>Any folder</td></tr>
 </tbody></table>
 </div>
 </div>
@@ -349,7 +349,7 @@ Show me the agent and the changed process before you save anything.</pre></div>
 <li><b>Write the agent</b> in <code>.claude/agents/security.md</code>: its one job, its report, and what needs your yes. Leave out product and language. Those come from Project facts and the packs. <a href="#file-qa">The QA agent</a> is a good example to copy.</li>
 <li><b>Put the step into the process.</b> <code>.claude/skills/feature/SKILL.md</code> says when it starts, what it gets and where problems go.</li>
 <li><b>Open a new session</b> and try it on a small feature.</li>
-<li><b>Want it in every project?</b> Copy both files into <code>~/app-workflow/template/</code> and add the agent's path to the <code>PROCESS</code> list in <code>new-project.py</code>. Setup, update and share only handle files on that list.</li>
+<li><b>Want it in every project?</b> Copy both files into <code>~/cofio/template/</code> and add the agent's path to the <code>PROCESS</code> list in <code>new-project.py</code>. Setup, update and share only handle files on that list.</li>
 </ol>
 <div class="note"><p><b>A new language needs no new agent.</b> <a href="#add-language">Add a pack</a>, and every agent that works on code reads it.</p></div>
 </div>
@@ -442,14 +442,14 @@ gh auth login</pre></div>
 <div class="pt">
 <h3 id="install" data-k="installation setup install framework download get started steps">Install the framework</h3>
 <ol>
-<li><b>Get the folder.</b> The framework lives in <code>~/app-workflow</code>:
-<div class="cmd sh"><pre>git clone https://github.com/VadLogan/ai-framework.git ~/app-workflow</pre></div></li>
+<li><b>Get the folder.</b> The framework lives in <code>~/cofio</code>:
+<div class="cmd sh"><pre>git clone https://github.com/VadLogan/cofio.git ~/cofio</pre></div></li>
 <li><b>Run the installer:</b>
-<div class="cmd sh"><pre>python3 ~/app-workflow/install.py</pre></div></li>
+<div class="cmd sh"><pre>python3 ~/cofio/install.py</pre></div></li>
 <li><b>Open a new Claude Code session.</b> Commands load when a session starts.</li>
 <li><b>Set up a project:</b> <a href="#new-project">a new one</a> or <a href="#existing-project">one that already has code</a>.</li>
 </ol>
-<p>The installer adds <code>/new-project</code>, <code>/improve-agents</code> and <code>/app-workflow</code> to <code>~/.claude/skills/</code>, and the knowledge packs to <code>~/.claude/agent-knowledge/</code>. It doesn't touch your projects.</p>
+<p>The installer adds <code>/new-project</code>, <code>/improve-agents</code> and <code>/cofio</code> to <code>~/.claude/skills/</code>, and the knowledge packs to <code>~/.claude/agent-knowledge/</code>. It doesn't touch your projects.</p>
 </div>
 <div class="pt">
 <h3 id="install-check" data-k="verify installed works test installation">Check that it worked</h3>
@@ -458,19 +458,19 @@ gh auth login</pre></div>
 <div class="pt">
 <h3 id="install-other" data-k="another computer second mac move clone github copy team">Install on another computer</h3>
 <p>The same two commands:</p>
-<div class="cmd sh"><pre>git clone https://github.com/VadLogan/ai-framework.git ~/app-workflow
-python3 ~/app-workflow/install.py</pre></div>
+<div class="cmd sh"><pre>git clone https://github.com/VadLogan/cofio.git ~/cofio
+python3 ~/cofio/install.py</pre></div>
 <p>To take along what your agents have learned, copy <code>~/.claude/agent-knowledge/</code> too, before you run the installer. It keeps packs that are already there.</p>
 </div>
 <div class="pt">
 <h3 id="install-update" data-k="version upgrade newer latest version update framework repository check move folder">See the version and update</h3>
-<div class="cmd say"><pre><b>/app-workflow</b></pre></div>
+<div class="cmd say"><pre><b>/cofio</b></pre></div>
 <p>Shows the installed version, the newest one in the repository, the version this project has, and what is new. It changes nothing.</p>
-<div class="cmd say"><pre><b>/app-workflow</b> update</pre></div>
-<p>Gets the newest version and installs it. Then Claude offers to update the project you're in. <a href="#update-project">Update other projects</a> one by one, and open a new session so changed commands load.</p>
+<div class="cmd say"><pre><b>/cofio</b> update</pre></div>
+<p>Gets the newest version and installs it. Before 1.9.0 the framework was called app-workflow: there, type <code>/app-workflow update</code> once, and it becomes <code>/cofio</code>. Then Claude offers to update the project you're in. <a href="#update-project">Update other projects</a> one by one, and open a new session so changed commands load.</p>
 <p>The same from Terminal:</p>
-<div class="cmd sh"><pre>python3 ~/app-workflow/workflow.py
-python3 ~/app-workflow/workflow.py update</pre></div>
+<div class="cmd sh"><pre>python3 ~/cofio/workflow.py
+python3 ~/cofio/workflow.py update</pre></div>
 <table class="stack">
 <thead><tr><th>It says</th><th>Do this</th></tr></thead>
 <tbody>
@@ -483,7 +483,7 @@ python3 ~/app-workflow/workflow.py update</pre></div>
 </div>
 <div class="pt">
 <h3 id="uninstall" data-k="uninstall delete remove framework">Remove it</h3>
-<p>Delete <code>new-project</code>, <code>improve-agents</code> and <code>app-workflow</code> from <code>~/.claude/skills/</code>, then the <code>app-workflow</code> folder. Projects that are set up keep working, because they have their own copy of the agents and commands. Keep <code>~/.claude/agent-knowledge/</code>, their agents read it.</p>
+<p>Delete <code>new-project</code>, <code>improve-agents</code> and <code>cofio</code> from <code>~/.claude/skills/</code>, then the <code>cofio</code> folder. Projects that are set up keep working, because they have their own copy of the agents and commands. Keep <code>~/.claude/agent-knowledge/</code>, their agents read it.</p>
 </div>
 </div>
 </section>
@@ -577,10 +577,10 @@ python3 ~/app-workflow/workflow.py update</pre></div>
 </div>
 <div class="pt">
 <h3 id="update-project" data-k="upgrade newest version sync copy process other project">Bring a project up to date</h3>
-<p>The newest agents and commands live in <code>~/app-workflow/template/</code>. An improvement made in a project gets there with <a href="#share">a pull request</a>.</p>
+<p>The newest agents and commands live in <code>~/cofio/template/</code>. An improvement made in a project gets there with <a href="#share">a pull request</a>.</p>
 <div class="cmd say"><pre><b>/new-project</b> update ~/my-app</pre></div>
 <p>Or run the script yourself:</p>
-<div class="cmd sh"><pre>python3 ~/app-workflow/new-project.py ~/my-app --update</pre></div>
+<div class="cmd sh"><pre>python3 ~/cofio/new-project.py ~/my-app --update</pre></div>
 <p>It brings in the newest agents, <code>/discover</code>, <code>/feature</code>, <code>/bug</code>, <code>/env</code>, the process document and the docs page. What you improved in them stays. Your <code>CLAUDE.md</code>, specs, bugs and backlog are not touched. It stops if one of the files it would replace has uncommitted changes. Knowledge packs need no update, because all projects read the same copy.</p>
 </div>
 </div>
@@ -1027,11 +1027,11 @@ Use the feature-qa agent on branch feature/012-export-report. Live app: not allo
 <h3 id="share" data-k="share improvement pull request contribute framework repository other project reuse agent sync">Use an improved agent in all projects</h3>
 <ol>
 <li><b>In the project where you improved it:</b>
-<div class="cmd say"><pre><b>/app-workflow</b> share</pre></div>
+<div class="cmd say"><pre><b>/cofio</b> share</pre></div>
 Claude shows the change and checks that nothing in it belongs to this product only. After your yes it opens a pull request in the framework's repository.</li>
 <li><b>Merge the pull request.</b></li>
 <li><b>In each other project:</b>
-<div class="cmd say"><pre><b>/app-workflow</b> update</pre></div>
+<div class="cmd say"><pre><b>/cofio</b> update</pre></div>
 Say yes when Claude offers to update the project, then commit.</li>
 </ol>
 <p>It works for the agents and processes that come with the framework, the process document and the scripts. An agent you made yourself <a href="#extend">has to be added to the framework once</a>. Without the GitHub CLI you get a link and open the pull request yourself.</p>
@@ -1175,7 +1175,7 @@ git -C ~/.claude/agent-knowledge commit -m "First packs"</pre></div>
 <section id="how" data-nav="How it works" data-group="Look it up">
 <div class="band gut">
 <h2>How it works</h2>
-<p>The project folder holds the decisions as text files. Agents read those files, so any session can continue where another one stopped.</p>
+<p>The project folder holds the decisions as text files. Agents read those files, so any session can continue where another one stopped. That is where the name comes from: <em>cofio</em> is Welsh for "to remember".</p>
 </div>
 <div class="paper gut">
 <div class="pt">
@@ -1216,9 +1216,9 @@ git -C ~/.claude/agent-knowledge commit -m "First packs"</pre></div>
   .claude/agents/        the agents, one file per role
   .claude/skills/        the processes: /discover, /feature and /bug, and /env
 ~/.claude/
-  skills/                /new-project, /improve-agents and /app-workflow
+  skills/                /new-project, /improve-agents and /cofio
   agent-knowledge/       what the agents know about languages and platforms
-~/app-workflow/          the framework: installer, this guide
+~/cofio/          the framework: installer, this guide
   template/              what every project gets</pre></div>
 <p>Text files stay on <code>main</code>. Only code gets branches.</p>
 </div>
@@ -1261,7 +1261,7 @@ git -C ~/.claude/agent-knowledge commit -m "First packs"</pre></div>
 <div class="pt">
 <h3 id="files-check" data-k="check ready missing documents verify audit what is missing">Check if a project is ready</h3>
 <p>This command only reads. It lists what is there, what is missing, and documents that Project facts doesn't mention yet.</p>
-<div class="cmd sh"><pre>python3 ~/app-workflow/new-project.py ~/my-app --check</pre></div>
+<div class="cmd sh"><pre>python3 ~/cofio/new-project.py ~/my-app --check</pre></div>
 <p>It ends with <code>ready</code> or with the number of required things that are missing.</p>
 </div>
 <div class="pt">
@@ -1324,13 +1324,13 @@ git -C ~/.claude/agent-knowledge commit -m "First packs"</pre></div>
 <h3 id="script" data-k="new-project.py command line options manual">The setup script</h3>
 <p><code>/new-project</code> runs this for you. By hand, you also replace every <code>TODO</code> in <code>CLAUDE.md</code> yourself.</p>
 <div class="cmd sh"><pre># one repo: the root is the code
-python3 ~/app-workflow/new-project.py ~/my-app --name "My App" --repo app:.
+python3 ~/cofio/new-project.py ~/my-app --name "My App" --repo app:.
 # several repos
-python3 ~/app-workflow/new-project.py ~/my-app --name "My App" --repo web:my-app-web --repo api:my-app-api
+python3 ~/cofio/new-project.py ~/my-app --name "My App" --repo web:my-app-web --repo api:my-app-api
 # what the project has and lacks, changes nothing
-python3 ~/app-workflow/new-project.py ~/my-app --check
+python3 ~/cofio/new-project.py ~/my-app --check
 # newest process files for a project that has the workflow
-python3 ~/app-workflow/new-project.py ~/my-app --update</pre></div>
+python3 ~/cofio/new-project.py ~/my-app --update</pre></div>
 </div>
 <div class="pt">
 <h3 id="problems" data-k="troubleshooting error help not working faq fix broken">Problems and fixes</h3>
@@ -1371,7 +1371,7 @@ python3 ~/app-workflow/new-project.py ~/my-app --update</pre></div>
 </section>
 
 <section id="file-process" class="file" data-nav="The whole process" data-group="Process and commands" data-k="orchestration rules workflow detail">
-<div class="band"><h2>The whole process</h2><p>How specs, tasks, checks, branches and bugs fit together. Every project gets a copy as docs/orchestration.md.</p><p class="src"><code>docs/orchestration.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/template/docs/orchestration.md">Open on GitHub</a></p></div>
+<div class="band"><h2>The whole process</h2><p>How specs, tasks, checks, branches and bugs fit together. Every project gets a copy as docs/orchestration.md.</p><p class="src"><code>docs/orchestration.md</code><a href="https://github.com/VadLogan/cofio/blob/main/template/docs/orchestration.md">Open on GitHub</a></p></div>
 <div class="paper"><div class="pt">
 <p>The root folder is the control plane. It holds product decisions, feature specs, designs, bugs and the backlog, and hands implementation tasks to agents working in the code repos.</p>
 <p>This document describes only the process and is the same in every project that uses it. Everything about this product (repos, contract, tests, safety) is in &quot;Project facts&quot; in <code>CLAUDE.md</code>. The examples below come from a project with two repos, <code>app</code> and <code>api</code>.</p>
@@ -1415,7 +1415,7 @@ CLAUDE.md                   rules, and "Project facts": everything product-speci
 <tr><td>As-built specs</td><td>optional, for existing code</td><td>What the app does today, so its bugs have a home</td></tr></tbody></table>
 <p>A new project starts with the first three; <code>/new-project</code> creates the folders and <code>/discover</code> fills them (see &quot;Discovery&quot;).</p>
 <h4 id="file-process--produced-at-setup">Produced at setup</h4>
-<table class="stack"><thead><tr><th>File</th><th>Holds</th><th>Changed by</th></tr></thead><tbody><tr><td><code>.claude/agents/feature-*.md</code></td><td>the four agents</td><td><code>--update</code>, or you: an update keeps your improvements, <code>/app-workflow share</code> sends them to all projects</td></tr>
+<table class="stack"><thead><tr><th>File</th><th>Holds</th><th>Changed by</th></tr></thead><tbody><tr><td><code>.claude/agents/feature-*.md</code></td><td>the four agents</td><td><code>--update</code>, or you: an update keeps your improvements, <code>/cofio share</code> sends them to all projects</td></tr>
 <tr><td><code>.claude/skills/discover/</code>, <code>feature/</code>, <code>bug/</code>, <code>env/</code></td><td>the commands</td><td>the same</td></tr>
 <tr><td><code>docs/orchestration.md</code></td><td>this document</td><td>the same</td></tr>
 <tr><td><code>scripts/docs-site.py</code>, <code>.html</code>, <code>scripts/docs-map.js</code>, <code>scripts/vendor/marked.min.js</code></td><td>builds the docs page with the map of the system; <code>--status</code> prints every feature by state</td><td><code>--update</code> only</td></tr>
@@ -1438,7 +1438,7 @@ CLAUDE.md                   rules, and "Project facts": everything product-speci
 <tr><td><code>docs/connections.md</code></td><td>agents, see &quot;Map of the system&quot;</td><td>at setup or when the first feature is done; corrected when a part or connection changes</td></tr>
 <tr><td>Code, tests, corrected documents</td><td>the developer, on a branch</td><td>reach the main branch with a PR</td></tr>
 <tr><td><code>docs.html</code>, <code>.worktrees/</code>, <code>.prs/</code></td><td>scripts and agents</td><td>temporary, ignored by git</td></tr></tbody></table>
-<p>Outside the project, shared by all of them: <code>~/.claude/skills/</code> (<code>/new-project</code>, <code>/improve-agents</code>, <code>/app-workflow</code>) and <code>~/.claude/agent-knowledge/</code>.</p>
+<p>Outside the project, shared by all of them: <code>~/.claude/skills/</code> (<code>/new-project</code>, <code>/improve-agents</code>, <code>/cofio</code>) and <code>~/.claude/agent-knowledge/</code>.</p>
 <h3 id="file-process--discovery">Discovery</h3>
 <p><code>/discover [design link, files, notes]</code> is the first step: of a project, of a new part of it, or after a design changed.</p>
 <div class="cmd"><pre>design + documents + code ──► analyst ──► questions ⇄ owner ──► requirements, Project facts ──► feature list ──► /feature new
@@ -1862,7 +1862,7 @@ Then: say "merge 012", or the number of the step and what you saw instead</pre><
 </div></div>
 </section>
 <section id="file-discover" class="file" data-nav="/discover" data-k="instructions discovery questions requirements">
-<div class="band"><h2>/discover</h2><p>What Claude follows when you type /discover, from the design to an approved feature list.</p><p class="src"><code>.claude/skills/discover/SKILL.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/template/.claude/skills/discover/SKILL.md">Open on GitHub</a></p></div>
+<div class="band"><h2>/discover</h2><p>What Claude follows when you type /discover, from the design to an approved feature list.</p><p class="src"><code>.claude/skills/discover/SKILL.md</code><a href="https://github.com/VadLogan/cofio/blob/main/template/.claude/skills/discover/SKILL.md">Open on GitHub</a></p></div>
 <div class="paper"><div class="pt">
 <details><summary>Settings at the top of the file</summary><div class="cmd wrap"><pre>name: discover
 description: First step of a project, of a new part of it, or after a design changed. Reads the design, the project's documents and code, then questions the owner one decision at a time until the starting documents and an ordered feature list are ready for /feature new. Use when the user says "/discover", gives a design link and asks to prepare the project, "grill me", "interview me about the project", wants requirements or a feature list made from a design or notes, or when design and requirements disagree. For one feature use /feature new.</pre></div></details>
@@ -1932,7 +1932,7 @@ For its spec: &lt;questions /feature new has to ask&gt;
 </div></div>
 </section>
 <section id="file-feature" class="file" data-nav="/feature" data-k="template spec tasks design instructions">
-<div class="band"><h2>/feature</h2><p>What Claude follows when you type /feature, with the templates for a spec, a design and tasks.</p><p class="src"><code>.claude/skills/feature/SKILL.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/template/.claude/skills/feature/SKILL.md">Open on GitHub</a></p></div>
+<div class="band"><h2>/feature</h2><p>What Claude follows when you type /feature, with the templates for a spec, a design and tasks.</p><p class="src"><code>.claude/skills/feature/SKILL.md</code><a href="https://github.com/VadLogan/cofio/blob/main/template/.claude/skills/feature/SKILL.md">Open on GitHub</a></p></div>
 <div class="paper"><div class="pt">
 <details><summary>Settings at the top of the file</summary><div class="cmd wrap"><pre>name: feature
 description: Manage this project's features from the root folder — write a spec (with an optional design), split it into tasks per child repo, dispatch them to agents on feature branches, track status, review and close. Use this whenever the user wants to start, spec out, plan, hand off, check on, review or finish a feature, promote a backlog item, says "/feature list|new|plan|dispatch|status|review", wants to see the features and pick one to work on, or asks what is planned, in progress or done across the repos — even if they don't say the word "feature".</pre></div></details>
@@ -2156,7 +2156,7 @@ Don't edit files outside this repo, or features/, bugs/ and backlog.md in it. If
 </div></div>
 </section>
 <section id="file-bug" class="file" data-nav="/bug" data-k="instructions">
-<div class="band"><h2>/bug</h2><p>What Claude follows when you type /bug, from the report to the closed bug.</p><p class="src"><code>.claude/skills/bug/SKILL.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/template/.claude/skills/bug/SKILL.md">Open on GitHub</a></p></div>
+<div class="band"><h2>/bug</h2><p>What Claude follows when you type /bug, from the report to the closed bug.</p><p class="src"><code>.claude/skills/bug/SKILL.md</code><a href="https://github.com/VadLogan/cofio/blob/main/template/.claude/skills/bug/SKILL.md">Open on GitHub</a></p></div>
 <div class="paper"><div class="pt">
 <details><summary>Settings at the top of the file</summary><div class="cmd wrap"><pre>name: bug
 description: Report, log and fix bugs in this project's product from the root folder — wrong behaviour, inconsistencies between code, UI, docs or the contract, and small improvements to existing behaviour. Files each one under the feature it belongs to (its bugs.md in features/) or the inbox (bugs/bugs.md), stores attachments in the bug's folder, hands it to an agent on a fix/ branch with a failing-test-first rule, and ticks it off. Use this whenever the user mentions a bug, glitch, crash, something inconsistent or "this is broken / looks wrong / should be slightly different" in any part of the product, shares a recording of a problem, says "/bug", or asks which bugs are open — even if they don't say "bug".</pre></div></details>
@@ -2237,7 +2237,7 @@ If the fix turns out to need a contract or design change, stop and say so.</pre>
 </div></div>
 </section>
 <section id="file-env" class="file" data-nav="/env" data-k="instructions environment staging production deploy">
-<div class="band"><h2>/env</h2><p>What Claude follows when you type /env, to show how to load each part.</p><p class="src"><code>.claude/skills/env/SKILL.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/template/.claude/skills/env/SKILL.md">Open on GitHub</a></p></div>
+<div class="band"><h2>/env</h2><p>What Claude follows when you type /env, to show how to load each part.</p><p class="src"><code>.claude/skills/env/SKILL.md</code><a href="https://github.com/VadLogan/cofio/blob/main/template/.claude/skills/env/SKILL.md">Open on GitHub</a></p></div>
 <div class="paper"><div class="pt">
 <details><summary>Settings at the top of the file</summary><div class="cmd wrap"><pre>name: env
 description: Show how to load, reload, check and undo a part of this project (app, extension, frontend, backend) locally, on staging or on production, from the project's environment guide. Read-only. Use when the user says "/env", "/env staging", "/env backend production", or asks how to launch, rebuild, restart, deploy or roll back a part of the product. Not for environment variables.</pre></div></details>
@@ -2260,11 +2260,11 @@ No section matches their words: say so and offer the ones that exist.</li>
 </div></div>
 </section>
 <section id="file-new-project" class="file" data-nav="/new-project" data-k="instructions setup">
-<div class="band"><h2>/new-project</h2><p>What Claude follows when you set up or update a project.</p><p class="src"><code>skills/new-project/SKILL.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/skills/new-project/SKILL.md">Open on GitHub</a></p></div>
+<div class="band"><h2>/new-project</h2><p>What Claude follows when you set up or update a project.</p><p class="src"><code>skills/new-project/SKILL.md</code><a href="https://github.com/VadLogan/cofio/blob/main/skills/new-project/SKILL.md">Open on GitHub</a></p></div>
 <div class="paper"><div class="pt">
 <details><summary>Settings at the top of the file</summary><div class="cmd wrap"><pre>name: new-project
 description: Set up the owner's feature and bug workflow (/discover, /feature, /bug, analyst, code review and QA agents, specs, backlog, docs site) in a new or existing project, or update it there to the newest version. Use when the user starts an app or project from scratch, says "/new-project", "new project", "set up orchestration here", "use my project workflow in this app", or wants to update that workflow in a project that has it.</pre></div></details>
-<p><code>&lt;source&gt;</code> below is <code>~/app-workflow</code>, the framework&#39;s own folder. If that path is gone, ask where it moved, then run <code>install.py</code> there again.</p>
+<p><code>&lt;source&gt;</code> below is <code>~/cofio</code>, the framework&#39;s own folder. If that path is gone, ask where it moved, then run <code>install.py</code> there again.</p>
 <p>Goal: from an idea, or an app that exists, to a project where <code>/feature</code> works, with the user answering only what they alone know. The process is the same for every language and kind of app; everything specific goes into &quot;Project facts&quot; and the project&#39;s own documents. &quot;Files&quot; in <code>&lt;source&gt;/template/docs/orchestration.md</code> lists what a project needs and what the framework produces.</p>
 <h3 id="file-new-project--0-if-the-folder-has-something-in-it-look-first">0. If the folder has something in it, look first</h3>
 <p>Change nothing yet.</p>
@@ -2307,11 +2307,11 @@ description: Set up the owner's feature and bug workflow (/discover, /feature, /
 <p>If this session was started in another folder, the new project&#39;s commands and agents aren&#39;t loaded in it. Steps 4 and 5 work by following the files; tell the user to open a session in the new folder before <code>dispatch</code>.</p>
 <h3 id="file-new-project--update-a-project">Update a project</h3>
 <div class="cmd sh"><pre>python3 &lt;source&gt;/new-project.py &lt;folder&gt; --update</pre></div>
-<p>It brings in the newest process files, keeps what this project improved in them, and leaves <code>CLAUDE.md</code> alone. If both changed the same lines, it names the files: combine them with the user. Improvements it kept can go to all projects with <code>/app-workflow share</code>. Show <code>git diff --stat</code>, compare the rules above &quot;Project facts&quot; with <code>&lt;source&gt;/template/CLAUDE.md</code> and offer the differences. Run <code>--check</code>: a project set up long ago may lack parts of Project facts; fill them in as in step 3. Without <code>docs/connections.md</code>, offer to write it. Commit when the user agrees, only the framework&#39;s files and <code>CLAUDE.md</code>, not their other work.</p>
+<p>It brings in the newest process files, keeps what this project improved in them, and leaves <code>CLAUDE.md</code> alone. If both changed the same lines, it names the files: combine them with the user. Improvements it kept can go to all projects with <code>/cofio share</code>. Show <code>git diff --stat</code>, compare the rules above &quot;Project facts&quot; with <code>&lt;source&gt;/template/CLAUDE.md</code> and offer the differences. Run <code>--check</code>: a project set up long ago may lack parts of Project facts; fill them in as in step 3. Without <code>docs/connections.md</code>, offer to write it. Commit when the user agrees, only the framework&#39;s files and <code>CLAUDE.md</code>, not their other work.</p>
 </div></div>
 </section>
 <section id="file-improve" class="file" data-nav="/improve-agents" data-k="instructions teach learn">
-<div class="band"><h2>/improve-agents</h2><p>What Claude follows when you teach the agents something.</p><p class="src"><code>skills/improve-agents/SKILL.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/skills/improve-agents/SKILL.md">Open on GitHub</a></p></div>
+<div class="band"><h2>/improve-agents</h2><p>What Claude follows when you teach the agents something.</p><p class="src"><code>skills/improve-agents/SKILL.md</code><a href="https://github.com/VadLogan/cofio/blob/main/skills/improve-agents/SKILL.md">Open on GitHub</a></p></div>
 <div class="paper"><div class="pt">
 <details><summary>Settings at the top of the file</summary><div class="cmd wrap"><pre>name: improve-agents
 description: Improve the project agents (analyst, developer, code reviewer, QA) by turning proposed lessons and logged bugs into shared knowledge packs, or by building a starter pack for a new language or platform. Use when the user says "/improve-agents", "improve the agents", "what did the agents learn", "teach the agents Kotlin", "add knowledge for Python", gives an article, a link, a style guide or best practices the agents should know, or complains that an agent keeps missing the same thing.</pre></div></details>
@@ -2324,7 +2324,7 @@ description: Improve the project agents (analyst, developer, code reviewer, QA) 
 <li>Choose the place:<ul>
 <li>true for one product → that project&#39;s &quot;Project facts&quot;</li>
 <li>otherwise → the pack &quot;Where a lesson goes&quot; in the README points to</li>
-<li>an agent missed it <strong>although a lesson covers it</strong> → another lesson won&#39;t help. Change the agent&#39;s instructions in <code>~/app-workflow/template/.claude/agents/</code>, the framework&#39;s own copy, try the agent on the case it missed, and offer to update the other projects.</li>
+<li>an agent missed it <strong>although a lesson covers it</strong> → another lesson won&#39;t help. Change the agent&#39;s instructions in <code>~/cofio/template/.claude/agents/</code>, the framework&#39;s own copy, try the agent on the case it missed, and offer to update the other projects.</li>
 </ul>
 </li>
 <li>Show the user a short table: lesson · file · source · add, merge or drop, with your recommendation. Write what they approve, and empty the inbox of everything decided.</li>
@@ -2355,32 +2355,32 @@ description: Improve the project agents (analyst, developer, code reviewer, QA) 
 <p>If the folder is a git repo, commit after each approved change. If it isn&#39;t, offer once to make it one, so a bad change can be undone.</p>
 </div></div>
 </section>
-<section id="file-app-workflow" class="file" data-nav="/app-workflow" data-k="instructions update share version">
-<div class="band"><h2>/app-workflow</h2><p>What Claude follows when you update the framework or share an improvement.</p><p class="src"><code>skills/app-workflow/SKILL.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/skills/app-workflow/SKILL.md">Open on GitHub</a></p></div>
+<section id="file-cofio" class="file" data-nav="/cofio" data-k="instructions update share version">
+<div class="band"><h2>/cofio</h2><p>What Claude follows when you update the framework or share an improvement.</p><p class="src"><code>skills/cofio/SKILL.md</code><a href="https://github.com/VadLogan/cofio/blob/main/skills/cofio/SKILL.md">Open on GitHub</a></p></div>
 <div class="paper"><div class="pt">
-<details><summary>Settings at the top of the file</summary><div class="cmd wrap"><pre>name: app-workflow
-description: Show the installed version of the app workflow framework (/feature, /bug, the four agents) update it to the newest version from its repository, or send an agent or command improved in this project to that repository as a pull request, so other projects get it. Use when the user types /app-workflow, /app-workflow update or /app-workflow share, wants to use an improved agent in another project, or asks which version of the workflow or framework they have, whether there is a newer one, or to update the framework itself.</pre></div></details>
+<details><summary>Settings at the top of the file</summary><div class="cmd wrap"><pre>name: cofio
+description: Show the installed version of the Cofio framework (/feature, /bug, the four agents) update it to the newest version from its repository, or send an agent or command improved in this project to that repository as a pull request, so other projects get it. Use when the user types /cofio, /cofio update or /cofio share, wants to use an improved agent in another project, or asks which version of the workflow or framework they have, whether there is a newer one, or to update the framework itself.</pre></div></details>
 <p>Run it from the current folder, so it also finds the version of this project:</p>
 <ul>
-<li><code>/app-workflow</code> → <code>python3 ~/app-workflow/workflow.py</code>. Report installed, newest and project version, and what is new in one line each. Changes nothing.</li>
-<li><code>/app-workflow update</code> → <code>python3 ~/app-workflow/workflow.py update</code>. It only moves forward to the repository&#39;s version and stops on uncommitted changes or when both sides have new commits. If it stops, explain why and propose the fix; don&#39;t discard, stash or force anything without the user&#39;s yes.</li>
+<li><code>/cofio</code> → <code>python3 ~/cofio/workflow.py</code>. Report installed, newest and project version, and what is new in one line each. Changes nothing.</li>
+<li><code>/cofio update</code> → <code>python3 ~/cofio/workflow.py update</code>. It only moves forward to the repository&#39;s version and stops on uncommitted changes or when both sides have new commits. If it stops, explain why and propose the fix; don&#39;t discard, stash or force anything without the user&#39;s yes.</li>
 </ul>
-<h3 id="file-app-workflow--app-workflow-share"><code>/app-workflow share</code></h3>
+<h3 id="file-cofio--cofio-share"><code>/cofio share</code></h3>
 <p>Sends what this project improved in the agents, <code>/feature</code>, <code>/bug</code> or the process document. Run it in the project&#39;s root.</p>
 <ol>
-<li><code>python3 ~/app-workflow/workflow.py share</code> shows the difference and sends nothing.</li>
+<li><code>python3 ~/cofio/workflow.py share</code> shows the difference and sends nothing.</li>
 <li>Read it as someone with another product, in another language. These files are shared, so product names, paths, customer data, secrets and rules for one language don&#39;t belong in them. Such a fact goes into this project&#39;s &quot;Project facts&quot; or, for a language or platform, to <code>/improve-agents</code>. Fix that in the project first.</li>
 <li>Show the user the files, the change in a few lines, anything you moved out, and a short title. Wait for their yes: it pushes a branch and opens a pull request.</li>
-<li><code>python3 ~/app-workflow/workflow.py share &quot;&lt;title&gt;&quot; [file …]</code>, with files to send only some. Without <code>gh</code> it prints a link where the user opens the pull request.</li>
+<li><code>python3 ~/cofio/workflow.py share &quot;&lt;title&gt;&quot; [file …]</code>, with files to send only some. Without <code>gh</code> it prints a link where the user opens the pull request.</li>
 </ol>
-<p>The user merges it. Then in each other project: <code>/app-workflow update</code>, and yes to updating the project. If it says that the framework changed the same lines, update this project first and combine the two.</p>
-<h3 id="file-app-workflow--after-version-or-update">After version or update</h3>
+<p>The user merges it. Then in each other project: <code>/cofio update</code>, and yes to updating the project. If it says that the framework changed the same lines, update this project first and combine the two.</p>
+<h3 id="file-cofio--after-version-or-update">After version or update</h3>
 <p>If this project&#39;s version is older than the installed one, offer to update the project, as &quot;Update a project&quot; in the <code>new-project</code> skill says. Other projects are updated from their own folder.</p>
 <p>If commands changed, tell the user to open a new session: they load at the start. If no repository is connected, ask for its address and connect it after their yes; pushing needs their yes too.</p>
 </div></div>
 </section>
 <section id="file-analyst" class="file" data-nav="Analyst file" data-group="Agent files" data-k="agent instructions prompt">
-<div class="band"><h2>Analyst</h2><p>The instructions of the agent that finds what a spec leaves open.</p><p class="src"><code>.claude/agents/feature-analyst.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/template/.claude/agents/feature-analyst.md">Open on GitHub</a></p></div>
+<div class="band"><h2>Analyst</h2><p>The instructions of the agent that finds what a spec leaves open.</p><p class="src"><code>.claude/agents/feature-analyst.md</code><a href="https://github.com/VadLogan/cofio/blob/main/template/.claude/agents/feature-analyst.md">Open on GitHub</a></p></div>
 <div class="paper"><div class="pt">
 <details><summary>Settings at the top of the file</summary><div class="cmd wrap"><pre>name: feature-analyst
 description: Business analyst for this project's features. Reviews a draft spec.md and design.md before the feature is set to ready, and returns the questions that are still open, contradictions, missing states and proposed improvements. Use in /feature new once a draft exists, again after the owner's answers, and when an existing spec turns out to be unclear. In /discover it reads the whole product instead: design, documents and code, before any spec exists. Read-only.
@@ -2502,7 +2502,7 @@ In build order. The first is the thinnest version that runs from end to end.
 </div></div>
 </section>
 <section id="file-developer" class="file" data-nav="Developer file" data-k="agent instructions prompt">
-<div class="band"><h2>Developer</h2><p>The instructions of the agent that builds features and fixes bugs, in any language.</p><p class="src"><code>.claude/agents/feature-developer.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/template/.claude/agents/feature-developer.md">Open on GitHub</a></p></div>
+<div class="band"><h2>Developer</h2><p>The instructions of the agent that builds features and fixes bugs, in any language.</p><p class="src"><code>.claude/agents/feature-developer.md</code><a href="https://github.com/VadLogan/cofio/blob/main/template/.claude/agents/feature-developer.md">Open on GitHub</a></p></div>
 <div class="paper"><div class="pt">
 <details><summary>Settings at the top of the file</summary><div class="cmd wrap"><pre>name: feature-developer
 description: Software developer for this project's features and bug fixes, in any language or framework. Learns the stack from the project, builds the tasks it is given on their branch with tests, and fixes what code review and QA send back. Used by /feature dispatch and /bug, usually as a separate session in the code repo.</pre></div></details>
@@ -2551,7 +2551,7 @@ Lessons: &lt;at most 3 new lessons for the shared knowledge, or None: something 
 </div></div>
 </section>
 <section id="file-reviewer" class="file" data-nav="Code reviewer file" data-k="agent instructions prompt">
-<div class="band"><h2>Code reviewer</h2><p>The instructions of the agent that checks a whole change.</p><p class="src"><code>.claude/agents/feature-code-reviewer.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/template/.claude/agents/feature-code-reviewer.md">Open on GitHub</a></p></div>
+<div class="band"><h2>Code reviewer</h2><p>The instructions of the agent that checks a whole change.</p><p class="src"><code>.claude/agents/feature-code-reviewer.md</code><a href="https://github.com/VadLogan/cofio/blob/main/template/.claude/agents/feature-code-reviewer.md">Open on GitHub</a></p></div>
 <div class="paper"><div class="pt">
 <details><summary>Settings at the top of the file</summary><div class="cmd wrap"><pre>name: feature-code-reviewer
 description: Senior code reviewer for this project's feature branches in the child repos. Reviews architecture, structure, correctness, security and vulnerabilities, use of the current language and frameworks, algorithms and the quality of view elements, and returns findings that go back to the implementation agent. Use in /feature review when an implementation is done and after every round of fixes, before QA. Read-only.
@@ -2613,7 +2613,7 @@ Reviewed: &lt;repo&gt; &lt;branch&gt; @ &lt;commit&gt;, base &lt;base&gt;, round
 </div></div>
 </section>
 <section id="file-qa" class="file" data-nav="QA file" data-k="agent instructions prompt tester">
-<div class="band"><h2>QA</h2><p>The instructions of the agent that tests the result against the spec.</p><p class="src"><code>.claude/agents/feature-qa.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/template/.claude/agents/feature-qa.md">Open on GitHub</a></p></div>
+<div class="band"><h2>QA</h2><p>The instructions of the agent that tests the result against the spec.</p><p class="src"><code>.claude/agents/feature-qa.md</code><a href="https://github.com/VadLogan/cofio/blob/main/template/.claude/agents/feature-qa.md">Open on GitHub</a></p></div>
 <div class="paper"><div class="pt">
 <details><summary>Settings at the top of the file</summary><div class="cmd wrap"><pre>name: feature-qa
 description: QA engineer for this project's features. Reads the spec and design, writes its own test plan from them, then builds and tests the feature branch independently of the implementation agent and the code review, and returns bugs with steps to reproduce. Use in /feature review after the code review has passed, and again after every round of fixes. Never fixes code.
@@ -2681,7 +2681,7 @@ Tested: &lt;repo&gt; &lt;branch&gt; @ &lt;commit&gt;, round &lt;n&gt;
 </div></div>
 </section>
 <section id="pack-index" class="file" data-nav="How packs work" data-group="Knowledge packs" data-k="index knowledge">
-<div class="band"><h2>How packs work</h2><p>The index that tells an agent which packs to read, and the rules for a good lesson.</p><p class="src"><code>knowledge/README.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/knowledge/README.md">Open on GitHub</a></p></div>
+<div class="band"><h2>How packs work</h2><p>The index that tells an agent which packs to read, and the rules for a good lesson.</p><p class="src"><code>knowledge/README.md</code><a href="https://github.com/VadLogan/cofio/blob/main/knowledge/README.md">Open on GitHub</a></p></div>
 <div class="paper"><div class="pt">
 <p>What the agents of all projects have learned. One agent per role, small packs per topic: the agent brings the way of working, the packs bring what is specific.</p>
 <h3 id="pack-index--index-which-packs-to-read">Index: which packs to read</h3>
@@ -2725,7 +2725,7 @@ Checked for: &lt;versions&gt;, &lt;date&gt;
 </div></div>
 </section>
 <section id="pack-general" class="file" data-nav="General" data-k="knowledge lessons">
-<div class="band"><h2>General</h2><p>19 lessons every agent reads, whatever the language.</p><p class="src"><code>knowledge/general.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/knowledge/general.md">Open on GitHub</a></p></div>
+<div class="band"><h2>General</h2><p>19 lessons every agent reads, whatever the language.</p><p class="src"><code>knowledge/general.md</code><a href="https://github.com/VadLogan/cofio/blob/main/knowledge/general.md">Open on GitHub</a></p></div>
 <div class="paper"><div class="pt">
 <h3 id="pack-general--build-and-review">Build and review</h3>
 <ul>
@@ -2755,7 +2755,7 @@ Checked for: &lt;versions&gt;, &lt;date&gt;
 </div></div>
 </section>
 <section id="pack-analysis" class="file" data-nav="Analysis" data-k="knowledge lessons spec">
-<div class="band"><h2>Analysis</h2><p>11 lessons for writing and checking specs.</p><p class="src"><code>knowledge/analysis.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/knowledge/analysis.md">Open on GitHub</a></p></div>
+<div class="band"><h2>Analysis</h2><p>11 lessons for writing and checking specs.</p><p class="src"><code>knowledge/analysis.md</code><a href="https://github.com/VadLogan/cofio/blob/main/knowledge/analysis.md">Open on GitHub</a></p></div>
 <div class="paper"><div class="pt">
 <ul>
 <li><strong>Ask what happens to things on screen when the user switches, scrolls, moves or closes what they belong to.</strong> (4 bugs)</li>
@@ -2773,7 +2773,7 @@ Checked for: &lt;versions&gt;, &lt;date&gt;
 </div></div>
 </section>
 <section id="pack-discovery" class="file" data-nav="Discovery" data-k="knowledge lessons requirements store rules questions">
-<div class="band"><h2>Discovery</h2><p>26 lessons: what starting documents tend to miss, and what to ask for each kind of product.</p><p class="src"><code>knowledge/discovery.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/knowledge/discovery.md">Open on GitHub</a></p></div>
+<div class="band"><h2>Discovery</h2><p>26 lessons: what starting documents tend to miss, and what to ask for each kind of product.</p><p class="src"><code>knowledge/discovery.md</code><a href="https://github.com/VadLogan/cofio/blob/main/knowledge/discovery.md">Open on GitHub</a></p></div>
 <div class="paper"><div class="pt">
 <p>Checked for: App Store, Google Play and Chrome Web Store rules on 2027-01-01</p>
 <p>For <code>/discover</code>. Each line is something to check in the project&#39;s design and documents. It becomes a question only if it fits this product and nothing answers it yet. <code>(setup)</code> means it was missing when a real project started.</p>
@@ -2837,7 +2837,7 @@ Checked for: &lt;versions&gt;, &lt;date&gt;
 </div></div>
 </section>
 <section id="pack-typescript" class="file" data-nav="TypeScript" data-k="knowledge lessons language javascript">
-<div class="band"><h2>TypeScript</h2><p>2 lessons, read when TypeScript files change.</p><p class="src"><code>knowledge/languages/typescript.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/knowledge/languages/typescript.md">Open on GitHub</a></p></div>
+<div class="band"><h2>TypeScript</h2><p>2 lessons, read when TypeScript files change.</p><p class="src"><code>knowledge/languages/typescript.md</code><a href="https://github.com/VadLogan/cofio/blob/main/knowledge/languages/typescript.md">Open on GitHub</a></p></div>
 <div class="paper"><div class="pt">
 <ul>
 <li><strong>Give the project its own <code>typescript</code> and runtime types as dev dependencies, with a type check script.</strong> Without them nobody can run the type check, and <code>strict</code> protects nothing. (trial project, 2026-12-28)</li>
@@ -2846,7 +2846,7 @@ Checked for: &lt;versions&gt;, &lt;date&gt;
 </div></div>
 </section>
 <section id="pack-swift" class="file" data-nav="Swift" data-k="knowledge lessons language swiftui ios">
-<div class="band"><h2>Swift</h2><p>8 lessons, read when Swift files change.</p><p class="src"><code>knowledge/languages/swift.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/knowledge/languages/swift.md">Open on GitHub</a></p></div>
+<div class="band"><h2>Swift</h2><p>8 lessons, read when Swift files change.</p><p class="src"><code>knowledge/languages/swift.md</code><a href="https://github.com/VadLogan/cofio/blob/main/knowledge/languages/swift.md">Open on GitHub</a></p></div>
 <div class="paper"><div class="pt">
 <ul>
 <li><strong>Treat concurrency warnings as errors:</strong> main-actor members used from nonisolated code, also in <code>setUp</code> and <code>tearDown</code> of tests. (bug)</li>
@@ -2861,7 +2861,7 @@ Checked for: &lt;versions&gt;, &lt;date&gt;
 </div></div>
 </section>
 <section id="pack-macos" class="file" data-nav="macOS" data-k="knowledge lessons platform mac">
-<div class="band"><h2>macOS</h2><p>8 lessons, read when the app runs on macOS.</p><p class="src"><code>knowledge/platforms/macos.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/knowledge/platforms/macos.md">Open on GitHub</a></p></div>
+<div class="band"><h2>macOS</h2><p>8 lessons, read when the app runs on macOS.</p><p class="src"><code>knowledge/platforms/macos.md</code><a href="https://github.com/VadLogan/cofio/blob/main/knowledge/platforms/macos.md">Open on GitHub</a></p></div>
 <div class="paper"><div class="pt">
 <ul>
 <li><strong>A window list holds more than windows the user sees.</strong> Full-screen browsers add wide strips over the page, some over 100 pt tall, and there are helper and transparent windows. Don&#39;t take the first one under the pointer. (3 bugs)</li>
@@ -2876,7 +2876,7 @@ Checked for: &lt;versions&gt;, &lt;date&gt;
 </div></div>
 </section>
 <section id="file-claude" class="file" data-nav="CLAUDE.md template" data-group="Project files" data-k="project facts template">
-<div class="band"><h2>CLAUDE.md template</h2><p>The rules and the empty Project facts that a new project starts with.</p><p class="src"><code>CLAUDE.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/template/CLAUDE.md">Open on GitHub</a></p></div>
+<div class="band"><h2>CLAUDE.md template</h2><p>The rules and the empty Project facts that a new project starts with.</p><p class="src"><code>CLAUDE.md</code><a href="https://github.com/VadLogan/cofio/blob/main/template/CLAUDE.md">Open on GitHub</a></p></div>
 <div class="paper"><div class="pt">
 <p>Control plane for the product described in &quot;Project facts&quot;. This folder holds requirements, feature specs, designs, bugs, the backlog and the contract between repos, and hands implementation to agents working in the repos listed there. Full design: <code>docs/orchestration.md</code>.</p>
 <h3 id="file-claude--rules">Rules</h3>
@@ -2903,7 +2903,7 @@ Checked for: &lt;versions&gt;, &lt;date&gt;
 </div></div>
 </section>
 <section id="file-facts" class="file" data-nav="Project facts example" data-k="project facts sample">
-<div class="band"><h2>Project facts example</h2><p>Project facts filled in for a small API.</p><p class="src"><code>example-project-facts.md</code><a href="https://github.com/VadLogan/ai-framework/blob/main/example-project-facts.md">Open on GitHub</a></p></div>
+<div class="band"><h2>Project facts example</h2><p>Project facts filled in for a small API.</p><p class="src"><code>example-project-facts.md</code><a href="https://github.com/VadLogan/cofio/blob/main/example-project-facts.md">Open on GitHub</a></p></div>
 <div class="paper"><div class="pt">
 <h3 id="file-facts--project-facts">Project facts</h3>
 <p>Everything specific to this product. The skills and agents in <code>.claude/</code> hold only the process and read the facts here, so a new fact goes here, not there.</p>
@@ -3616,8 +3616,8 @@ const asButton=()=>find.readOnly=narrow.matches;asButton();narrow.addEventListen
 addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#side').classList.contains('open'))return menu(false);const t=e.target.closest?.('input,textarea,select');if((e.key=='k'&&(e.metaKey||e.ctrlKey))||e.key=='/'&&!t){e.preventDefault();seek()}});
 
 /* theme */
-const dark=v=>{if(v)root.dataset.theme=v;$('#theme').textContent=isDark()?'Light theme':'Dark theme'};dark(root.dataset.theme||store.get('app-workflow-theme'));night.addEventListener('change',()=>dark());
-$('#theme').onclick=()=>{const v=isDark()?'light':'dark';store.set('app-workflow-theme',v);dark(v)};
+const dark=v=>{if(v)root.dataset.theme=v;$('#theme').textContent=isDark()?'Light theme':'Dark theme'};dark(root.dataset.theme||store.get('cofio-theme'));night.addEventListener('change',()=>dark());
+$('#theme').onclick=()=>{const v=isDark()?'light':'dark';store.set('cofio-theme',v);dark(v)};
 
 /* a workflow for one task, put together by hand */
 {const task=$('#b-task'),out=$('#b-out'),steps=$('#b-steps'),order=(a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b);let p=guess(task.value),mine=[],touched=false;

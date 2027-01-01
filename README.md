@@ -1,10 +1,10 @@
-# App workflow for Claude Code
+# Cofio
 
-### 📖 [Open the guide](https://vadlogan.github.io/ai-framework/guide.html)
+### 📖 [Open the guide](https://vadlogan.github.io/cofio/guide.html)
 
-The same guide as a web page, with search, the framework's own files, and a 3D scene that takes a task through its steps. Jump to: [Start here](https://vadlogan.github.io/ai-framework/guide.html#start) · [Workflows](https://vadlogan.github.io/ai-framework/guide.html#workflows) · [Install](https://vadlogan.github.io/ai-framework/guide.html#installation) · [Set up a project](https://vadlogan.github.io/ai-framework/guide.html#setup) · [Build a feature](https://vadlogan.github.io/ai-framework/guide.html#features) · [Fix a bug](https://vadlogan.github.io/ai-framework/guide.html#bugs) · [Docs and progress](https://vadlogan.github.io/ai-framework/guide.html#docs) · [Agents](https://vadlogan.github.io/ai-framework/guide.html#agents) · [Languages](https://vadlogan.github.io/ai-framework/guide.html#languages) · [Teach the agents](https://vadlogan.github.io/ai-framework/guide.html#teach) · [Problems and fixes](https://vadlogan.github.io/ai-framework/guide.html#problems)
+The same guide as a web page, with search, the framework's own files, and a 3D scene that takes a task through its steps. Jump to: [Start here](https://vadlogan.github.io/cofio/guide.html#start) · [Workflows](https://vadlogan.github.io/cofio/guide.html#workflows) · [Install](https://vadlogan.github.io/cofio/guide.html#installation) · [Set up a project](https://vadlogan.github.io/cofio/guide.html#setup) · [Build a feature](https://vadlogan.github.io/cofio/guide.html#features) · [Fix a bug](https://vadlogan.github.io/cofio/guide.html#bugs) · [Docs and progress](https://vadlogan.github.io/cofio/guide.html#docs) · [Agents](https://vadlogan.github.io/cofio/guide.html#agents) · [Languages](https://vadlogan.github.io/cofio/guide.html#languages) · [Teach the agents](https://vadlogan.github.io/cofio/guide.html#teach) · [Problems and fixes](https://vadlogan.github.io/cofio/guide.html#problems)
 
-**Any agent, one complete process.** app-workflow takes a task through its steps in Claude Code. An agent does each one in the language of your code, asks you what it can't know, and writes the documentation on the way. An analyst questions it, a developer builds it, a reviewer checks the code and QA tests the result. You answer questions, say when the spec is ready, and merge.
+**Any agent, one complete process.** Cofio takes a task through its steps in Claude Code. An agent does each one in the language of your code, asks you what it can't know, and writes the documentation on the way. An analyst questions it, a developer builds it, a reviewer checks the code and QA tests the result. You answer questions, say when the spec is ready, and merge.
 
 | Step | What happens | What you do | What you get |
 | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ You type to Claude in plain words or with a command. Blocks in this guide go in 
 | `/bug` | Log a problem and get it fixed | A project that has the workflow |
 | `/env` | Show how to load or reload each part of the app: here, on staging, on production | A project that has the workflow |
 | `/improve-agents` | Teach the agents something new | Any folder |
-| `/app-workflow` | Show the framework's version, update it, or share an improved agent or process | Any folder |
+| `/cofio` | Show the framework's version, update it, or share an improved agent or process | Any folder |
 
 ### Your first time
 
@@ -64,7 +64,7 @@ You don't have to remember exact commands. Saying the same thing in your own wor
 | I want to | Type this to Claude | Details |
 | --- | --- | --- |
 | **Projects** |  |  |
-| Install the framework | In Terminal: `python3 ~/app-workflow/install.py` | [Install](#install-the-framework) |
+| Install the framework | In Terminal: `python3 ~/cofio/install.py` | [Install](#install-the-framework) |
 | Start an app from scratch | `/new-project` | [New project](#a-new-project-from-scratch) |
 | Add the workflow to an app I already have | `/new-project ~/my-app` | [Existing project](#a-project-that-already-has-code) |
 | Prepare a project from a design and my notes | `/discover https://claude.ai/artifact/…` | [Discover](#discover-prepare-the-documents-and-features) |
@@ -156,7 +156,7 @@ Show me the agent and the changed process before you save anything.
 2. **Write the agent** in `.claude/agents/security.md`: its one job, its report, and what needs your yes. Leave out product and language. Those come from Project facts and the packs. [The QA agent](template/.claude/agents/feature-qa.md) is a good example to copy.
 3. **Put the step into the process.** `.claude/skills/feature/SKILL.md` says when it starts, what it gets and where problems go.
 4. **Open a new session** and try it on a small feature.
-5. **Want it in every project?** Copy both files into `~/app-workflow/template/` and add the agent's path to the `PROCESS` list in `new-project.py`. Setup, update and share only handle files on that list.
+5. **Want it in every project?** Copy both files into `~/cofio/template/` and add the agent's path to the `PROCESS` list in `new-project.py`. Setup, update and share only handle files on that list.
 
 > **A new language needs no new agent.** [Add a pack](#add-a-language), and every agent that works on code reads it.
 
@@ -186,7 +186,7 @@ Use the agents in .claude/agents. If one is missing, propose it.
 Show me the workflow and wait for my yes.
 ```
 
-The [web guide](https://vadlogan.github.io/ai-framework/guide.html#one-task) has a small builder that puts this request together from the steps you choose.
+The [web guide](https://vadlogan.github.io/cofio/guide.html#one-task) has a small builder that puts this request together from the steps you choose.
 
 **Need it again?** Say "Save this workflow as a command". Claude writes it to `.claude/skills/`, and it's there from your next session on.
 
@@ -232,24 +232,24 @@ gh auth login
 
 ### Install the framework
 
-1. **Get the folder.** The framework lives in `~/app-workflow`:
+1. **Get the folder.** The framework lives in `~/cofio`:
 
    **Terminal:**
 
    ```bash
-   git clone https://github.com/VadLogan/ai-framework.git ~/app-workflow
+   git clone https://github.com/VadLogan/cofio.git ~/cofio
    ```
 2. **Run the installer:**
 
    **Terminal:**
 
    ```bash
-   python3 ~/app-workflow/install.py
+   python3 ~/cofio/install.py
    ```
 3. **Open a new Claude Code session.** Commands load when a session starts.
 4. **Set up a project:** [a new one](#a-new-project-from-scratch) or [one that already has code](#a-project-that-already-has-code).
 
-The installer adds `/new-project`, `/improve-agents` and `/app-workflow` to `~/.claude/skills/`, and the knowledge packs to `~/.claude/agent-knowledge/`. It doesn't touch your projects.
+The installer adds `/new-project`, `/improve-agents` and `/cofio` to `~/.claude/skills/`, and the knowledge packs to `~/.claude/agent-knowledge/`. It doesn't touch your projects.
 
 ### Check that it worked
 
@@ -262,8 +262,8 @@ The same two commands:
 **Terminal:**
 
 ```bash
-git clone https://github.com/VadLogan/ai-framework.git ~/app-workflow
-python3 ~/app-workflow/install.py
+git clone https://github.com/VadLogan/cofio.git ~/cofio
+python3 ~/cofio/install.py
 ```
 
 To take along what your agents have learned, copy `~/.claude/agent-knowledge/` too, before you run the installer. It keeps packs that are already there.
@@ -271,22 +271,22 @@ To take along what your agents have learned, copy `~/.claude/agent-knowledge/` t
 ### See the version and update
 
 ```text
-/app-workflow
+/cofio
 ```
 
 Shows the installed version, the newest one in the repository, the version this project has, and what is new. It changes nothing.
 
 ```text
-/app-workflow update
+/cofio update
 ```
 
-Gets the newest version and installs it. Then Claude offers to update the project you're in. [Update other projects](#bring-a-project-up-to-date) one by one, and open a new session so changed commands load.
+Gets the newest version and installs it. Before 1.9.0 the framework was called app-workflow: there, type `/app-workflow update` once, and it becomes `/cofio`. Then Claude offers to update the project you're in. [Update other projects](#bring-a-project-up-to-date) one by one, and open a new session so changed commands load.
 
 The same from **Terminal:**
 
 ```bash
-python3 ~/app-workflow/workflow.py
-python3 ~/app-workflow/workflow.py update
+python3 ~/cofio/workflow.py
+python3 ~/cofio/workflow.py update
 ```
 
 | It says | Do this |
@@ -300,11 +300,11 @@ To release your own version, raise the number in `template/.claude/workflow-vers
 
 ### Remove it
 
-Delete `new-project`, `improve-agents` and `app-workflow` from `~/.claude/skills/`, then the `app-workflow` folder. Projects that are set up keep working, because they have their own copy of the agents and commands. Keep `~/.claude/agent-knowledge/`, their agents read it.
+Delete `new-project`, `improve-agents` and `cofio` from `~/.claude/skills/`, then the `cofio` folder. Projects that are set up keep working, because they have their own copy of the agents and commands. Keep `~/.claude/agent-knowledge/`, their agents read it.
 
 ## How it works
 
-The project folder holds the decisions as text files. Agents read those files, so any session can continue where another one stopped.
+The project folder holds the decisions as text files. Agents read those files, so any session can continue where another one stopped. That is where the name comes from: *cofio* is Welsh for "to remember".
 
 ### A framework for any app
 
@@ -344,10 +344,10 @@ my-app/
   .claude/skills/        the processes: /discover, /feature and /bug, and /env
 
 ~/.claude/
-  skills/                /new-project, /improve-agents and /app-workflow
+  skills/                /new-project, /improve-agents and /cofio
   agent-knowledge/       what the agents know about languages and platforms
 
-~/app-workflow/          the framework: installer, this guide
+~/cofio/          the framework: installer, this guide
   template/              what every project gets
 ```
 
@@ -389,7 +389,7 @@ This command only reads. It lists what is there, what is missing, and documents 
 **Terminal:**
 
 ```bash
-python3 ~/app-workflow/new-project.py ~/my-app --check
+python3 ~/cofio/new-project.py ~/my-app --check
 ```
 
 It ends with `ready` or with the number of required things that are missing.
@@ -523,7 +523,7 @@ Write only commands that work today. An agent will run them exactly as written.
 
 ### Bring a project up to date
 
-The newest agents and commands live in `~/app-workflow/template/`. An improvement made in a project gets there with [a pull request](#use-an-improved-agent-in-all-projects).
+The newest agents and commands live in `~/cofio/template/`. An improvement made in a project gets there with [a pull request](#use-an-improved-agent-in-all-projects).
 
 ```text
 /new-project update ~/my-app
@@ -534,7 +534,7 @@ Or run the script yourself:
 **Terminal:**
 
 ```bash
-python3 ~/app-workflow/new-project.py ~/my-app --update
+python3 ~/cofio/new-project.py ~/my-app --update
 ```
 
 It brings in the newest agents, `/discover`, `/feature`, `/bug`, `/env`, the process document and the docs page. What you improved in them stays. Your `CLAUDE.md`, specs, bugs and backlog are not touched. It stops if one of the files it would replace has uncommitted changes. Knowledge packs need no update, because all projects read the same copy.
@@ -1051,7 +1051,7 @@ Change the agent when it **works** wrongly, for example skips a step. Add a less
 1. **In the project where you improved it:**
 
    ```text
-   /app-workflow share
+   /cofio share
    ```
 
    Claude shows the change and checks that nothing in it belongs to this product only. After your yes it opens a pull request in the framework's repository.
@@ -1059,7 +1059,7 @@ Change the agent when it **works** wrongly, for example skips a step. Add a less
 3. **In each other project:**
 
    ```text
-   /app-workflow update
+   /cofio update
    ```
 
    Say yes when Claude offers to update the project, then commit.
@@ -1244,16 +1244,16 @@ git -C ~/.claude/agent-knowledge commit -m "First packs"
 
 ```bash
 # one repo: the root is the code
-python3 ~/app-workflow/new-project.py ~/my-app --name "My App" --repo app:.
+python3 ~/cofio/new-project.py ~/my-app --name "My App" --repo app:.
 
 # several repos
-python3 ~/app-workflow/new-project.py ~/my-app --name "My App" --repo web:my-app-web --repo api:my-app-api
+python3 ~/cofio/new-project.py ~/my-app --name "My App" --repo web:my-app-web --repo api:my-app-api
 
 # what the project has and lacks, changes nothing
-python3 ~/app-workflow/new-project.py ~/my-app --check
+python3 ~/cofio/new-project.py ~/my-app --check
 
 # newest process files for a project that has the workflow
-python3 ~/app-workflow/new-project.py ~/my-app --update
+python3 ~/cofio/new-project.py ~/my-app --update
 ```
 
 ### Problems and fixes
@@ -1292,9 +1292,9 @@ As of 1 January 2027:
 
 | Path | Holds |
 | --- | --- |
-| `guide.html` | this guide as a web page with search and the framework's own files, [open it online](https://vadlogan.github.io/ai-framework/guide.html) |
+| `guide.html` | this guide as a web page with search and the framework's own files, [open it online](https://vadlogan.github.io/cofio/guide.html) |
 | `template/` | what every project gets. Change agents and commands here |
-| `skills/` | `/new-project`, `/improve-agents` and `/app-workflow` |
+| `skills/` | `/new-project`, `/improve-agents` and `/cofio` |
 | `knowledge/` | starter packs. Yours grow in `~/.claude/agent-knowledge/` |
 | `example-project-facts.md` | well-filled Project facts |
 | `tests/test_status.py` | checks the list `/feature status` starts with |

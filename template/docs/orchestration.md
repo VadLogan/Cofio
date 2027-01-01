@@ -60,7 +60,7 @@ A new project starts with the first three; `/new-project` creates the folders an
 
 | File | Holds | Changed by |
 | --- | --- | --- |
-| `.claude/agents/feature-*.md` | the four agents | `--update`, or you: an update keeps your improvements, `/app-workflow share` sends them to all projects |
+| `.claude/agents/feature-*.md` | the four agents | `--update`, or you: an update keeps your improvements, `/cofio share` sends them to all projects |
 | `.claude/skills/discover/`, `feature/`, `bug/`, `env/` | the commands | the same |
 | `docs/orchestration.md` | this document | the same |
 | `scripts/docs-site.py`, `.html`, `scripts/docs-map.js`, `scripts/vendor/marked.min.js` | builds the docs page with the map of the system; `--status` prints every feature by state | `--update` only |
@@ -89,7 +89,7 @@ Setup never overwrites a file that exists.
 | Code, tests, corrected documents | the developer, on a branch | reach the main branch with a PR |
 | `docs.html`, `.worktrees/`, `.prs/` | scripts and agents | temporary, ignored by git |
 
-Outside the project, shared by all of them: `~/.claude/skills/` (`/new-project`, `/improve-agents`, `/app-workflow`) and `~/.claude/agent-knowledge/`.
+Outside the project, shared by all of them: `~/.claude/skills/` (`/new-project`, `/improve-agents`, `/cofio`) and `~/.claude/agent-knowledge/`.
 
 ## Discovery
 

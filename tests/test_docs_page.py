@@ -74,6 +74,22 @@ def layout(the_map):
     return one
 
 
+def legend(the_map):
+    """The legend is pinned inside the map's own box, so a panel opening below the map can't push it over the panel."""
+    js = HOME / "template/scripts/docs-map.js"
+    code = (f"const m = require({json.dumps(str(js))}), el = {{ querySelectorAll: () => [], querySelector: () => ({{}}) }};"
+            f"m.show(el, {json.dumps(the_map)}, 'all', () => {{}}); console.log(el.innerHTML)")
+    html = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout
+    board = html[html.index('<div class="board">'):]
+    depth = 0
+    for tag in re.finditer(r"<(/?)div\b", board):
+        depth += -1 if tag[1] else 1
+        if not depth:
+            break
+    assert 'class="kinds"' in board[:tag.start()] and 'class="info"' not in board[:tag.start()], "the legend and the panel share a box"
+    assert ".board{position:relative}" in (HOME / "template/scripts/docs-site.html").read_text(encoding="utf-8")
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp) / "demo"
@@ -152,6 +168,7 @@ def main():
 
         if shutil.which("node"):
             layout(m)
+            legend(m)
         else:
             print("Node is not installed: the map's layout was not checked")
     print("ok")

@@ -632,7 +632,7 @@ function route() {
   menu(page, h);
 }
 $('#brand').textContent = D.name + ' docs';
-$('#made').textContent = `Made from the project’s files on ${day(D.built)} at ${D.built.slice(11)}`;
+$('#made').innerHTML = `Made with <a href="https://vadlogan.github.io/Cofio/guide.html">Cofio</a> from the project’s files on ${day(D.built)} at ${D.built.slice(11)}`;
 $('#menu').onclick = () => { $('#menu').setAttribute('aria-expanded', $('aside').classList.toggle('open')); };
 addEventListener('click', async e => {
   const to = e.target.closest('[data-to]'), c = e.target.closest('[data-copy]');

@@ -225,9 +225,9 @@ function html(d) {
   const all = [...d.parts].sort((a, b) => used.indexOf(groupOf(a)) - used.indexOf(groupOf(b)));
   return `<h1>How it connects</h1><p class="say">${plural(d.parts.length, 'part')}: ${own} of your own in ${plural(d.places.length, 'place')}${others ? `, ${others} run by others` : ''}.</p>
 ${d.flows.length ? `<div class="follow"><span id="follow">Follow what happens</span><div class="seg" role="group" aria-labelledby="follow">${pill('all', 'Everything')}${d.flows.map((f, i) => pill('flow:' + i, f.title)).join('')}</div></div>` : ''}
-<div class="map ${M.panel ? '' : 'panel-in'} ${M.legend ? '' : 'legend-in'}"><div class="stage" tabindex="0" role="group" aria-label="Map of every part"><div class="world" style="width:${M.width}px;height:${M.height}px"><svg class="ground" width="${M.width}" height="${M.height}" aria-hidden="true">${ground}${wires}</svg>${names}${parts}${badges}</div></div>
-<div class="info" aria-live="polite"></div>
+<div class="map ${M.panel ? '' : 'panel-in'} ${M.legend ? '' : 'legend-in'}"><div class="board"><div class="stage" tabindex="0" role="group" aria-label="Map of every part"><div class="world" style="width:${M.width}px;height:${M.height}px"><svg class="ground" width="${M.width}" height="${M.height}" aria-hidden="true">${ground}${wires}</svg>${names}${parts}${badges}</div></div>
 <ul class="kinds" aria-label="Show one kind of part">${used.map(k => `<li><button type="button" data-view="kind:${k}">${pic(GROUP[k][2], 32)}<span>${GROUP[k][0]}</span><small>${d.parts.filter(p => groupOf(p) === k).length}</small></button></li>`).join('')}</ul></div>
+<div class="info" aria-live="polite"></div></div>
 <section><h2>Everything in it</h2><div class="scroll"><table class="t parts"><thead><tr><th>Part</th><th>What it is</th><th>What it does</th><th>Talks to</th><th>Code</th></tr></thead><tbody>${all.map(p => `<tr><th scope="row"><span>${pic(shapeOf(p), 32)}${esc(p.name)}</span></th><td>${esc(p.product)}<small>${GROUP[groupOf(p)][1]}</small></td><td>${esc(p.what)}</td><td>${esc(talks(p))}</td><td>${p.code ? `<code>${esc(p.code)}</code>` : ''}</td></tr>`).join('')}</tbody></table></div></section>`;
 }
 

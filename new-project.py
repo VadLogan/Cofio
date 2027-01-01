@@ -17,7 +17,7 @@ SRC = HOME / "template"
 PROCESS = [".claude/agents/feature-analyst.md", ".claude/agents/feature-developer.md",
            ".claude/agents/feature-code-reviewer.md", ".claude/agents/feature-qa.md",
            ".claude/skills/feature/SKILL.md", ".claude/skills/bug/SKILL.md",
-           ".claude/skills/env/SKILL.md", "docs/orchestration.md",
+           ".claude/skills/env/SKILL.md", ".claude/skills/discover/SKILL.md", "docs/orchestration.md",
            "scripts/docs-site.py", "scripts/docs-site.html", "scripts/docs-map.js",
            "scripts/vendor/marked.min.js",
            "scripts/session-cost.py"]

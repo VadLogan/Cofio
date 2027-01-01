@@ -25,7 +25,7 @@ Problems found by code review or QA go back to the developer and are checked aga
 - [Install](#install): [What you need first](#what-you-need-first) · [Install the framework](#install-the-framework) · [Check that it worked](#check-that-it-worked) · [Install on another computer](#install-on-another-computer) · [See the version and update](#see-the-version-and-update) · [Remove it](#remove-it)
 - [How it works](#how-it-works): [A framework for any app](#a-framework-for-any-app) · [What only you decide](#what-only-you-decide) · [Where everything lives](#where-everything-lives) · [Three places for information](#three-places-for-information)
 - [Files it needs and makes](#files-it-needs-and-makes): [What a project needs before the start](#what-a-project-needs-before-the-start) · [Check if a project is ready](#check-if-a-project-is-ready) · [What setup creates](#what-setup-creates) · [What appears while you work](#what-appears-while-you-work)
-- [Set up a project](#set-up-a-project): [A new project from scratch](#a-new-project-from-scratch) · [A project that already has code](#a-project-that-already-has-code) · [When documents are missing](#when-documents-are-missing) · [One repo or several](#one-repo-or-several) · [Fill in Project facts well](#fill-in-project-facts-well) · [Bring a project up to date](#bring-a-project-up-to-date)
+- [Set up a project](#set-up-a-project): [A new project from scratch](#a-new-project-from-scratch) · [A project that already has code](#a-project-that-already-has-code) · [`/discover`: prepare the documents and features](#discover-prepare-the-documents-and-features) · [When documents are missing](#when-documents-are-missing) · [One repo or several](#one-repo-or-several) · [Fill in Project facts well](#fill-in-project-facts-well) · [Bring a project up to date](#bring-a-project-up-to-date)
 - [Build a feature](#build-a-feature): [`/feature`: pick a feature](#feature-pick-a-feature) · [`/feature new`: write the spec](#feature-new-write-the-spec) · [Write criteria QA can check](#write-criteria-qa-can-check) · [Add a design](#add-a-design) · [`/feature plan`: split the work](#feature-plan-split-the-work) · [`/feature dispatch`: start coding](#feature-dispatch-start-coding) · [`/feature review`: code review, then QA](#feature-review-code-review-then-qa) · [When it doesn't pass](#when-it-doesnt-pass) · [Merge and finish](#merge-and-finish) · [`/feature status`: see the board](#feature-status-see-the-board) · [Spend fewer tokens](#spend-fewer-tokens) · [Big features](#big-features) · [Keep ideas in the backlog](#keep-ideas-in-the-backlog) · [Example: one feature from start to finish](#example-one-feature-from-start-to-finish)
 - [Fix a bug](#fix-a-bug): [Bug or feature?](#bug-or-feature) · [Report a bug](#report-a-bug) · [Fix it](#fix-it) · [After the merge](#after-the-merge) · [See open bugs](#see-open-bugs)
 - [Docs and progress](#docs-and-progress): [A conversation becomes documentation](#a-conversation-becomes-documentation) · [What gets written, and when](#what-gets-written-and-when) · [See where the project stands](#see-where-the-project-stands) · [Load and reload the app](#load-and-reload-the-app)
@@ -42,6 +42,7 @@ You type to Claude in plain words or with a command. Blocks in this guide go in 
 | Command | What it's for | Where it works |
 | --- | --- | --- |
 | `/new-project` | Set up this workflow in an app, new or existing | Any folder |
+| `/discover` | Turn a design, documents and your answers into requirements and a feature list | A project that has the workflow |
 | `/feature` | Plan, build, check and finish a feature | A project that has the workflow |
 | `/bug` | Log a problem and get it fixed | A project that has the workflow |
 | `/env` | Show how to load or reload each part of the app: here, on staging, on production | A project that has the workflow |
@@ -66,6 +67,7 @@ You don't have to remember exact commands. Saying the same thing in your own wor
 | Install the framework | In Terminal: `python3 ~/app-workflow/install.py` | [Install](#install-the-framework) |
 | Start an app from scratch | `/new-project` | [New project](#a-new-project-from-scratch) |
 | Add the workflow to an app I already have | `/new-project ~/my-app` | [Existing project](#a-project-that-already-has-code) |
+| Prepare a project from a design and my notes | `/discover https://claude.ai/artifact/…` | [Discover](#discover-prepare-the-documents-and-features) |
 | Get the newest agents and commands in another app | `/new-project update ~/my-app` | [Update](#bring-a-project-up-to-date) |
 | **Features** |  |  |
 | Start a new feature | `/feature new export reports to CSV` | [Write the spec](#feature-new-write-the-spec) |
@@ -112,7 +114,13 @@ A workflow is a process: which steps, in which order, who does each one, and wha
 
 `/new-project` Once per project, for a new idea or code that already exists.
 
-**Start** (You) → **Look** (Claude) → **Confirm** (You) → **Set up** (Claude) → **Backlog** (Claude)
+**Start** (You) → **Look** (Claude) → **Confirm** (You) → **Set up** (Claude) → **Discover** (You and the analyst)
+
+**[Prepare the features](#discover-prepare-the-documents-and-features)**
+
+`/discover` The first step of a project, of a new part of it, or after a design changed.
+
+**Design and notes** (You) → **Read** (Analyst) → **Answer** (You) → **Check** (Analyst) → **Feature list** (You)
 
 **[Teach the agents](#teach-the-agents)**
 
@@ -332,7 +340,7 @@ my-app/
   bugs/bugs.md           bugs that belong to no feature
   docs/                  requirements, contract, how the process works
   .claude/agents/        the agents, one file per role
-  .claude/skills/        the processes: /feature and /bug, and /env
+  .claude/skills/        the processes: /discover, /feature and /bug, and /env
 
 ~/.claude/
   skills/                /new-project, /improve-agents and /app-workflow
@@ -356,7 +364,7 @@ This is why one developer agent can work in any language: it reads the language 
 
 ## Files it needs and makes
 
-You need three things before the first feature. `/new-project` writes the missing ones with you. Everything else appears as you work.
+You need three things before the first feature. `/new-project` and `/discover` write the missing ones with you. Everything else appears as you work.
 
 ### What a project needs before the start
 
@@ -390,7 +398,7 @@ It ends with `ready` or with the number of required things that are missing.
 | File | What it is | Who changes it later |
 | --- | --- | --- |
 | `.claude/agents/feature-*.md` | The agents, one per role | Only the update |
-| `.claude/skills/feature/`, `bug/`, `env/` | The commands | Only the update |
+| `.claude/skills/discover/`, `feature/`, `bug/`, `env/` | The commands | Only the update |
 | `docs/orchestration.md` | The whole process in detail | Only the update |
 | `scripts/docs-site.*`, `scripts/docs-map.js`, `scripts/vendor/` | Builds the page with your whole project and its map, or lists every feature by state | Only the update |
 | `.claude/workflow-version` | The framework version this project has | Only the update |
@@ -404,7 +412,8 @@ A file that already exists is never overwritten.
 
 | File | Written by | When |
 | --- | --- | --- |
-| `spec.md` | `/feature new`, from your answers | First. Its status changes until `done` |
+| `docs/requirements.md`, `backlog.md` | `/discover`, from your answers | At the start, for a new part, or when a design changed |
+| `spec.md` | `/feature new`, from your answers | First in a feature. Its status changes until `done` |
 | `design.md`, `design/*.png` | `/feature new` | Only if the feature needs a design |
 | `tasks.md` | `/feature plan` | Tasks, where to start reading, later the check results |
 | `bugs.md` | Review, QA and `/bug` | Empty at first, then every bug of the feature |
@@ -414,11 +423,11 @@ A file that already exists is never overwritten.
 | Code, tests, corrected documents | The developer, on a branch | Reach the main branch when you merge |
 | `docs.html`, `.worktrees/`, `.prs/` | Scripts and agents | Temporary, ignored by git |
 
-The first four live together in the feature's folder, `features/012-export-report/`.
+`spec.md`, `design.md`, `tasks.md` and `bugs.md` live together in the feature's folder, `features/012-export-report/`.
 
 ## Set up a project
 
-`/new-project` asks a few questions, creates the files and starts feature 001 with you.
+`/new-project` asks a few questions and creates the files. Then `/discover` prepares the features, and feature 001 starts.
 
 ### A new project from scratch
 
@@ -426,10 +435,10 @@ The first four live together in the feature's folder, `features/012-export-repor
 /new-project
 ```
 
-1. **Answer the interview.** What it is and for whom, what the first version must do, what is out of scope, the folder, and the language or framework. No preference? Claude recommends one and says why.
-2. **Check the summary.** Name, folder, repos, stack, first version. Nothing is created before your yes.
-3. **Claude sets it up.** It creates the folders, agents, commands and backlog, then fills in the Project facts and `docs/requirements.md` from your answers.
-4. **Look at the backlog.** The first version is already split into features, in build order.
+1. **Answer the short interview.** What it is and for whom, your design or notes if you have some, the folder, and the language or framework. No preference? Claude recommends one and says why.
+2. **Check the summary.** Name, folder, repos, stack. Nothing is created before your yes.
+3. **Claude sets it up.** It creates the folders, agents and commands, and fills in the Project facts.
+4. **Answer the questions of [`/discover`](#discover-prepare-the-documents-and-features).** They end with agreed requirements and a feature list in build order.
 5. **Start feature 001.** This is the thinnest version that runs from end to end: a skeleton, one real screen or command, and a test command.
 
 > [!NOTE]
@@ -445,10 +454,26 @@ The first four live together in the feature's folder, `features/012-export-repor
 2. **You confirm the assumptions** in one go and answer only the unknowns. If your documents and code disagree, you see both sides and choose.
 3. **Your documents stay where and as they are.** Claude lists them in Project facts with when to read each. If you have a `CLAUDE.md`, it stays yours: Claude shows what it wants to add and which of your rules conflict, and merges after your yes.
 4. **Say yes or no to as-built specs.** These are short specs of what the app does today, so later bugs have a feature to belong to. You can start with the parts you change most.
-5. **Work as usual** with `/feature` and `/bug`.
+5. **Work as usual** with `/feature` and `/bug`. A bigger new part, or a new design? Start it with [`/discover`](#discover-prepare-the-documents-and-features).
 
 > [!NOTE]
 > **The main branch can have any name.** Setup finds it and writes it into Project facts. Check that line if your team merges into `develop` or similar.
+
+### `/discover`: prepare the documents and features
+
+```text
+/discover https://claude.ai/artifact/…
+```
+
+Give it what you have: a design link, files, notes, or only an idea. It works in a new project, for a new part of an existing one, and again when the design changes.
+
+1. **The analyst reads everything and changes nothing:** every screen and note of the design, your documents, the code, and a [knowledge pack](knowledge/discovery.md) about what starting documents need and what they tend to miss.
+2. **You answer one question at a time.** Each has options and a recommendation. Places where your design and documents disagree come first. Say "you decide" and the recommendation is saved, marked as an assumption.
+3. **Every answer is saved at once** in the requirements, Project facts or the contract. You can stop at any time: the rest waits under "Open questions", and the next `/discover` goes on there.
+4. **The analyst checks your answers** and asks about what they opened up, until nothing blocking is left.
+5. **You approve the feature list.** It goes into `backlog.md` in build order. Each line names its section in the requirements, with the feature's screens, what was decided, and what its spec still has to ask.
+
+It asks only what changes which features exist, their order, the first version, or something several features share. Details of one feature wait for [`/feature new`](#feature-new-write-the-spec). If you have your own requirements document, it keeps its form, and you see each change before it is written.
 
 ### When documents are missing
 
@@ -456,7 +481,7 @@ Claude tells you which ones block the first feature and writes those with you.
 
 | Missing | Blocks? | What happens |
 | --- | --- | --- |
-| Requirements | Yes | Claude writes one page from your answers. Unknown things go under open questions |
+| Requirements | Yes | `/discover` writes them from your answers. Unknown things go under open questions |
 | Test command | Yes | Claude looks for one and runs it. If there are no tests, the first feature adds them, because QA depends on it |
 | Safety rules | Yes | You say what agents must never touch, such as a live database |
 | API or format description | With several repos | Claude writes `docs/contract.md` from the code, you check it |
@@ -509,7 +534,7 @@ Or run the script yourself:
 python3 ~/app-workflow/new-project.py ~/my-app --update
 ```
 
-It brings in the newest agents, `/feature`, `/bug`, `/env`, the process document and the docs page. What you improved in them stays. Your `CLAUDE.md`, specs, bugs and backlog are not touched. It stops if one of the files it would replace has uncommitted changes. Knowledge packs need no update, because all projects read the same copy.
+It brings in the newest agents, `/discover`, `/feature`, `/bug`, `/env`, the process document and the docs page. What you improved in them stays. Your `CLAUDE.md`, specs, bugs and backlog are not touched. It stops if one of the files it would replace has uncommitted changes. Knowledge packs need no update, because all projects read the same copy.
 
 ## Build a feature
 
@@ -885,7 +910,7 @@ An agent is a role in a process, with one job and a clean memory. It isn't tied 
 
 ### Analyst
 
-**Works in:** the spec of a feature.
+**Works in:** the spec of a feature, and the whole product in `/discover`.
 
 **Job:** find everything the developer would have to guess, before any code exists. It checks the flow step by step, the states, limits, privacy, clashes with other features, and whether each criterion can be tested.
 
@@ -988,7 +1013,7 @@ The process is the same in every language. What differs sits in packs: short lis
 
 ### What is supported now
 
-As of 30 December 2026. Open a file to read its lessons:
+As of 1 January 2027. Open a file to read its lessons:
 
 | Pack | Lessons | Checked for | An agent reads it when |
 | --- | --- | --- | --- |
@@ -1000,6 +1025,7 @@ As of 30 December 2026. Open a file to read its lessons:
 | **For every language** |  |  |  |
 | [General](knowledge/general.md) `general.md` | 19 |  | Always |
 | [Analysis](knowledge/analysis.md) `analysis.md` | 11 |  | It is the analyst |
+| [Discovery](knowledge/discovery.md) `discovery.md` | 26 | Store rules, January 2027 | It reads the whole product for `/discover` |
 
 **Every other language works too, without a pack.** Agents then use the official documentation and say in the report which pack is missing. The one full run so far was in Python, which has no pack.
 
@@ -1097,6 +1123,7 @@ In the most specific place where it is still true. Claude suggests one, and you 
 | Where the code runs | `platforms/node.md` | An unhandled rejection ends the process |
 | A language | `languages/typescript.md` | `Number('')` is 0, not an error |
 | Writing specs | `analysis.md` | Say what happens the second time |
+| Starting a project | `discovery.md` | Get a yes for each item of the first version |
 | Everything | `general.md` | Tests leave nothing behind |
 
 ### What makes a good lesson
@@ -1106,7 +1133,7 @@ In the most specific place where it is still true. Claude suggests one, and you 
 ```
 
 - It says what to do and what happens if you don't.
-- It has a source: a bug, a review finding or official documentation.
+- It has a source: a bug, a review finding, something missing when a project started, or official documentation.
 - It holds in more than one project and contains no secrets or customer data.
 - It isn't something every developer knows.
 
@@ -1183,7 +1210,7 @@ python3 ~/app-workflow/new-project.py ~/my-app --update
 
 ### What hasn't been proven yet
 
-As of 28 December 2026:
+As of 1 January 2027:
 
 - **The full route ran once from start to finish,** on a small Python app made for the test: setup, spec, analyst, developer, code review and QA. It cost about $5 at list prices. It hasn't run on a real project yet, so watch the first one closely.
 - Code review and QA both passed the first time in that run. Sending problems back and checking again hasn't been seen in a full run.
@@ -1191,6 +1218,7 @@ As of 28 December 2026:
 - Medium effort is based on Anthropic's published tests. On one past bug, medium and high cost the same and both fixed it.
 - `/improve-agents` hasn't been run on a real article or topic yet.
 - A workflow made for one task, and a step with an agent of your own, follow from how the files work. Nobody has tried them on a real task yet.
+- `/discover` is new in 1.6.0. On a real project with a finished design, the analyst found every conflict that was known before and two that weren't, and changed nothing. Asking an owner the questions and saving the answers hasn't been seen in a full run.
 - `/env`, the environment guide and the automatic rebuild are new in 1.2.0. The rebuild script was tried on a small Mac app made for the test, not yet on iOS, Android or a real project.
 - In a small test, the reviewer found a known type of problem in 3 of 3 runs with packs and 0 of 2 without. That is a good sign, not proof.
 - The installer was tested with an empty home folder on a Mac, not on Windows or Linux.
@@ -1205,4 +1233,5 @@ As of 28 December 2026:
 | `knowledge/` | starter packs. Yours grow in `~/.claude/agent-knowledge/` |
 | `example-project-facts.md` | well-filled Project facts |
 | `tests/test_status.py` | checks the list `/feature status` starts with |
+| `tests/test_registered.py` | checks that every command, agent and pack reaches the projects |
 | `tests/test_docs_page.py` | checks what the docs page shows, and the layout of the map |

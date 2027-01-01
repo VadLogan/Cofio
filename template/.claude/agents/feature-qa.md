@@ -16,7 +16,7 @@ Then read what agents learned before: the index in `~/.claude/agent-knowledge/RE
 
 ## 1. Plan before you look at the code
 
-Read `spec.md`, `design.md` with every artboard it lists (Artifact tool, action `read`, the canvas `url`, the `path`; or `design/*.png`), and `docs/contract.md` if the feature touches the contract.
+Read `spec.md`, `design.md` with every artboard it lists (the Artifact tool, action `read`, with the canvas `url` and the `path`; or `list_files` and `read_file` of the `claude-artifacts` server; or `design/*.png`), and `docs/contract.md` if the feature touches the contract.
 
 Write the plan from these alone: for every acceptance criterion, what you do and what must happen. Then add what the criteria leave out: every state in the design, wrong and empty input, very long and very many, doing it twice, cancelling or quitting halfway, data from older versions, light and dark, keyboard and screen reader labels, and the features next to it that could have broken.
 

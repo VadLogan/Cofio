@@ -30,7 +30,7 @@ features/
   <id>-<slug>/              parent of a complex feature (see "Complex features")
     spec.md                 shared why, the split, order between sub-features
     <id>-<slug>/            sub-feature: same files as any feature
-.claude/skills/             /feature, /bug, /env
+.claude/skills/             /discover, /feature, /bug, /env
 .claude/agents/             feature-analyst, feature-developer, feature-code-reviewer, feature-qa
 CLAUDE.md                   rules, and "Project facts": everything product-specific the skills and agents need
 ```
@@ -53,14 +53,14 @@ The framework doesn't replace the project's documentation. It reads it, in the f
 | Architecture, API description, code style, decisions | if you have them | Listed under "Documents" in Project facts with when to read each. Agents follow them and correct what a change makes untrue |
 | As-built specs | optional, for existing code | What the app does today, so its bugs have a home |
 
-A new project starts with the first three; `/new-project` writes them from the interview.
+A new project starts with the first three; `/new-project` creates the folders and `/discover` fills them (see "Discovery").
 
 ### Produced at setup
 
 | File | Holds | Changed by |
 | --- | --- | --- |
 | `.claude/agents/feature-*.md` | the four agents | `--update`, or you: an update keeps your improvements, `/app-workflow share` sends them to all projects |
-| `.claude/skills/feature/`, `.claude/skills/bug/`, `.claude/skills/env/` | the commands | the same |
+| `.claude/skills/discover/`, `feature/`, `bug/`, `env/` | the commands | the same |
 | `docs/orchestration.md` | this document | the same |
 | `scripts/docs-site.py`, `.html`, `scripts/docs-map.js`, `scripts/vendor/marked.min.js` | builds the docs page with the map of the system; `--status` prints every feature by state | `--update` only |
 | `.claude/workflow-version` | the framework version this project has | `--update` only |
@@ -75,6 +75,7 @@ Setup never overwrites a file that exists.
 
 | File | Written by | When |
 | --- | --- | --- |
+| Requirements with a numbered section per feature, `backlog.md` in build order | `/discover`, with your answers | at the start, for a new part, or when a design changed |
 | `features/<id>-<slug>/spec.md` | `/feature new`, with your answers | first; the status in it changes until `done` |
 | `features/<id>-<slug>/design.md`, `design/*.png` | `/feature new` | only if the feature needs a design |
 | `features/<id>-<slug>/tasks.md` | `/feature plan`, then `dispatch` and `review` | tasks, where to start reading, check results |
@@ -86,6 +87,23 @@ Setup never overwrites a file that exists.
 | `docs.html`, `.worktrees/`, `.prs/` | scripts and agents | temporary, ignored by git |
 
 Outside the project, shared by all of them: `~/.claude/skills/` (`/new-project`, `/improve-agents`, `/app-workflow`) and `~/.claude/agent-knowledge/`.
+
+## Discovery
+
+`/discover [design link, files, notes]` is the first step: of a project, of a new part of it, or after a design changed.
+
+```
+design + documents + code ──► analyst ──► questions ⇄ owner ──► requirements, Project facts ──► feature list ──► /feature new
+                                 ▲                                         │
+                                 └──────────── checks the answers ─────────┘
+```
+
+1. The **analyst** reads everything with the knowledge pack `discovery.md` and reports contradictions, ranked questions, assumptions and a proposed feature list. It changes nothing.
+2. The session asks the owner **one decision at a time** and saves each answer at once in the document it belongs to. Stopping loses nothing: the rest stays under "Open questions", and the next `/discover` goes on there.
+3. The analyst checks what the answers opened up, until no blocking question is left.
+4. The owner approves the **feature list**. Each line in `backlog.md` names its section in the requirements (`requirements 4.2`), which holds the feature's screens, decisions and the questions for its spec.
+
+It asks only what changes which features exist, their order, the first version, or something several features share. Details of one feature wait for `/feature new`.
 
 ## Backlog
 
@@ -117,7 +135,7 @@ Branch: feature/012-export-report
 Used when a feature changes UI. What counts is in Project facts.
 
 - `design.md`: link to the source (Figma frame or claude.ai artifact), one line per screen and state (default, empty, error, loading), behaviour the picture cannot show (hover, shortcuts, Esc), and what the design shows but this feature does not build.
-- claude.ai design canvas (preferred): no export. `design.md` lists each artboard's source path (`project/<Artboard>.dc.html`) and agents read it with the Artifact tool. This works for agents dispatched from the desktop app on the owner's account.
+- claude.ai design canvas (preferred): no export. `design.md` lists each artboard's source path (`project/<Artboard>.dc.html`) and agents read it with the Artifact tool, or `read_file` of the `claude-artifacts` server. This works for agents dispatched from the desktop app on the owner's account.
 - `design/*.png`: exported key screens, only for sources a sub-agent can't open (Figma and others). The link stays the source of truth.
 - A feature that needs a design stays `draft` until its artboards are listed or its images are in.
 - Text output (a command, a skill) goes in `design.md` as a text example.
@@ -237,7 +255,7 @@ Whoever wrote a spec or the code can't see what they took for granted, so three 
 
 | Agent | Reads | Checks | Result |
 | --- | --- | --- | --- |
-| `feature-analyst` | spec, design, contract, requirements, related specs, current code | what an implementer would have to guess: flow, states, contradictions, limits, criteria nobody can check; proposes improvements | questions with options and a recommendation, for the owner |
+| `feature-analyst` | spec, design, contract, requirements, related specs, current code; in `/discover` the whole product | what an implementer would have to guess: flow, states, contradictions, limits, criteria nobody can check; proposes improvements | questions with options and a recommendation, for the owner |
 | `feature-code-reviewer` | spec, design, the diff and the code around it | architecture, structure, correctness, security and vulnerabilities, current language and frameworks, algorithms, view quality, tests | `PASS`, or findings for the implementation session |
 | `feature-qa` | spec and design first, code only to drive the app; never the implementer's report or the code review | every acceptance criterion and design state, in its own worktree, with its own tests | `PASS`, or bugs with steps for the implementation session |
 

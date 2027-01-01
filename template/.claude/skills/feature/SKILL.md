@@ -63,7 +63,7 @@ Goal: the user picks a feature and work on it starts, with its context loaded.
 Goal: a `features/<id>-<slug>/spec.md` good enough that an agent with no conversation history can build it.
 
 1. **ID**: next number after the highest folder in `features/` (3 digits). Slug: 2–4 lowercase words. Check the existing specs first: if the idea changes an existing feature's behaviour in a small way, it may be an `improvement` bug for that feature (`bug` skill) rather than a new feature.
-2. If it comes from `backlog.md`, read that line for context.
+2. If it comes from `backlog.md`, read that line and the section of the requirements it names. `/discover` left the feature's screens, decisions and the questions "For its spec" there: use them, and ask those questions in step 3.
    **Too big for one feature?** If it has parts that can be specced, built and reviewed on their own (each its own PRs), propose a split: a parent plus sub-features. With the user's yes, write the parent `spec.md` (`Kind: parent`, shared Why/What, `## Sub-features` table), then run steps 3–10 for each sub-feature in `features/<pid>-<slug>/<id>-<slug>/`, adding `Parent: <pid>-<slug>` and a one-line Why pointing at the parent. A new part of an existing parent goes into that parent's folder and table.
 3. Talk it through with the user. Ask one question at a time, only what you can't infer: the why, what done looks like, what's out of scope. Get enough for a first draft; the analyst in step 9 finds the details. Check the requirements ("Documents" in Project facts) and the "Won't do" list in `backlog.md` — if the idea is on that list, say so before going on.
 4. Ask: **does it need a design?** "Design" in Project facts says what does.
@@ -100,7 +100,7 @@ hover, keyboard shortcuts, Esc, animations
 ## Shown but not in this feature
 ```
 
-   - **claude.ai design canvas** (preferred): no export. List each artboard's source path; agents read it with the Artifact tool (`action: "read"`, the canvas `url`, `path: "project/<Artboard>.dc.html"`), which gives exact copy, colours and spacing. This works for agents started from the desktop app on the owner's account, which is how `dispatch` starts them. Anyone else needs the canvas shared from its Share menu.
+   - **claude.ai design canvas** (preferred): no export. List each artboard's source path; agents read it with the Artifact tool (`action: "read"`, the canvas `url`, `path: "project/<Artboard>.dc.html"`) or with `read_file` of the `claude-artifacts` server, which gives exact copy, colours and spacing. This works for agents started from the desktop app on the owner's account, which is how `dispatch` starts them. Anyone else needs the canvas shared from its Share menu.
    - **Figma or other sources**: sub-agents may not be able to open them, so export the key screens as PNGs into `design/` and list those. The feature stays `draft` until the images exist; tell the user which screens to export.
 7. If it came from the backlog, tick that line: `- [x] BL-NN ... → features/<id>-<slug>/`.
 8. Create an empty `bugs.md` with the table header from the `bug` skill.
@@ -158,7 +158,8 @@ How to work: read <root>/.claude/agents/feature-developer.md first and follow it
 Project facts: <root>/CLAUDE.md
 Spec: <absolute path>/features/<id>-<slug>/spec.md
 Design: <absolute path>/features/<id>-<slug>/design.md — read the artboards it lists with the
-Artifact tool (action "read", url, path), or the design/*.png files   (if any)
+Artifact tool (action "read", url, path) or read_file of the claude-artifacts server, or the
+design/*.png files   (if any)
 Your tasks, in this order, one commit or more for each: <only this repo's open lines from tasks.md>
 Start reading here: <their lists from tasks.md>
 Already on the branch: <one line per finished task with its commit, or "nothing">

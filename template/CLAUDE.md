@@ -5,6 +5,7 @@ Control plane for the product described in "Project facts". This folder holds re
 ## Rules
 
 - Specs, designs, tasks, bugs, backlog and docs stay on `main` (the main branch named in "Project facts"); only code gets branches. Child repos are gitignored here: commit their changes in their own repo, never in the root.
+- Start of the project, a new part of it, or a changed design: use `/discover`. It reads the design and documents, questions the owner and prepares the requirements and the feature list.
 - Features: use `/feature` (list, new, plan, dispatch, status, review). Specs go in `features/<id>-<slug>/`. A complex feature is a parent folder holding its sub-features: `features/<pid>-<slug>/<id>-<slug>/` (see "Complex features" in `docs/orchestration.md`).
 - Code is written by `feature-developer` (`.claude/agents/`), which learns the language from the repo it works in. Three other agents check every feature: `feature-analyst` before a spec is `ready`, then `feature-code-reviewer` and `feature-qa` on the finished branch. Findings go back to the implementation session, and the PR opens only after both pass on the same commit. Steps: the `feature` skill.
 - Every feature has `spec.md` and `bugs.md`.

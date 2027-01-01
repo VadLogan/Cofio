@@ -1,6 +1,6 @@
 ---
 name: new-project
-description: Set up the owner's feature and bug workflow (/feature, /bug, analyst, code review and QA agents, specs, backlog, docs site) in a new or existing project, or update it there to the newest version. Use when the user starts an app or project from scratch, says "/new-project", "new project", "set up orchestration here", "use my project workflow in this app", or wants to update that workflow in a project that has it.
+description: Set up the owner's feature and bug workflow (/discover, /feature, /bug, analyst, code review and QA agents, specs, backlog, docs site) in a new or existing project, or update it there to the newest version. Use when the user starts an app or project from scratch, says "/new-project", "new project", "set up orchestration here", "use my project workflow in this app", or wants to update that workflow in a project that has it.
 ---
 
 # /new-project
@@ -29,13 +29,15 @@ Where documents and code disagree, show both and ask which is right. The user's 
 
 Ask one question at a time, and skip what the user already said or what an existing codebase answers:
 
-1. What is it, for whom, and what must the first version do? What is out of scope?
+1. What is it and for whom, in a sentence or two? Is there a design, a document or notes? Keep the links and files for step 4.
 2. Where: the folder (suggest `~/<slug>`).
 3. The stack. If they have no preference, recommend one with a reason.
 
+The first version, the limits and the features wait for step 4, which asks about them after the design and documents were read.
+
 Decide the rest yourself and say it in one line each: **one repo** (`app:.`) unless parts are released separately or depend on each other through an API or format; then one child repo per part.
 
-Show a short summary (name, folder, repos, stack, first version) and get a yes before creating anything.
+Show a short summary (name, folder, repos, stack) and get a yes before creating anything.
 
 ## 2. Set up
 
@@ -48,12 +50,9 @@ It creates the folders, skills, agents, `CLAUDE.md`, backlog and bug list, runs 
 ## 3. Fill in
 
 - **`CLAUDE.md`, Project facts:** replace every `TODO`. `<source>/example-project-facts.md` shows the level of detail. Write only commands that exist, and run each test command once. Under "Documents" list every document an agent may need, and delete the example row. `Group` is its shelf on the docs page: Product, Technical, Running it or How we work. Correct the main branch and the code host if the script guessed wrong. For a project without code, write `After 001: <planned command>` under tests and QA. With several repos, also write the contract in `docs/contract.md`.
-- **Requirements:** if the project has none, write `docs/requirements.md`: why, who, the first version (for an existing app: what it does today and what comes next), out of scope, open questions. One page.
-- **`backlog.md`:** the first version split into features under MVP, in build order, later ideas under Later, and what the user ruled out under "Won't do".
+- **Requirements:** if the project has none, write `docs/requirements.md` in the form `.claude/skills/discover/SKILL.md` gives, with what you know so far. For an existing app, also what it does today. Step 4 completes it and fills `backlog.md`.
 - **`docs/environment.md`:** if the project already has something to launch, write it and the rebuild scripts as "Environment guide" in its `docs/orchestration.md` says, and list it under "Documents". Otherwise skip it: agents write it when the first work is ready. `/env` shows it.
 - **`docs/connections.md`:** if there is code, write which apps, services and databases it has and what talks to what, as "Map of the system" in `docs/orchestration.md` says. Otherwise skip it: it is written when the first feature is done.
-
-If `~/.claude/agent-knowledge/` has no pack for the project's language or platform, offer to build one with `/improve-agents <name>`.
 
 Check: `new-project.py <folder> --check` ends with `ready`, and `python3 scripts/docs-site.py` runs in the new folder. Then commit in the root: `process: feature and bug workflow`.
 
@@ -61,13 +60,17 @@ Worktrees need a first commit in each repo. In an empty child repo, commit a `RE
 
 **Existing code:** offer as-built specs (`Kind: as-built`, `Status: done`) for what is there, so bugs have a home. Don't write them unasked.
 
-## 4. Start feature 001
+## 4. Discover
+
+Follow the new project's `.claude/skills/discover/SKILL.md` with everything the user gave. It questions them, completes the requirements and Project facts, offers the missing knowledge packs, and ends with an approved feature list in `backlog.md`. In a project that already has code and only needs the workflow, offer it instead: they may prefer to go on with one feature.
+
+## 5. Start feature 001
 
 For a project from scratch, 001 is the thinnest version that runs end to end: project skeleton, one real screen or command, a test command, and a way for QA to see the result. Its acceptance criteria include replacing every `After 001` in Project facts with the real command.
 
 Follow the new project's `.claude/skills/feature/SKILL.md` (`new`) for it, starting from the interview. The analyst, dispatch, code review and QA steps then run as that skill says. The user decides three things: the answers to the analyst, that the spec is ready, and merging.
 
-If this session was started in another folder, tell the user to open a session in the new one before `dispatch`: the `/feature` skill and the agents load from there.
+If this session was started in another folder, the new project's commands and agents aren't loaded in it. Steps 4 and 5 work by following the files; tell the user to open a session in the new folder before `dispatch`.
 
 ## Update a project
 

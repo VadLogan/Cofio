@@ -10,6 +10,7 @@ Read this first, then only the packs whose signal you see in the project. Severa
 | --- | --- | --- |
 | `general.md` | always | |
 | `analysis.md` | you are the analyst | |
+| `discovery.md` | you read the whole product for `/discover` | store rules, January 2027 |
 | `languages/swift.md` | `.swift` files change | Swift 6 |
 | `languages/typescript.md` | `.ts` or `.tsx` files change | |
 | `platforms/macos.md` | the product is a macOS app (`platform: macOS`, `.macOS(` in `Package.swift`) | macOS 15–27 |
@@ -24,7 +25,7 @@ Put it in the most specific place where it is still true:
 2. `frameworks/<name>.md`: a library or framework (React, NestJS, SwiftUI).
 3. `platforms/<name>.md`: where the code runs (Node.js, browser, macOS, iOS, Docker).
 4. `languages/<name>.md`: the language itself, wherever it runs.
-5. `analysis.md`: what specs miss. `general.md`: true everywhere.
+5. `analysis.md`: what specs miss. `discovery.md`: what a project's starting documents miss. `general.md`: true everywhere.
 
 Example: "`Number('')` is 0" is TypeScript, "an unhandled rejection ends the process" is Node.js, "validate the request body with a pipe" is NestJS.
 
@@ -44,7 +45,7 @@ Checked for: <versions>, <date>
 - <format, lint, type check, test, audit>
 ```
 
-- The source is a bug, a review or QA finding, or a link to official documentation. No source, no lesson.
+- The source is a bug, a review or QA finding, something missing when a project started (`setup`), or a link to official documentation. No source, no lesson.
 - It holds in another project too. No secrets, no customer data.
 - Name the version when it matters: `(Node.js 22+)`.
 - At most 40 lessons per pack. When it's full, merge, remove the weakest, or split off a framework.

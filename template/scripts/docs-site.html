@@ -213,7 +213,7 @@ function titleParts(text) {
   const t = plain(text), cut = sentenceEnd(t, true), lead = t.slice(0, cut + 1), rest = t.slice(cut + 1).trim();
   return cut > 1 && lead.length < 240 && rest ? [lead.trim().replace(/[:;.]$/, ''), cap1(rest)] : [t.replace(/\.$/, ''), ''];
 }
-function bugParts(b) { const [text, ...cause] = b.text.split(/\s*\bCause:\s*/); return [...titleParts(text), cause.join(' ')]; }
+function bugParts(b) { const [text, ...cause] = b.text.split(/\s*\bCause:\s*/), [say, ...goal] = text.split(/\s*\bGoal:\s*/); return [...titleParts(say), cause.join(' '), goal.join(' ')]; }
 function firstSentence(md) {
   const p = md.replace(/```[^]*?```/g, '').split(/\n\s*\n/).map(x => x.trim()).find(x => x && !/^(#|\||!\[|<)/.test(x)) || '';
   const t = bare(p.replace(/^([-*]|\d+[.)])\s+/, '').split(/\n(?=[-*]|\d+[.)])/)[0].replace(/\s+/g, ' ')), cut = sentenceEnd(t);
@@ -271,7 +271,7 @@ const mark = (s, say = '') => `<svg class="icon" viewBox="0 0 16 16" ${say ? `ro
 const cmd = (t, cls = '') => t ? `<button type="button" class="cmd ${cls}" data-copy="${esc(t)}"><span>${esc(t)}</span><i aria-live="polite">Copy</i></button>` : '';
 const bars = f => `<div class="bars" role="img" aria-label="Step ${Math.min(f.step, 5) + 1} of 6: ${STEPS[Math.min(f.step, 5)]}">${STEPS.map((_, i) => `<i class="${i < f.step ? 'past' : i > f.step ? '' : f.group === 'turn' ? 'you' : f.group === 'built' ? 'on' : ''}" style="--p:${f.part}%"></i>`).join('')}</div>`;
 const summaries = new Map(), what = f => {
-  if (!summaries.has(f)) { const s = sections(D.docs[f.path].text), get = r => s.find(x => r.test(x.key))?.body || ''; summaries.set(f, firstSentence(get(/^what/)) || firstSentence(get(/^why/))); }
+  if (!summaries.has(f)) { const s = sections(D.docs[f.path].text), get = r => s.find(x => r.test(x.key))?.body || ''; summaries.set(f, firstSentence(get(/^goal$/)) || firstSentence(get(/^what/)) || firstSentence(get(/^why/))); }
   return summaries.get(f);
 };
 const nowCell = f => `<div class="now"><span class="${f.group === 'turn' ? 'hot' : ''}">${esc(f.now)}</span><small>${esc(f.note)}</small></div>`;
@@ -333,9 +333,10 @@ function features(params) {
 /* ---------- one feature: overview, technical, checks, bugs ---------- */
 const TABS = { overview: ['Overview', 'What it does'], technical: ['Technical', 'How it is built'], checks: ['Checks', 'What was tested'], bugs: ['Bugs', ''] };
 const TITLES = { what: 'What you get', 'out-of-scope': 'Not included', 'technical-design': 'How it is built' };
-const tabOf = key => /^(|why|what|out-of-scope|open-questions|sub-features|goal|summary|background)$|^what-|^why-/.test(key) ? 'overview' : /acceptance|criteria/.test(key) ? 'checks' : 'technical';
+const tabOf = key => /^(|why|what|out-of-scope|open-questions|sub-features|goal|connects-to|summary|background)$|^what-|^why-/.test(key) ? 'overview' : /acceptance|criteria/.test(key) ? 'checks' : 'technical';
 const strip = text => text.replace(/^# .+\n/m, '').replace(/^See the parent, \[[^\]]*\]\([^)]*\)\. +(?=\S)/m, '').replace(/^(Kind|Parent|Status|Repos|Branch|Backlog|Source):.*(\n|$)/gm, '');
 const part = (s, title = TITLES[s.key] || s.title) => s.body.trim() ? `<section id="s-${s.key}">${title ? `<h2>${inline(title)}</h2>` : ''}${md(s.body)}</section>` : '';
+const guideOf = f => sections(D.docs[f.folder + '/tasks.md']?.text || '').find(x => x.key === 'how-to-test' && x.body.trim()); // the steps for the owner
 function panel(f) {
   if (f.group === 'old') { const by = featureById[f.replacedBy]; return `<div class="slim">${mark('none')}<div><b>Replaced</b><br><span class="soft">${by ? `<a href="${href(by)}">${esc(by.title)}</a> took its place. ` : ''}Kept for history.</span></div></div>`; }
   if (f.group === 'done') return `<div class="slim">${mark('done')}<div><b>Done</b><br><span class="soft">${f.asBuilt ? 'It was there before this workflow. The text describes what it does today.' : f.merged.length ? `Merged on ${day(last(f.merged))} in ${prs(f.merged)}` : `Last changed on ${day(f.updated)}`}</span></div></div>`;
@@ -343,7 +344,7 @@ function panel(f) {
   const notes = [f.step ? f.created ? day(f.created) : 'Written' : f.group === 'turn' ? 'Your turn' : 'Draft', own.length ? count(own.length, 'part') : f.tasks ? count(f.tasks, 'task') : f.step === 1 ? 'Next' : f.step > 1 ? 'Not written down' : 'Not yet',
     f.step < 2 || f.group === 'planned' ? 'Not yet' : own.length ? f.note.replace(' parts are', '') : f.tasks ? `${f.tasksDone} of ${f.tasks} done` : 'Under way',
     f.step < 3 ? 'Not yet' : f.step === 3 ? 'Now' : runs('review'), f.step < 4 ? 'Not yet' : f.step === 4 ? 'Now' : runs('qa'), f.step < 5 ? 'Not yet' : f.group === 'turn' ? 'Your turn' : 'Waits'];
-  const left = f.owner.length && f.group === 'turn' ? ` <a href="${tabHref(f, 'checks')}">See ${f.owner.length > 1 ? 'them' : 'it'}</a>` : '';
+  const left = f.group === 'turn' && (guideOf(f) || f.owner.length) ? ` <a href="${tabHref(f, 'checks')}">${guideOf(f) ? 'How to test it' : f.owner.length > 1 ? 'See them' : 'See it'}</a>` : '';
   return `<section class="panel ${f.group}" aria-label="Where it stands"><div><div><h2>${f.group === 'turn' ? 'Your turn: ' + esc(f.now[0].toLowerCase() + f.now.slice(1)) : esc(f.now)}</h2><p>${f.note ? esc(f.note) + '.' : ''}${left}${f.group === 'built' ? ' Nothing to do for you.' : ''}</p></div>${cmd(f.cmd)}</div><ol>${STEPS.map((s, i) => `<li class="${i < f.step ? 'past' : i === f.step ? 'at' : ''}" ${i === f.step ? 'aria-current="step"' : ''}>${s}<small>${notes[i]}</small></li>`).join('')}</ol></section>`;
 }
 const toc = (links, foot = '') => links.length > 1 || foot ? `<nav class="toc n" aria-label="On this page">${links.length > 1 ? `<b>On this page</b>${links.map(([id, t]) => `<a href="#" data-to="${id}">${t}</a>`).join('')}` : ''}${foot}</nav>` : '';
@@ -372,7 +373,7 @@ const TAB = {
     return withToc(s.filter(x => tabOf(x.key) === 'technical').map(x => part(x)).join('')
       + (branch ? `<section id="s-branches"><h2>Branches and pull requests</h2>${branch}</section>` : '')
       + (t.rows.length || t.left.trim() ? `<section id="s-tasks"><h2>Tasks</h2>${t.rows.length ? table(['Task', 'App', 'Commit'], t.rows.map(r => [inline(r.text), esc(r.app), r.commit ? `<code>${r.commit}</code>` : f.group === 'done' ? '' : 'Not done yet'])) + '<div style="height:14px"></div>' : ''}${md(t.left)}</section>` : '')
-      + t.more.filter(x => !/^(checks|for-the-owner)/.test(x.key)).map(x => part(x)).join('')
+      + t.more.filter(x => !/^(checks|for-the-owner|how-to-test)/.test(x.key)).map(x => part(x)).join('')
       + (file('design') ? `<section id="s-design"><h2>Design</h2>${md(strip(file('design').text).replace(/^## /gm, '### '))}</section>` : '')
       + (others.length ? `<section id="s-files"><h2>Other files</h2><ul>${others.map(p => `<li><a href="#${encodeURI(p)}">${esc(D.docs[p].title)}</a></li>`).join('')}</ul></section>` : '')) || '';
   },
@@ -389,7 +390,8 @@ const TAB = {
     const list = blocks.map(b => { const r = f.criteria[b.n]; return b.n ? `<li class="crit">${mark({ passed: 'done', failed: 'open', owner: 'owner' }[r] || 'none', r === 'passed' ? 'Passed' : '')}<div>${md(b.text)}</div>${SAY[r] ? `<small>${SAY[r]}</small>` : ''}</li>` : `<li class="prose" style="padding:20px 0 4px;font-weight:600">${md(b.text)}</li>`; }).join('');
     const result = c => c ? `${cap(c[0])}${c[0] === 'skipped' ? '' : `, round ${c[2]}`}` : f.group === 'done' ? 'Not written down' : 'Not yet', record = sections(D.docs[f.folder + '/tasks.md']?.text || '').find(x => x.key === 'checks')?.body.trim();
     const sent = D.bugs.filter(b => b.feature === f.id && /^(review|qa)\b/i.test(b.how));
-    return `<div class="side half"><div>${f.owner.length ? `<section class="block"><h2>Only you can try ${f.owner.length > 1 ? 'these' : 'this'}</h2><ul class="l">${f.owner.map(o => { const [a, b] = titleParts(o); return `<li class="ask"><b>${inline(a)}</b>${b ? `<span>${inline(b)}</span>` : ''}</li>`; }).join('')}</ul></section>` : ''}
+    const guide = guideOf(f);
+    return `<div class="side half"><div>${guide ? `<section class="block prose" id="s-how-to-test"><h2>How to test it</h2>${md(guide.body.replace(/(?<!\*)\bOnly you:/g, '**Only you:**'))}</section>` : f.owner.length ? `<section class="block"><h2>Only you can try ${f.owner.length > 1 ? 'these' : 'this'}</h2><ul class="l">${f.owner.map(o => { const [a, b] = titleParts(o); return `<li class="ask"><b>${inline(a)}</b>${b ? `<span>${inline(b)}</span>` : ''}</li>`; }).join('')}</ul></section>` : ''}
       <section id="s-${spec?.key || 'criteria'}">${hd('What it must do', n && known ? `<small>${ok} of ${n} passed</small>` : '')}${list ? `<ul class="l">${list}</ul>` : '<p class="soft">No acceptance criteria are written down.</p>'}</section></div>
       <section><h2>How it was checked</h2>${Object.keys(f.checks).length ? `<p>Agents that did not write the code check it: one reads it, one uses it.</p>${table(['App', 'Code review', 'Test'], Object.entries(f.checks).map(([r, c]) => [esc(r), result(c.review), result(c.qa)]), 'fit')}` : `<p class="soft">${f.group === 'done' ? 'No results were written down for this feature.' : 'Not checked yet.'}</p>`}
       ${n && !known && Object.keys(f.checks).length ? '<p class="soft">The result of each point was not written down.</p>' : ''}
@@ -423,10 +425,10 @@ function bugs(id) {
       return all.length ? `<section><h2>${name} <small>${all.length}</small></h2>${some.map(x => `<a class="pick" href="#bug/${x.id}" ${x === b ? 'aria-current="true"' : ''}>${mark(g)}<span>${inline(bugParts(x)[0])}<small>${esc(featureById[x.feature]?.title || 'No feature')}</small></span></a>`).join('')}${some.length < all.length ? `<p class="small" style="padding:0 12px">These are the newest. Search finds the other ${all.length - some.length}.</p>` : ''}</section>` : ''; }).join('');
     $('#bugs>div').innerHTML = groups || nothing(D.bugs.length ? 'No bug has that word. Is it new? Tell Claude with /bug and what you saw.' : 'No bugs yet. When something looks wrong, tell Claude with /bug and what you saw.');
     const art = $('#bugs>article'); art.hidden = !b; if (!b) return;
-    const [title, rest, cause] = bugParts(b), f = featureById[b.feature], has = x => x && x !== '—', fixing = /fix\/B-/.test(b.fix), dir = Object.keys(D.attachments).find(k => k.startsWith(`bugs/${b.id}-`));
+    const [title, rest, cause, goal] = bugParts(b), f = featureById[b.feature], has = x => x && x !== '—', fixing = /fix\/B-/.test(b.fix), dir = Object.keys(D.attachments).find(k => k.startsWith(`bugs/${b.id}-`));
     art.className = `bug ${b.group === 'turn' ? 'turn1' : ''}`;
     art.innerHTML = `<header><h2>${inline(title)}</h2><div>${{ turn: 'Your turn: check the fix, then close it', open: fixing ? 'Being fixed, nothing to do for you' : 'Open, nobody is working on it', done: esc(cap(b.status)) }[b.group]}</div>${b.group === 'turn' ? cmd(`${b.id} works, close it`) : b.group === 'open' && !fixing ? cmd(`Fix ${b.id}`) : ''}</header>
-      <div>${rest ? `<h3>What happens</h3><p class="big">${inline(rest)}</p>` : ''}<p class="soft">Found on ${foundSay(b)}. ${f ? `It belongs to <a href="${href(f)}">${esc(f.title)}</a>.` : 'It belongs to no feature.'}</p>
+      <div>${rest ? `<h3>What happens</h3><p class="big">${inline(rest)}</p>` : ''}${goal ? `<h3>What should happen</h3><p class="big">${inline(cap(goal))}</p>` : ''}<p class="soft">Found on ${foundSay(b)}. ${f ? `It belongs to <a href="${href(f)}">${esc(f.title)}</a>.` : 'It belongs to no feature.'}</p>
       ${dir ? `<div class="shots">${D.attachments[dir].map(n => { const u = encodeURI(dir + '/' + n), say = `<figcaption>${esc(n)}</figcaption>`; return /\.(png|jpe?g|gif|webp)$/i.test(n) ? `<figure><a href="${u}"><img src="${u}" alt="${esc(n)}" loading="lazy"></a>${say}</figure>` : /\.(mov|mp4|webm)$/i.test(n) ? `<figure><video src="${u}" controls></video>${say}</figure>` : `<a href="${u}">${esc(n)}</a>`; }).join('')}</div>` : ''}
       <h3 class="tech">Technical</h3><dl>${cause ? `<dt>Cause</dt><dd>${inline(cap(cause))}</dd>` : ''}<dt>Fix</dt><dd>${has(b.fix) ? inline(b.fix) : 'None yet'}${b.merged.length ? `, merged in ${prs(b.merged)}` : ''}</dd><dt>Test</dt><dd>${has(b.test) ? inline(b.test) : b.group === 'done' ? 'None' : 'None yet. A fix starts with a test that fails because of this bug.'}</dd><dt>Kind</dt><dd>${esc(cap(b.kind))}</dd><dt>Number</dt><dd>${b.id}</dd></dl></div>`;
     finish(art, b.doc, b.id);

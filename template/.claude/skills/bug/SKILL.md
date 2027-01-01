@@ -29,7 +29,7 @@ If any fails, say which and offer `/feature new` instead. When unsure, look at t
 
 ## Report
 
-1. Get the bug: what happens, what should happen, how to reproduce. Ask only for what's missing.
+1. Get the bug: what happens, what should work instead (its goal), how to reproduce. Ask only for what's missing. If the feature's spec already says what should happen, take it from there.
 2. **Use the best report there is**: "Bugs" in Project facts names it. If it isn't available, take a written description.
 3. Look at the code in `<repo path>` to confirm it's real and small, and to find where it lives.
 4. **Which feature?** Read the `## What` sections of `features/*/spec.md` and `features/*/*/spec.md` (sub-features of a complex feature; parents have no `bugs.md`, so file under the sub-feature); they list each feature's files. Match the files the bug touches and suggest a feature; let the user confirm. If none fits, it goes to the inbox (`bugs/bugs.md` in the root). Don't force a match — the inbox exists for bugs that aren't related to any feature.
@@ -39,10 +39,10 @@ If any fails, say which and offer `/feature new` instead. When unsure, look at t
 ```markdown
 | ID | Kind | Bug | Found | Status | Fix | Test |
 |----|------|-----|-------|--------|-----|------|
-| B-011 | bug | Export button stays disabled after an error. Cancel an export, and the button can't be used until you restart. | 2026-12-07 · usage | open | | |
+| B-011 | bug | Export button stays disabled after an error. Cancel an export, and the button can't be used until you restart. Goal: after a cancel the button works again at once. | 2026-12-07 · usage | open | | |
 ```
 
-   The `Bug` cell starts with one short sentence saying what the user sees: the docs page uses it as the title. Then what happens, step by step. Anything about the code comes last, after `Cause:`.
+   The `Bug` cell starts with one short sentence saying what the user sees: the docs page uses it as the title. Then what happens, step by step. Then `Goal:` and one sentence with what the user can do after the fix; no fix starts without it. Anything about the code comes last, after `Cause:`.
 
 7. **Attachments.** Anything the user attaches (screenshots, videos, logs, crash reports) is copied into the bug's own folder in the root, `bugs/B-<NNN>-<slug>/`, whichever list the bug is in (inbox or a feature). Keep the original file names. Link the folder from the `Bug` cell with a path relative to that list (`[…](B-011-export-button/)` from the inbox, `[…](../../bugs/B-011-export-button/)` from a feature) and give its absolute path in the fix brief. No attachments, no folder.
 
@@ -65,7 +65,7 @@ Bug B-<NNN> (<kind>): <title> — repo: <repo path>, branch: fix/B-<NNN>-<slug>
 How to work: read <root>/.claude/agents/feature-developer.md first and follow it.
 Project facts: <root>/CLAUDE.md
 Feature: <absolute path to the feature's spec.md>   (or "none")
-What happens: ...   What should happen: ...   Repro: ...
+What happens: ...   Goal: <what works after the fix>   Repro: ...
 Start reading here: <files you found, with the functions that matter and their tests>   Attachments: <absolute path to the bug's folder, if any>
 1. Write a test that fails because of this bug.
 2. Fix it; the test now passes.
@@ -73,8 +73,8 @@ Start reading here: <files you found, with the functions that matter and their t
    <the "Safety" lines from Project facts that apply>
 4. For UI bugs, attach a screenshot before and after.
 5. Commit on this branch only and open a PR to main with "B-<NNN>" in the title.
-   Name the regression test in the PR description.
-6. Follow "When it is ready" in <root>/docs/orchestration.md: load the stage with `python3 <root>/scripts/stage.py up B-<NNN>` and start your reply with its "Ready to test" block.
+   Name the regression test in the PR description, and add "How to test" as "The test guide" in <root>/docs/orchestration.md says.
+6. Follow "When it is ready" in <root>/docs/orchestration.md: load the stage with `python3 <root>/scripts/stage.py up B-<NNN>` and start your reply with its "Ready to test" block and the test guide.
 If the fix turns out to need a contract or design change, stop and say so.
 ```
 
@@ -82,7 +82,7 @@ The failing test comes first because it proves the bug is understood and keeps i
 
 **Tiny fix — do it here.** For a typo, a constant or a one-line change, the user may say "fix it here". Still use a `fix/` worktree in `<repo path>`, follow its rules, run its tests, and commit there, never on `main`. Ask before pushing or opening the PR. Then follow "When it is ready" in `docs/orchestration.md`.
 
-**The owner tests it and it isn't right:** the PR stays open. Add what they saw to the row, have it fixed on the same branch (a new session at `high`, as above), and load the stage again. Don't merge before they say it's good.
+**The owner tests it and it isn't right:** the PR stays open. Add what they saw and the step of the test guide to the row, have it fixed on the same branch (a new session at `high`, as above), and load the stage again. Don't merge before they say it's good.
 
 ## Close
 

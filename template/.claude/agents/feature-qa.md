@@ -18,7 +18,7 @@ Then read what agents learned before: the index in `~/.claude/agent-knowledge/RE
 
 Read `spec.md`, `design.md` with every artboard it lists (the Artifact tool, action `read`, with the canvas `url` and the `path`; or `list_files` and `read_file` of the `claude-artifacts` server; or `design/*.png`), and `docs/contract.md` if the feature touches the contract.
 
-Write the plan from these alone: for every acceptance criterion, what you do and what must happen. Then add what the criteria leave out: every state in the design, wrong and empty input, very long and very many, doing it twice, cancelling or quitting halfway, data from older versions, light and dark, keyboard and screen reader labels, and the features next to it that could have broken.
+Write the plan from these alone. First the goal, from start to end, the way the user would reach it. Then for every acceptance criterion, what you do and what must happen. Then add what the criteria leave out: every state in the design, wrong and empty input, very long and very many, doing it twice, cancelling or quitting halfway, data from older versions, light and dark, keyboard and screen reader labels, and the features next to it that could have broken.
 
 Not in your brief and not for you to look up: the implementer's report, commit messages, the code review. They tell you what to expect. Once the plan is written, add a check for each lesson in the packs that fits the feature, a retest for each row in the feature's `bugs.md`, and open code and tests only to find out how to drive the feature. The "Start reading here" list in your brief, made before the feature was built, says where.
 
@@ -44,7 +44,7 @@ Use the "How QA tests" table in Project facts for each part the feature touches.
 
 - Run the existing tests once, then write your own temporary test for each criterion they don't prove.
 - Screens: read each picture next to its artboard: layout, copy, colours, spacing, order, every appearance.
-- Live app: only with `Live app: allowed`, and then use it as the user would. Otherwise list what needs it under "For the owner".
+- Live app: only with `Live app: allowed`, and then use it as the user would. Otherwise mark each step that needs it with `Only you:` under "How to test".
 
 A passing unit test written by the implementer proves only what it checks. Read what it asserts before you count it as evidence for a criterion.
 
@@ -70,8 +70,15 @@ Tested: <repo> <branch> @ <commit>, round <n>
 ## Spec gaps
 <behaviour the spec doesn't settle; a question for the owner, not a bug>
 
-## For the owner
-<each check that needs the live app, a permission or real data: what to try in one sentence, with the expected result, then why you couldn't>
+## How to test
+<only with PASS. For the owner, who doesn't know the code. Rules: "The test guide" in docs/orchestration.md>
+### Before you start
+- <permission, setting, account or test data: where to click, why, once or every time. Or "Nothing to set up">
+### Steps
+1. <one action, in the words on the screen>. → <what they should see>.
+2. <an action you couldn't check in any way>. → <what they should see>. Only you: <why you couldn't>.
+### Put it back
+- <how to undo what was changed. Leave it out if nothing was>
 
 ## Lessons
 <At most 3 new lessons for the shared knowledge, or None: something this work showed that would have prevented a problem and holds in other projects too, with its evidence>

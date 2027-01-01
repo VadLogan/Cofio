@@ -251,14 +251,14 @@ def read_backlog(docs):
             section = re.sub(r"\s*\(.*\)", "", line[3:])
         m = re.match(r"- \[([ x])\] (BL-\d+) (.+)", line)
         if m:
-            tags = re.search(r"\s*`((?:\[\w+\])+)`", m[3])
+            tags = re.search(r"(?:\s*`(?:\[\w+\])+`)+", m[3])  # `[app]` `[api]` or `[app][api]`
             text = m[3].replace(tags[0], "", 1) if tags else m[3]
             started = re.search(r"\s*→ (features/\S+?)/?$", text)
             text = text[:started.start()] if started else text
             text, _, source = text.rpartition(" — ") if " — " in text else (text, "", "")
             items.append({"id": m[2], "text": text, "source": source, "section": section,
                           "status": "picked up" if m[1] == "x" else "idea",
-                          "repos": re.findall(r"\w+", tags[1]) if tags else [],
+                          "repos": re.findall(r"\w+", tags[0]) if tags else [],
                           "feature": started[1] + "/spec.md" if started else ""})
     return items
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the data behind docs.html, and its map and list of features if Node is installed. Run: python3 tests/test_docs_page.py"""
+"""Check the data behind docs.html, and its map, features and ideas if Node is installed. Run: python3 tests/test_docs_page.py"""
 import json, re, shutil, subprocess, tempfile
 from pathlib import Path
 from test_status import HOME, git, run, spec
@@ -40,6 +40,36 @@ CONNECTIONS = """# How it connects
 2. It sends a copy, and the list changes. (Mac app → Sync API, Sync API → Lists)
 3. Done (nothing moves)
 4. Wrong. (Library → Lists)
+"""
+
+BACKLOG = """# Backlog
+
+## MVP
+- [ ] BL-03 Sync the list (after features/002-done/) and keep it safe; nothing is lost `[app]` `[api]` — contract 5.4, 7, 001
+- [x] BL-01 Read pages `[app]` — proposal → features/002-done/
+- [ ] BL-02 Dark mode `[app]` — proposal
+
+## Later
+- [ ] BL-04 Export <b>all</b> — contract
+
+## Won't do (for now)
+- [ ] BL-05 Phone app `[app]` — proposal
+"""
+CONTRACT = """# contract
+First sentence.
+
+## 5. Talk
+### 5.4 Messages
+Each message has a number.
+```
+# not a heading
+```
+The last line of it.
+### 5.5 Errors
+An error has a code.
+
+## 7. Storage
+BL-02 waits for this.
 """
 
 
@@ -90,21 +120,47 @@ def legend(the_map):
     assert ".board{position:relative}" in (HOME / "template/scripts/docs-site.html").read_text(encoding="utf-8")
 
 
+def render(page, data, hash, box):
+    """The HTML the page puts into a box, for this data and address."""
+    start = page.index("const D = ") + len("const D = ")
+    _, end = json.JSONDecoder().raw_decode(page, start)
+    stub = """const els = {}, el = () => ({ classList: { remove() {}, toggle() {} }, setAttribute() {}, querySelector: () => el(), querySelectorAll: () => [] });
+      const document = { querySelector: s => els[s] ??= el(), querySelectorAll: () => [], createTreeWalker: () => ({ nextNode: () => false }) }, NodeFilter = {}, location = { hash: HASH }, scrollTo = () => {}, addEventListener = () => {};"""
+    changed = page[:start] + json.dumps(data).replace("<", "\\u003c") + page[end:]
+    code = stub.replace("HASH", json.dumps(hash)) + "\n".join(re.findall(r"<script>(.*?)</script>", changed, re.S)) + f"\nconsole.log(els[{json.dumps(box)}].innerHTML)"
+    code = f"require('vm').runInNewContext({json.dumps(code)}, {{ console, URLSearchParams }})"  # like a browser: no module, no require
+    return subprocess.run(["node", "-"], input=code, capture_output=True, text=True, check=True).stdout
+
+
+def ideas(page, data):
+    """Ideas stand in order of priority, and each one opens on a page that says what is in it."""
+    ranks = lambda html: re.findall(r'class="rank"[^>]*>(\d+)<.*?href="#idea/(BL-\d+)"', html)
+    html = render(page, data, "#ideas", "#list")
+    assert ranks(html) == [("1", "BL-03"), ("2", "BL-02"), ("3", "BL-04")], ranks(html)
+    assert 'href="#idea/BL-01"' in html and 'href="#idea/BL-05"' in html, "a started or refused idea can't be opened"
+    assert ranks(render(page, data, "#ideas?q=dark", "#list")) == [("2", "BL-02")], "a search changes the priority"
+
+    one = render(page, data, "#idea/BL-03", "#main")
+    for text in ("Sync the list", "Nothing is lost", "Number 1 of 3", "App, Api", "contract 5.4, 7, 001", "/feature new BL-03",
+                 "5.4 Messages", "Each message has a number.", "# not a heading", "The last line of it.", "7. Storage"):
+        assert text in one, (text, one)
+    assert "An error has a code" not in one, "the next section got in"
+    dark = render(page, data, "#idea/BL-02", "#main")
+    assert "#docs/contract.md?q=BL-02" in dark, "a document that mentions the idea is not listed"
+    assert "Nothing more is written down" in render(page, data, "#idea/BL-05", "#main")
+    assert "Became a feature" in render(page, data, "#idea/BL-01", "#main") and "/feature new" not in render(page, data, "#idea/BL-01", "#main")
+    whole = render(page, data, "#idea/BL-04", "#main")
+    assert 'href="#docs/contract.md"' in whole and "<b>all" not in whole, whole
+
+
 def feature_list(page, data):
     """Features are a list with a section per app, and the newest comes first, also among those finished on one day."""
     done = next(x for x in data["features"] if x["group"] == "done")
     make = lambda i, repos, day: {**done, "id": i, "title": f"Feature {i}", "parent": "", "merged": [], "repos": repos, "updated": day}
     some = [make("101", ["app"], "2026-12-30"), make("102", ["api"], "2026-12-29"), make("103", ["app"], "2026-12-30"), make("104", ["app", "api"], "2026-12-31"), make("105", ["app"], "2027-01-01"), make("106", [], "2026-12-28")]
-    start = page.index("const D = ") + len("const D = ")
-    _, end = json.JSONDecoder().raw_decode(page, start)
-    stub = """const els = {}, el = () => ({ classList: { remove() {}, toggle() {} }, setAttribute() {}, querySelector: () => el(), querySelectorAll: () => [] });
-      const document = { querySelector: s => els[s] ??= el(), querySelectorAll: () => [] }, location = { hash: HASH }, scrollTo = () => {}, addEventListener = () => {};"""
 
     def show(features, hash="#features"):
-        changed = page[:start] + json.dumps({**data, "features": features, "bugs": []}).replace("<", "\\u003c") + page[end:]
-        code = stub.replace("HASH", json.dumps(hash)) + "\n".join(re.findall(r"<script>(.*?)</script>", changed, re.S)) + "\nconsole.log(els['#list'].innerHTML)"
-        code = f"require('vm').runInNewContext({json.dumps(code)}, {{ console, URLSearchParams }})"  # like a browser: no module, no require
-        html = subprocess.run(["node", "-"], input=code, capture_output=True, text=True, check=True).stdout
+        html = render(page, {**data, "features": features, "bugs": []}, hash, "#list")
         assert "grid" not in html, "features stand side by side"
         return re.findall(r"<h3>(.*?) <small>|>Feature (\d+)</a>", html)
 
@@ -129,6 +185,8 @@ def main():
         (root.parent / "secret.md").write_text("# Secret\n", encoding="utf-8")
         for name in ("requirements", "words", "environment", "contract"):
             (root / f"docs/{name}.md").write_text(f"# {name}\nFirst sentence.\n", encoding="utf-8")
+        (root / "docs/contract.md").write_text(CONTRACT, encoding="utf-8")
+        (root / "backlog.md").write_text(BACKLOG, encoding="utf-8")
         (root / "docs/connections.md").write_text(CONNECTIONS, encoding="utf-8")
 
         both, tasks = ("Repos: app, api", "Branch: feature/x"), "1. [app] One — app done a1b2c3d\n2. [api] Two — api done b1b2c3d\n"
@@ -175,6 +233,9 @@ def main():
         assert "../secret.md" not in data["docs"], "a document outside the project got in"
         assert data["about"] == "saves pages, for people who read later."
 
+        assert {b["id"]: b["repos"] for b in data["backlog"]}["BL-03"] == ["app", "api"], "only the first of several tags is read"
+        assert not any("`[" in b["text"] for b in data["backlog"])
+
         m = data["map"]
         assert [p["name"] for p in m["places"]] == ["On your Mac", "AWS, Frankfurt"] and m["places"][1]["cloud"]
         assert len(m["parts"]) == 7 and len(m["lines"]) == 5
@@ -195,8 +256,9 @@ def main():
             layout(m)
             legend(m)
             feature_list(page, data)
+            ideas(page, data)
         else:
-            print("Node is not installed: the map's layout and the list of features were not checked")
+            print("Node is not installed: the map's layout, the features and the ideas were not checked")
     print("ok")
 
 

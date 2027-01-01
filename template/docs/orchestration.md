@@ -91,6 +91,8 @@ Outside the project, shared by all of them: `~/.claude/skills/` (`/new-project`,
 
 `backlog.md`: one line per idea, tagged with a repo (`[app]`), `[contract]` or `[root]`, with its source (requirements doc or `proposal`). It also keeps a "Won't do (for now)" list so agents do not propose those items again.
 
+The order of the lines is the priority: the top one comes next. Put a new idea where it belongs, not simply last, and move a line when the owner changes the order. The docs page numbers the ideas in this order. It also shows the part of the document the source names, so write the section: `requirements 3.2`.
+
 To start an item: `/feature new` (or `/bug` for a small fix), then tick the backlog line with a link to the feature folder.
 
 ## Features

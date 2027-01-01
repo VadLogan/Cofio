@@ -1,8 +1,8 @@
 # Cofio
 
-### 📖 [Open the guide](https://vadlogan.github.io/cofio/guide.html)
+### 📖 [Open the guide](https://vadlogan.github.io/Cofio/guide.html)
 
-The same guide as a web page, with search, the framework's own files, and a 3D scene that takes a task through its steps. Jump to: [Start here](https://vadlogan.github.io/cofio/guide.html#start) · [Workflows](https://vadlogan.github.io/cofio/guide.html#workflows) · [Install](https://vadlogan.github.io/cofio/guide.html#installation) · [Set up a project](https://vadlogan.github.io/cofio/guide.html#setup) · [Build a feature](https://vadlogan.github.io/cofio/guide.html#features) · [Fix a bug](https://vadlogan.github.io/cofio/guide.html#bugs) · [Docs and progress](https://vadlogan.github.io/cofio/guide.html#docs) · [Agents](https://vadlogan.github.io/cofio/guide.html#agents) · [Languages](https://vadlogan.github.io/cofio/guide.html#languages) · [Teach the agents](https://vadlogan.github.io/cofio/guide.html#teach) · [Problems and fixes](https://vadlogan.github.io/cofio/guide.html#problems)
+The same guide as a web page, with search, the framework's own files, and a 3D scene that takes a task through its steps. Jump to: [Start here](https://vadlogan.github.io/Cofio/guide.html#start) · [Workflows](https://vadlogan.github.io/Cofio/guide.html#workflows) · [Install](https://vadlogan.github.io/Cofio/guide.html#installation) · [Set up a project](https://vadlogan.github.io/Cofio/guide.html#setup) · [Build a feature](https://vadlogan.github.io/Cofio/guide.html#features) · [Fix a bug](https://vadlogan.github.io/Cofio/guide.html#bugs) · [Docs and progress](https://vadlogan.github.io/Cofio/guide.html#docs) · [Agents](https://vadlogan.github.io/Cofio/guide.html#agents) · [Languages](https://vadlogan.github.io/Cofio/guide.html#languages) · [Teach the agents](https://vadlogan.github.io/Cofio/guide.html#teach) · [Problems and fixes](https://vadlogan.github.io/Cofio/guide.html#problems)
 
 **Any agent, one complete process.** Cofio takes a task through its steps in Claude Code. An agent does each one in the language of your code, asks you what it can't know, and writes the documentation on the way. An analyst questions it, a developer builds it, a reviewer checks the code and QA tests the result. You answer questions, say when the spec is ready, and merge.
 
@@ -186,7 +186,7 @@ Use the agents in .claude/agents. If one is missing, propose it.
 Show me the workflow and wait for my yes.
 ```
 
-The [web guide](https://vadlogan.github.io/cofio/guide.html#one-task) has a small builder that puts this request together from the steps you choose.
+The [web guide](https://vadlogan.github.io/Cofio/guide.html#one-task) has a small builder that puts this request together from the steps you choose.
 
 **Need it again?** Say "Save this workflow as a command". Claude writes it to `.claude/skills/`, and it's there from your next session on.
 
@@ -1292,7 +1292,7 @@ As of 1 January 2027:
 
 | Path | Holds |
 | --- | --- |
-| `guide.html` | this guide as a web page with search and the framework's own files, [open it online](https://vadlogan.github.io/cofio/guide.html) |
+| `guide.html` | this guide as a web page with search and the framework's own files, [open it online](https://vadlogan.github.io/Cofio/guide.html) |
 | `template/` | what every project gets. Change agents and commands here |
 | `skills/` | `/new-project`, `/improve-agents` and `/cofio` |
 | `knowledge/` | starter packs. Yours grow in `~/.claude/agent-knowledge/` |

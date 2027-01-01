@@ -81,6 +81,7 @@ You don't have to remember exact commands. Saying the same thing in your own wor
 | See open bugs | `/bug which bugs are open?` | [Open bugs](#see-open-bugs) |
 | Fix a typo quickly | `/bug typo in the header, fix it here` | [Fix a bug](#fix-it) |
 | **Launch and deploy** |  |  |
+| Test a finished feature next to the stable version | Nothing, it loads by itself. Later: `Show 013` | [Load the app](#load-and-reload-the-app) |
 | See how to load the app on staging or production | `/env staging` | [Load the app](#load-and-reload-the-app) |
 | **Languages and knowledge** |  |  |
 | Teach the agents an article | `/improve-agents https://example.com/article` | [From an article](#from-an-article-or-best-practices) |
@@ -401,6 +402,7 @@ It ends with `ready` or with the number of required things that are missing.
 | `.claude/skills/discover/`, `feature/`, `bug/`, `env/` | The commands | Only the update |
 | `docs/orchestration.md` | The whole process in detail | Only the update |
 | `scripts/docs-site.*`, `scripts/docs-map.js`, `scripts/vendor/` | Builds the page with your whole project and its map, or lists every feature by state | Only the update |
+| `scripts/stage.py` | Loads finished work next to the stable version | Only the update |
 | `.claude/workflow-version` | The framework version this project has | Only the update |
 | `scripts/session-cost.py` | Shows the cost per branch | Only the update |
 | `CLAUDE.md` | Rules and Project facts | You, and facts that agents report |
@@ -419,6 +421,7 @@ A file that already exists is never overwritten.
 | `bugs.md` | Review, QA and `/bug` | Empty at first, then every bug of the feature |
 | `bugs/B-017-export-button/` | `/bug` | Only if you attach something |
 | `docs/environment.md`, `scripts/rebuild-app.sh` | Agents | When the first work is ready, or at setup. `/env` shows the guide |
+| `scripts/stage.json` | Agents | The same. It says how the stage builds and starts each part |
 | `docs/connections.md` | Agents | At setup if there is code, or when the first feature is done. The docs page draws it as a map |
 | Code, tests, corrected documents | The developer, on a branch | Reach the main branch when you merge |
 | `docs.html`, `.worktrees/`, `.prs/` | Scripts and agents | Temporary, ignored by git |
@@ -634,7 +637,7 @@ Dispatch needs a ready spec and a task list. If one is missing, Claude says whic
 2. **QA.** Starts only after the code review passes. It plans its tests from the spec and design and doesn't see the developer's or reviewer's reports.
 3. **Bigger findings go to a new session with more effort.** Coding starts at medium effort, and only what is sent back gets high.
 4. **Every fix starts again at code review,** because a fix is new code. Both must pass on the same commit.
-5. **The new version opens on your computer,** the pull request opens, and you get the results. See [Load and reload the app](#load-and-reload-the-app).
+5. **The pull request opens and the new version is loaded for you to test,** next to your stable one. See [Load and reload the app](#load-and-reload-the-app).
 
 | Reviewer says | Means | Goes back? |
 | --- | --- | --- |
@@ -662,7 +665,7 @@ After the third time a repo is sent back, Claude stops and shows what is open. U
 Merge 012
 ```
 
-Try the "For the owner" steps first. Claude merges in the order from `tasks.md`, sets the feature to `done`, deletes the branches and ticks the backlog. You can also merge on GitHub and then tell Claude that you did.
+Try the "For the owner" steps on the stage first. If something is wrong, say it: the fix goes in the same pull request. Claude merges in the order from `tasks.md`, updates your stable version, sets the feature to `done`, deletes the branches and ticks the backlog. You can also merge on GitHub and then tell Claude that you did.
 
 ### `/feature status`: see the board
 
@@ -880,19 +883,25 @@ The map is drawn from `docs/connections.md`. Agents write it when you set up a p
 
 ### Load and reload the app
 
-Finished work is loaded for you. When a feature passes its checks or a bug is fixed, the agent rebuilds the app on your computer, opens it and tells you where it is:
+Finished work is ready for you to test, without a command. When a feature passes its checks or a bug is fixed, the agent loads it on the **stage**: a second copy of your product on your computer, next to the stable one. The part that changed comes from the feature, every other part from `main`:
 
 ```text
-Ready: 012 Export report (branch feature/012-export-report, not merged)
-Where: My App is open on this Mac, /Applications/My App.app
-Try:   File → Export, then cancel it. The button stays active
-Again: scripts/rebuild-app.sh .worktrees/app-012-export-report
-Back:  scripts/rebuild-app.sh   (the version on main)
-Live:  /env app production
+Ready to test: 012 Export report (app PR #41, not merged)
+Where:  My App is open on this Mac. The extension is in the separate browser window
+Try:    File → Export, then cancel it. The button stays active
+From:   Mac app from feature/012-export-report, API and extension from main
+Stable: closed while you test, opens again by itself. Its data isn't used
+Then:   say "merge 012", or what is wrong
+Live:   /env app production
 ```
 
-- **A native app** gets its own script, `scripts/rebuild-app.sh`. It builds first, then asks the running app to quit, replaces it and opens the new one. A failed build leaves your app as it was.
-- **It asks first** when the change converts or deletes stored data. If "Safety" in Project facts forbids the run, you get the command instead.
+- **Something is wrong?** Say what you saw. The agent fixes it in the same pull request, the checks run again, and the stage loads the new version. Nothing is merged before you say so.
+- **It's good?** Say `Merge 012`. The agent merges, updates your stable version and closes the stage.
+- **Your stable app and its data aren't touched.** The stage has its own data. Two copies that would react to the same key or text field can't run together: then the stable app is closed during the test and opened again afterwards.
+- **One feature at a time.** The next finished one is loaded after the merge, or when you say `Show 013`.
+- **Once per project** you may have to type a password in the stage, answer a macOS permission question, or choose "always allow" when Claude Code first wants to run `scripts/stage.py`. Nobody can do that for you.
+
+Agents write `scripts/stage.json`, which says how your parts are built and started, the first time work is ready. If your app can't run as a second copy with its own data yet, they propose a small change for that. Until then the new version replaces the one on your computer, as `scripts/rebuild-app.sh` does, and the agent asks first if it would convert or delete stored data.
 
 **Staging and production stay in your hands.** `/env` shows the exact commands, where to run each and why, how to check that it worked and how to undo it. Agents write them down but never run them.
 
@@ -1220,6 +1229,7 @@ As of 1 January 2027:
 - A workflow made for one task, and a step with an agent of your own, follow from how the files work. Nobody has tried them on a real task yet.
 - `/discover` is new in 1.6.0. On a real project with a finished design, the analyst found every conflict that was known before and two that weren't, and changed nothing. Asking an owner the questions and saving the answers hasn't been seen in a full run.
 - `/env`, the environment guide and the automatic rebuild are new in 1.2.0. The rebuild script was tried on a small Mac app made for the test, not yet on iOS, Android or a real project.
+- The stage is new in 1.7.0. It was tested with small servers, Mac apps and an extension made for the test, not yet on a real project. Mac apps and extensions need a Mac.
 - In a small test, the reviewer found a known type of problem in 3 of 3 runs with packs and 0 of 2 without. That is a good sign, not proof.
 - The installer was tested with an empty home folder on a Mac, not on Windows or Linux.
 

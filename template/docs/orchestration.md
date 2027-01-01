@@ -20,6 +20,7 @@ bugs/
   B-<NNN>-<slug>/           attachments of any bug, inbox or feature (screenshots, logs, videos)
 docs/                       requirements, implementation plan, contract.md, environment.md, connections.md, this file
 scripts/rebuild-<tag>.sh    rebuilds and opens a native app
+scripts/stage.json          how the stage builds and starts each part
 features/
   <id>-<slug>/
     spec.md                 what and why, acceptance criteria, status
@@ -63,6 +64,7 @@ A new project starts with the first three; `/new-project` creates the folders an
 | `.claude/skills/discover/`, `feature/`, `bug/`, `env/` | the commands | the same |
 | `docs/orchestration.md` | this document | the same |
 | `scripts/docs-site.py`, `.html`, `scripts/docs-map.js`, `scripts/vendor/marked.min.js` | builds the docs page with the map of the system; `--status` prints every feature by state | `--update` only |
+| `scripts/stage.py` | loads finished work next to the stable version, see "Stage" | `--update` only |
 | `.claude/workflow-version` | the framework version this project has | `--update` only |
 | `scripts/session-cost.py` | shows the cost per branch | `--update` only |
 | `CLAUDE.md` | rules and "Project facts" | you and the agents' reports |
@@ -82,6 +84,7 @@ Setup never overwrites a file that exists.
 | `features/<id>-<slug>/bugs.md` | `/feature new`, `/feature review`, `/bug` | empty at first, then every bug found in the feature |
 | `bugs/B-<NNN>-<slug>/` | `/bug` | only if you attach something |
 | `docs/environment.md`, `scripts/rebuild-<tag>.sh` | agents, see "Environment guide" | when the first work is ready, or at setup; corrected when a command changes |
+| `scripts/stage.json` | agents, see "Stage" | when the first work is ready, or at setup; corrected when a part changes |
 | `docs/connections.md` | agents, see "Map of the system" | at setup or when the first feature is done; corrected when a part or connection changes |
 | Code, tests, corrected documents | the developer, on a branch | reach the main branch with a PR |
 | `docs.html`, `.worktrees/`, `.prs/` | scripts and agents | temporary, ignored by git |
@@ -269,7 +272,7 @@ new ──► analyst ⇄ owner ──► ready ──► plan ──► dispatc
 - Notes and matters of taste never send a branch back. After the third send-back of a repo the owner decides how to go on.
 - QA doesn't launch the app unless the owner allowed it for that run, because it can disturb the product they are using. What it couldn't test comes back as a short list of steps for the owner.
 - Bugs (`fix/` branches) keep their light path: failing test first, no analyst, code review or QA agent.
-- What passed is loaded on the owner's machine, and they are told where to find it ("When it is ready" under "Environment guide").
+- What passed is loaded on the stage, next to the stable version, and the owner is told what to try ("Stage"). A problem they find is fixed in the same PR.
 
 ## Branches
 
@@ -299,10 +302,10 @@ A bug is "small" when it touches only one repo, does not change the contract and
 
 `Bug`: first one short sentence with what the user sees, then what happens, then `Cause: …` once it is known.
 
-`Found`: date plus `review` (code review, before merge), `qa` (QA, before merge), `usage` (after release), `recording` (reported with a screen recording) or `backfill review` (found while reading code).
+`Found`: date plus `review` (code review, before merge), `qa` (QA, before merge), `stage` (the owner, before merge), `usage` (after release), `recording` (reported with a screen recording) or `backfill review` (found while reading code).
 
 Rules:
-- Bugs found during `/feature review` are logged too, so the list shows all rework, not only bugs after release.
+- Bugs found during `/feature review` and on the stage are logged too, so the list shows all rework, not only bugs after release.
 - A bug that shows the spec was missing something adds that acceptance criterion to the spec.
 - A fixed bug never reopens a `done` feature; it has its own `fix/` branch and PR.
 - `/feature status` shows the open bugs per feature, and the fixed ones too for work in progress.
@@ -411,25 +414,103 @@ echo "Ready: $target, built from $src"
 - It never deletes the app's data, never uploads, and never touches staging or production.
 - Check it with `bash -n`, then by the first run below.
 
+## Stage
+
+The stage is a second copy of the product on the owner's machine, for testing a finished feature or fix before it is merged: the changed part from its branch, everything else from `main`. The stable version and its data stay as they are. It is not staging, which is online and only the owner's.
+
+`scripts/stage.py` does all of it, and agents run it:
+
+| Command | What it does |
+| --- | --- |
+| `python3 scripts/stage.py up <id>` | Gets the code (`012`, or `B-014` for a fix), builds every part, starts them and checks that they answer |
+| `python3 scripts/stage.py down` | Stops what it started and reopens the stable app if it had closed it |
+| `python3 scripts/stage.py status` | Says what is on the stage, from which branch and commit, and if it answers |
+
+It works in `.worktrees/`: one checkout per repo (`stage-<tag>`), a log per part, and the stage's own data (`stage-data/`), which stays between features, sign-ins included. It never touches the folder somebody works in, and stops only what it started. Builds can be long, so run `up` in the background.
+
+### Writing `scripts/stage.json`
+
+Agents write it the first time work is ready, from the project's own files, like the environment guide. Parts are started in this order:
+
+```json
+{
+  "env": { "STAGE_PORT": "47900" },
+  "parts": [
+    { "name": "API", "repo": "api",
+      "copy": [".env.development"],
+      "build": "npm ci",
+      "start": "PORT=$STAGE_PORT npm run dev",
+      "check": "curl -fsS http://127.0.0.1:$STAGE_PORT/health" },
+    { "name": "Mac app", "repo": "app",
+      "build": "make build",
+      "app": "build/My App.app",
+      "args": "-data \"$STAGE_DATA/app\" -api http://127.0.0.1:$STAGE_PORT",
+      "replaces": "My App" },
+    { "name": "Extension", "repo": "ext",
+      "build": "npm ci && API_PORT=$STAGE_PORT npm run build",
+      "extension": "dist",
+      "open": "https://example.com" }
+  ]
+}
+```
+
+| Key | Meaning |
+| --- | --- |
+| `env` | Variables for every command, next to `$STAGE_DATA` (the stage's data folder) and `$STAGE_ID` |
+| `name`, `repo` | What the owner calls the part, and its tag in Project facts |
+| `copy` | Files git ignores that the build needs, taken from the main checkout |
+| `build` | Runs in the stage's checkout of that repo |
+| `app`, `args` | A Mac app to open, and what to start it with |
+| `extension`, `open` | The folder of a built extension and the page to open. It runs in a separate test browser with its own profile, so nobody has to load it |
+| `start` | For everything else: a command that keeps running, or one that hands over, such as for a simulator |
+| `check` | Succeeds once the part answers. Give every part with a port one |
+| `stop` | Only if quitting the app or ending the `start` command isn't enough |
+| `replaces` | A stable app to close during the test. Only when two copies would react to the same key or text field. The stage's copy can then keep its ID and certificate, and macOS keeps its permissions |
+
+- **Its own data and port, always.** Look in the code where the app keeps its data, settings and sign-in, and which ports it uses. If a second copy would open the stable version's data, don't start it: propose a small change that lets the folder and port be set at start, as its own `fix/` branch, and until it is merged load the work as "Without a stage" says.
+- Connect the parts to each other through `env`, a pairing code included, so the owner has nothing to enter.
+- No staging or production command, address or settings file.
+- **Once per project** the owner has to do what nobody can do for them: type a password in the stage, answer a macOS permission question for an app with a new ID, allow a browser download. Ask for these together, the first time. If Claude Code asks before it runs the script, tell them that "always allow" settles it. Never change its permissions for them.
+
 ### When it is ready
 
-Work is ready when a feature has passed code review and QA (a sub-feature: when it has landed on the parent branch), or a bug fix has passed its tests. Whoever finished it then does this without being asked: the root session for a feature, the session that fixed it for a bug.
+Work is ready when a feature has passed code review and QA (a sub-feature: when it has landed on the parent branch), or a bug fix has passed its tests. Its PR is open and stays open until the owner has tested it. Whoever finished the work then does this without being asked: the root session for a feature, the session that fixed it for a bug.
 
-1. **Guide and script.** Create them if missing. Correct the rebuild script if the change made it wrong. Corrections to staging and production sections wait until the merge, because until then the old commands are the right ones.
-2. **Load it locally,** from the branch: a native app with `scripts/rebuild-<tag>.sh <worktree>`, another part with its `local` section. If a port is taken, use a free one; stop only what you started. Skip the parts the change doesn't touch.
-   **Ask first** if the change converts or deletes stored data, because the owner's real data would be opened by unmerged code. "Safety" in Project facts wins: if it forbids the run, give the command instead.
+1. **Guide, script and `stage.json`.** Create them if missing. Correct the rebuild script and `stage.json` if the change made them wrong. Corrections to staging and production sections wait until the merge, because until then the old commands are the right ones.
+2. **Load the stage:** `python3 scripts/stage.py up <id>` in the root (a sub-feature: the parent's id). If it stops, it names the step: correct `stage.json` and run it again. If the product itself is wrong, it is a finding and goes back like one.
+   **Another feature is on the stage:** leave it, the owner may be testing it. Say that this one is finished and waits. It is loaded after that merge, or when the owner says "show 013" (`down`, then `up 013`).
+   "Safety" in Project facts wins: if it forbids the run, give the command instead.
 3. **Tell the owner,** at the top of the report:
 
 ```
-Ready: 012 Export report (branch feature/012-export-report, not merged)
-Where: My App is open on this Mac, /Applications/My App.app
-Try:   File → Export, then cancel it. The button stays active
-Again: scripts/rebuild-app.sh .worktrees/app-012-export-report
-Back:  scripts/rebuild-app.sh   (the version on main)
-Live:  /env app production
+Ready to test: 012 Export report (app PR #41, not merged)
+Where:  My App is open on this Mac. The extension is in the separate browser window
+Try:    File → Export, then cancel it. The button stays active
+From:   Mac app from feature/012-export-report, API and extension from main
+Stable: closed while you test, opens again by itself. Its data isn't used
+Then:   say "merge 012", or what is wrong
+Live:   /env app production
 ```
 
-Say "ready" only after you saw it run. If it didn't, say which step failed, with the error. If a part can't be loaded on this machine, `Where` says so and names the command for the owner.
+Say "ready" only after `up` ended well and you saw the change run. If it didn't, say which step failed, with the error.
+
+**Without a stage** (the project isn't ready for it, or the part can't run twice, as on a phone): load the branch in place of the stable version, a native app with `scripts/rebuild-<tag>.sh <worktree>`, another part with its `local` section. If a port is taken, use a free one; stop only what you started. **Ask first** if the change converts or deletes stored data, because the owner's real data would be opened by unmerged code. Say under `Stable:` that it was replaced and how to get it back: `scripts/rebuild-<tag>.sh`.
+
+### The owner found a problem
+
+It is fixed on the same branch, in the same PR. Nothing is merged while it is open.
+
+1. Log it in the feature's `bugs.md` with `Found: <date> · stage` and the branch as `Fix`. For a fix, add it to that bug's row.
+2. Send it back like a QA bug (the `feature` skill, `review`), or to the bug's branch (the `bug` skill). The fix is new code, so a feature starts again at code review.
+3. When it has passed, run `up <id>` again and tell the owner it is ready, as above. They ask for nothing.
+
+If the owner says "merge" while such a row is open, name it and don't merge. They can decide to leave it for later: then it gets its own bug or backlog line first.
+
+### After the merge
+
+1. `python3 scripts/stage.py down`.
+2. **Update the stable version:** in each changed repo's main checkout `git pull --ff-only`, if it is on `main` without changes of its own; otherwise leave it and say so. Then the rebuild script, or the `local` section. Ask first if the new version converts or deletes stored data.
+3. Load the next finished one that waits, if there is one.
 
 ## Map of the system
 

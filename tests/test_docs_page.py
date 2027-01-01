@@ -125,7 +125,7 @@ def render(page, data, hash, box):
     start = page.index("const D = ") + len("const D = ")
     _, end = json.JSONDecoder().raw_decode(page, start)
     stub = """const els = {}, el = () => ({ classList: { remove() {}, toggle() {} }, setAttribute() {}, querySelector: () => el(), querySelectorAll: () => [], textContent: 'x', getBoundingClientRect: () => ({ top: 0 }) });
-      const document = { querySelector: s => els[s] ??= el(), querySelectorAll: () => [], createTreeWalker: () => ({ nextNode: () => false }) }, NodeFilter = {}, location = { hash: HASH }, scrollTo = () => {}, innerWidth = 1200, innerHeight = 800, addEventListener = () => {};"""
+      const document = { querySelector: s => els[s] ??= el(), querySelectorAll: () => [], getElementById: () => null, createTreeWalker: () => ({ nextNode: () => false }) }, NodeFilter = {}, location = { hash: HASH }, scrollTo = () => {}, innerWidth = 1200, innerHeight = 800, addEventListener = () => {};"""
     changed = page[:start] + json.dumps(data).replace("<", "\\u003c") + page[end:]
     code = stub.replace("HASH", json.dumps(hash)) + "\n".join(re.findall(r"<script>(.*?)</script>", changed, re.S)) + f"\nconsole.log(els[{json.dumps(box)}].innerHTML)"
     code = f"require('vm').runInNewContext({json.dumps(code)}, {{ console, URLSearchParams }})"  # like a browser: no module, no require
@@ -209,6 +209,18 @@ def apps(page, data):
     assert render(page, {**data, "features": some[:1], "backlog": []}, "#features", "#apps").strip() == "", "a project with one app needs no cards"
 
 
+def how_to(page, data):
+    """What the owner asked before has its own shelf, says whether it was tried, and the search finds it by the words they used."""
+    shelf = render(page, data, "#docs", "#main").split('id="g-how-to"')[1].split("</section>")[0]
+    for text in ("Put the app on your iPhone for the first time</a>", "After this, My App runs on your own iPhone", "<small>Not tried yet</small>", "<small>Worked on 30 Dec"):
+        assert text in shelf, (text, shelf)
+    assert "How to</a>" in render(page, data, "#docs", "#nav")
+    one = render(page, data, "#docs/how-to/first-iphone-build.md", "#main")
+    assert "Press Run in Xcode" in one and "first iOS build" in one and "From now on" in one, one
+    found = render(page.replace("\nroute();\n</script>", "\nroute(); $('#q').value = 'first ios build'; search();\n</script>"), data, "#docs", "#hits")
+    assert "#docs/how-to/first-iphone-build.md" in found.split("</a>")[0], found
+
+
 GUIDE = """
 ## How to test
 ### Before you start
@@ -265,6 +277,11 @@ def main():
         (root / "features/002-done/screens").mkdir(parents=True)
         for name in ("app-main-window.png", "notes.txt"):
             (root / "features/002-done/screens" / name).write_bytes(b"")
+        # the example article agents copy from, once as it stands and once tried
+        article = re.search(r"### How-to articles.*?````markdown\n(.*?)````", (HOME / "template/docs/orchestration.md").read_text(encoding="utf-8"), re.S)[1]
+        (root / "docs/how-to").mkdir()
+        (root / "docs/how-to/first-iphone-build.md").write_text(article, encoding="utf-8")
+        (root / "docs/how-to/api-key.md").write_text("# Get an API key\n\nThe app can sync.\n\nAsked as: token\n\nWorked on 2026-12-30\n", encoding="utf-8")
         both, tasks = ("Repos: app, api", "Branch: feature/x"), "1. [app] One — app done a1b2c3d\n2. [api] Two — api done b1b2c3d\n"
         checks = lambda *lines: tasks + "\n## Checks\n" + "\n".join("- " + x for x in lines) + "\n"
         spec(root, "001-old", "001 Old", "superseded by [002](../002-done/spec.md)")
@@ -319,7 +336,7 @@ def main():
 
         groups = {d["path"]: d["group"] for d in data["documents"]}
         assert groups == {"CLAUDE.md": "How we work", "docs/requirements.md": "Product", "docs/words.md": "Product", "docs/contract.md": "Technical",
-                          "docs/environment.md": "Running it", "docs/orchestration.md": "How we work"}, groups
+                          "docs/how-to/api-key.md": "How to", "docs/how-to/first-iphone-build.md": "How to", "docs/environment.md": "Running it", "docs/orchestration.md": "How we work"}, groups
         assert "../secret.md" not in data["docs"], "a document outside the project got in"
         assert data["about"] == "saves pages, for people who read later."
 
@@ -348,6 +365,7 @@ def main():
             legend(m)
             feature_list(page, data)
             apps(page, data)
+            how_to(page, data)
             ideas(page, data)
             goals_and_guides(page, data)
         else:

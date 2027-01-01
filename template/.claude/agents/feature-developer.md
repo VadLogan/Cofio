@@ -51,6 +51,7 @@ Differs from the spec: <or none>
 New dependencies: <or none>
 Project facts to add or correct: <or none>
 Environment guide, rebuild script or stage.json to correct: <or none>
+First-time steps only the owner can do: <account, signing, permission, device or key, with each step and what they should see; or none>
 Noticed, not changed: <or none>
 Lessons: <at most 3 new lessons for the shared knowledge, or None: something this work showed that would have prevented a problem and holds in other projects too, with its evidence>
 ```

@@ -28,7 +28,7 @@ Problems found by code review or QA go back to the developer and are checked aga
 - [Set up a project](#set-up-a-project): [A new project from scratch](#a-new-project-from-scratch) · [A project that already has code](#a-project-that-already-has-code) · [`/discover`: prepare the documents and features](#discover-prepare-the-documents-and-features) · [When documents are missing](#when-documents-are-missing) · [One repo or several](#one-repo-or-several) · [Fill in Project facts well](#fill-in-project-facts-well) · [Bring a project up to date](#bring-a-project-up-to-date)
 - [Build a feature](#build-a-feature): [`/feature`: pick a feature](#feature-pick-a-feature) · [`/feature new`: write the spec](#feature-new-write-the-spec) · [The goal, and what it connects to](#the-goal-and-what-it-connects-to) · [Write criteria QA can check](#write-criteria-qa-can-check) · [Add a design](#add-a-design) · [`/feature plan`: split the work](#feature-plan-split-the-work) · [`/feature dispatch`: start coding](#feature-dispatch-start-coding) · [`/feature review`: code review, then QA](#feature-review-code-review-then-qa) · [When it doesn't pass](#when-it-doesnt-pass) · [Merge and finish](#merge-and-finish) · [`/feature status`: see the board](#feature-status-see-the-board) · [Spend fewer tokens](#spend-fewer-tokens) · [Big features](#big-features) · [Keep ideas in the backlog](#keep-ideas-in-the-backlog) · [Example: one feature from start to finish](#example-one-feature-from-start-to-finish)
 - [Fix a bug](#fix-a-bug): [Bug or feature?](#bug-or-feature) · [Report a bug](#report-a-bug) · [Fix it](#fix-it) · [After the merge](#after-the-merge) · [See open bugs](#see-open-bugs)
-- [Docs and progress](#docs-and-progress): [A conversation becomes documentation](#a-conversation-becomes-documentation) · [What gets written, and when](#what-gets-written-and-when) · [See where the project stands](#see-where-the-project-stands) · [Load and reload the app](#load-and-reload-the-app) · [The test guide](#the-test-guide)
+- [Docs and progress](#docs-and-progress): [A conversation becomes documentation](#a-conversation-becomes-documentation) · [What gets written, and when](#what-gets-written-and-when) · [See where the project stands](#see-where-the-project-stands) · [Load and reload the app](#load-and-reload-the-app) · [Ask once how to set something up](#ask-once-how-to-set-something-up) · [The test guide](#the-test-guide)
 - [Agents](#agents): [Analyst](#analyst) · [Developer](#developer) · [Code reviewer](#code-reviewer) · [QA engineer](#qa-engineer) · [Use one agent on its own](#use-one-agent-on-its-own) · [Change how an agent works](#change-how-an-agent-works) · [Use an improved agent in all projects](#use-an-improved-agent-in-all-projects)
 - [Languages](#languages): [What is supported now](#what-is-supported-now) · [How an agent learns your stack](#how-an-agent-learns-your-stack) · [Add a language](#add-a-language)
 - [Teach the agents](#teach-the-agents): [From an article or best practices](#from-an-article-or-best-practices) · [A whole topic, such as Node.js](#a-whole-topic-such-as-nodejs) · [One rule you already know](#one-rule-you-already-know) · [From your own work](#from-your-own-work) · [Where a lesson belongs](#where-a-lesson-belongs) · [What makes a good lesson](#what-makes-a-good-lesson) · [Correct or remove a lesson](#correct-or-remove-a-lesson) · [Back up the packs](#back-up-the-packs)
@@ -83,6 +83,7 @@ You don't have to remember exact commands. Saying the same thing in your own wor
 | **Launch and deploy** |  |  |
 | Test a finished feature next to the stable version | Nothing, it loads by itself. Later: `Show 013` | [Load the app](#load-and-reload-the-app) |
 | See how to load the app on staging or production | `/env staging` | [Load the app](#load-and-reload-the-app) |
+| Set something up for the first time | `How do I put the app on my iPhone?` | [Ask once](#ask-once-how-to-set-something-up) |
 | **Languages and knowledge** |  |  |
 | Teach the agents an article | `/improve-agents https://example.com/article` | [From an article](#from-an-article-or-best-practices) |
 | Add a language, or refresh what agents know about it | `/improve-agents node` | [Add a language](#add-a-language) |
@@ -423,7 +424,8 @@ A file that already exists is never overwritten.
 | `bugs.md` | Review, QA and `/bug` | Empty at first, then every bug of the feature |
 | `bugs/B-017-export-button/` | `/bug` | Only if you attach something |
 | `docs/environment.md`, `scripts/rebuild-app.sh` | Agents | When the first work is ready, or at setup. `/env` shows the guide |
-| `scripts/stage.json` | Agents | The same. It says how the stage builds and starts each part |
+| `docs/how-to/first-iphone-build.md` | Agents | When you ask how to set something up, or finished work needs steps only you can do |
+| `scripts/stage.json` | Agents | The same as the environment guide. It says how the stage builds and starts each part |
 | `docs/connections.md` | Agents | At setup if there is code, or when the first feature is done. The docs page draws it as a map |
 | Code, tests, corrected documents | The developer, on a branch | Reach the main branch when you merge |
 | `docs.html`, `.worktrees/`, `.prs/` | Scripts and agents | Temporary, ignored by git |
@@ -889,6 +891,7 @@ You answer in the chat, and the answer goes into the right document as a fact ab
 | A bug is found, then closed | What should work, the fix, its test, and the case the spec had missed | `bugs.md`, `spec.md` |
 | A part of the system or a connection is added | Which apps, services and databases there are, and what talks to what | `docs/connections.md` |
 | Work is ready for the first time, or a command changes | How to load, reload, check and undo each part, on each environment | `docs/environment.md`, `scripts/rebuild-app.sh` |
+| You ask how to set something up, or a first time needs your own steps | The answer as an article, with what you should see after each step | `docs/how-to/`, a link in `docs/environment.md`, Claude's memory |
 
 Your own documents keep their place and format. For code that existed before, ask for [as-built specs](#a-project-that-already-has-code), which describe what the app does today.
 
@@ -957,6 +960,25 @@ Agents write `scripts/stage.json`, which says how your parts are built and start
 | `/env backend production` | That one section |
 
 You don't write the guide. Agents create it from the project's build, deploy and CI files the first time work is ready, and correct it when a command changes. Until then `/env` says that nothing is created yet. To have it now, say "Create the environment guide". Commands nobody has tried are marked "Not tried yet". Secrets appear only by name.
+
+### Ask once how to set something up
+
+```text
+How do I put the app on my iPhone for the first time?
+```
+
+You get the steps, and Claude saves them without asking. The next time, in any session, the answer is already there:
+
+| Where | What is in it |
+| --- | --- |
+| `docs/how-to/first-iphone-build.md` | The article: what you need, each step with what you should see, what to do if it fails, and what is left for the next version |
+| `docs/environment.md` | A "First time" link in the section of that part, so `/env` shows the article too |
+| Claude's memory of this project | Your question, where the article is, and when it worked |
+| The docs page | All articles under "How to". The search finds them by the words you used |
+
+It works for anything you have to set up yourself: an Apple account and signing, a device, a permission, an API key, a store release. If finished work needs such steps, the article is written before you hear "ready". Say "it worked", and the article gets the date: from then on you only see what is left to do. Secrets appear only by name.
+
+A project that had the framework before 1.10.0 gets this with [an update](#bring-a-project-up-to-date). Say yes when Claude offers the new rule for its `CLAUDE.md`.
 
 ### The test guide
 
@@ -1288,6 +1310,7 @@ As of 1 January 2027:
 - `/discover` is new in 1.6.0. On a real project with a finished design, the analyst found every conflict that was known before and two that weren't, and changed nothing. Asking an owner the questions and saving the answers hasn't been seen in a full run.
 - `/env`, the environment guide and the automatic rebuild are new in 1.2.0. The rebuild script was tried on a small Mac app made for the test, not yet on iOS, Android or a real project.
 - The explanation of each app on the docs page is new in 1.10.0. It was tested on an invented project and looked at with the files of a real one. No QA run has saved pictures yet.
+- How-to articles are new in 1.10.0. In a trial with an invented iPhone app, a new session saved the article, the link and the memory note without being asked, and the next session answered other words from it. Nobody has followed a saved article to the end yet.
 - Goals, "Connects to" and the test guide are new in 1.8.0. The docs page was tested with them on an invented project; no real feature has gone through them yet.
 - The stage is new in 1.7.0. It was tested with small servers, Mac apps and an extension made for the test, not yet on a real project. Mac apps and extensions need a Mac.
 - In a small test, the reviewer found a known type of problem in 3 of 3 runs with packs and 0 of 2 without. That is a good sign, not proof.

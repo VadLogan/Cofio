@@ -217,6 +217,7 @@ table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.5}th{text
 <li><div><a href="#docs-page">See the whole project on one page</a><code>Build the docs page and open it</code></div></li>
 <li><div><a href="#docs-env">Test a finished feature next to the stable version</a><code>Show 013</code></div></li>
 <li><div><a href="#docs-env">See how to load the app on staging or production</a><code><b>/env</b> staging</code></div></li>
+<li><div><a href="#how-to">Set something up for the first time</a><code>How do I put the app on my iPhone?</code></div></li>
 <li><div><a href="#feature-dispatch">Start coding a ready spec</a><code><b>/feature</b> plan 012, then dispatch it</code></div></li>
 <li><div><a href="#feature-review">Check finished code</a><code><b>/feature</b> review 012</code></div></li>
 <li><div><a href="#one-task">Get a workflow made for one task (soon)</a><code>Put together a workflow for this task: replace our date library</code></div></li>
@@ -894,6 +895,7 @@ Steps: open a report, turn off Wi-Fi, click Export, turn Wi-Fi on.</pre></div>
 <tr><td>A bug is found, then closed</td><td>What should work, the fix, its test, and the case the spec had missed</td><td><code>bugs.md</code>, <code>spec.md</code></td></tr>
 <tr><td>A part of the system or a connection is added</td><td>Which apps, services and databases there are, and what talks to what</td><td><code>docs/connections.md</code></td></tr>
 <tr><td>Work is ready for the first time, or a command changes</td><td>How to load, reload, check and undo each part, on each environment</td><td><code>docs/environment.md</code>, <code>scripts/rebuild-app.sh</code></td></tr>
+<tr><td>You ask how to set something up, or a first time needs your own steps</td><td>The answer as an article, with what you should see after each step</td><td><code>docs/how-to/</code>, a link in <code>docs/environment.md</code>, Claude&#39;s memory</td></tr>
 </tbody></table>
 <p>Your own documents keep their place and format. For code that existed before, ask for <a href="#existing-project">as-built specs</a>, which describe what the app does today.</p>
 </div>
@@ -951,6 +953,17 @@ Then: say "merge 012", or the number of the step and what you saw instead</pre><
 <tr><td><code>/env staging</code></td><td>Only the staging sections</td></tr>
 <tr><td><code>/env backend production</code></td><td>That one section</td></tr></tbody></table>
 <p>You don&#39;t write the guide. Agents create it from the project&#39;s build, deploy and CI files the first time work is ready, and correct it when a command changes. Until then <code>/env</code> says that nothing is created yet. To have it now, say &quot;Create the environment guide&quot;. Commands nobody has tried are marked &quot;Not tried yet&quot;. Secrets appear only by name.</p>
+</div>
+<div class="pt">
+<h3 id="how-to" data-k="how do i set up setup install connect first time iphone ios build signing account device permission key article memory remember ask again">Ask once how to set something up</h3>
+<div class="cmd say"><pre>How do I put the app on my iPhone for the first time?</pre></div>
+<p>You get the steps, and Claude saves them without asking. The next time, in any session, the answer is already there:</p>
+<table class="stack"><thead><tr><th>Where</th><th>What is in it</th></tr></thead><tbody><tr><td><code>docs/how-to/first-iphone-build.md</code></td><td>The article: what you need, each step with what you should see, what to do if it fails, and what is left for the next version</td></tr>
+<tr><td><code>docs/environment.md</code></td><td>A "First time" link in the section of that part, so <code>/env</code> shows the article too</td></tr>
+<tr><td>Claude's memory of this project</td><td>Your question, where the article is, and when it worked</td></tr>
+<tr><td>The docs page</td><td>All articles under "How to". The search finds them by the words you used</td></tr></tbody></table>
+<p>It works for anything you have to set up yourself: an Apple account and signing, a device, a permission, an API key, a store release. If finished work needs such steps, the article is written before you hear "ready". Say "it worked", and the article gets the date: from then on you only see what is left to do. Secrets appear only by name.</p>
+<p>A project that had the framework before 1.10.0 gets this with <a href="#update-project">an update</a>. Say yes when Claude offers the new rule for its <code>CLAUDE.md</code>.</p>
 </div>
 <div class="pt">
 <h3 id="test-guide" data-k="how to test try steps check owner manual before you start permission setting only you put it back">The test guide</h3>
@@ -1295,7 +1308,8 @@ git -C ~/.claude/agent-knowledge commit -m "First packs"</pre></div>
 <tr><td><code>bugs.md</code></td><td>Review, QA and <code>/bug</code></td><td>Empty at first, then every bug of the feature</td></tr>
 <tr><td><code>bugs/B-017-export-button/</code></td><td><code>/bug</code></td><td>Only if you attach something</td></tr>
 <tr><td><code>docs/environment.md</code>, <code>scripts/rebuild-app.sh</code></td><td>Agents</td><td>When the first work is ready, or at setup. <code>/env</code> shows the guide</td></tr>
-<tr><td><code>scripts/stage.json</code></td><td>Agents</td><td>The same. It says how the stage builds and starts each part</td></tr>
+<tr><td><code>docs/how-to/first-iphone-build.md</code></td><td>Agents</td><td>When you ask how to set something up, or finished work needs steps only you can do</td></tr>
+<tr><td><code>scripts/stage.json</code></td><td>Agents</td><td>The same as the environment guide. It says how the stage builds and starts each part</td></tr>
 <tr><td><code>docs/connections.md</code></td><td>Agents</td><td>At setup if there is code, or when the first feature is done. The docs page draws it as a map</td></tr>
 <tr><td>Code, tests, corrected documents</td><td>The developer, on a branch</td><td>Reach the main branch when you merge</td></tr>
 <tr><td><code>docs.html</code>, <code>.worktrees/</code>, <code>.prs/</code></td><td>Scripts and agents</td><td>Temporary, ignored by git</td></tr>
@@ -1364,6 +1378,7 @@ python3 ~/cofio/new-project.py ~/my-app --update</pre></div>
 <li><code>/discover</code> is new in 1.6.0. On a real project with a finished design, the analyst found every conflict that was known before and two that weren't, and changed nothing. Asking an owner the questions and saving the answers hasn't been seen in a full run.</li>
 <li><code>/env</code>, the environment guide and the automatic rebuild are new in 1.2.0. The rebuild script was tried on a small Mac app made for the test, not yet on iOS, Android or a real project.</li>
 <li>The explanation of each app on the docs page is new in 1.10.0. It was tested on an invented project and looked at with the files of a real one. No QA run has saved pictures yet.</li>
+<li>How-to articles are new in 1.10.0. In a trial with an invented iPhone app, a new session saved the article, the link and the memory note without being asked, and the next session answered other words from it. Nobody has followed a saved article to the end yet.</li>
 <li>Goals, "Connects to" and the test guide are new in 1.8.0. The docs page was tested with them on an invented project; no real feature has gone through them yet.</li>
 <li>The stage is new in 1.7.0. It was tested with small servers, Mac apps and an extension made for the test, not yet on a real project. Mac apps and extensions need a Mac.</li>
 <li>In a small test, the reviewer found a known type of problem in 3 of 3 runs with packs and 0 of 2 without. That is a good sign, not proof.</li>
@@ -1390,6 +1405,7 @@ bugs/
   bugs.md                   inbox: bugs not related to any feature
   B-&lt;NNN&gt;-&lt;slug&gt;/           attachments of any bug, inbox or feature (screenshots, logs, videos)
 docs/                       requirements, implementation plan, contract.md, environment.md, connections.md, this file
+docs/how-to/&lt;slug&gt;.md       answers to "how do I…", such as the first iPhone build, one article each
 scripts/rebuild-&lt;tag&gt;.sh    rebuilds and opens a native app
 scripts/stage.json          how the stage builds and starts each part
 features/
@@ -1439,6 +1455,7 @@ CLAUDE.md                   rules, and "Project facts": everything product-speci
 <tr><td><code>features/&lt;id&gt;-&lt;slug&gt;/bugs.md</code></td><td><code>/feature new</code>, <code>/feature review</code>, <code>/bug</code></td><td>empty at first, then every bug found in the feature</td></tr>
 <tr><td><code>bugs/B-&lt;NNN&gt;-&lt;slug&gt;/</code></td><td><code>/bug</code></td><td>only if you attach something</td></tr>
 <tr><td><code>docs/environment.md</code>, <code>scripts/rebuild-&lt;tag&gt;.sh</code></td><td>agents, see &quot;Environment guide&quot;</td><td>when the first work is ready, or at setup; corrected when a command changes</td></tr>
+<tr><td><code>docs/how-to/&lt;slug&gt;.md</code></td><td>agents, see &quot;How-to articles&quot;</td><td>when the owner asks how to set up or do something, or finished work needs first-time steps; corrected when it was tried</td></tr>
 <tr><td><code>scripts/stage.json</code></td><td>agents, see &quot;Stage&quot;</td><td>when the first work is ready, or at setup; corrected when a part changes</td></tr>
 <tr><td><code>docs/connections.md</code></td><td>agents, see &quot;Map of the system&quot;</td><td>at setup or when the first feature is done; corrected when a part or connection changes</td></tr>
 <tr><td>Code, tests, corrected documents</td><td>the developer, on a branch</td><td>reach the main branch with a PR</td></tr>
@@ -1680,6 +1697,7 @@ Why: &lt;one line&gt;
 Not tried yet</pre></div>
 <ul>
 <li>The heading is always <code>## &lt;Part&gt;: &lt;environment&gt;</code>, because <code>/env</code> looks for it.</li>
+<li>Steps that are done once, such as an account or signing, are not in the section. They are a how-to article, and the section starts with a link to it: <code>**First time:** [&lt;title&gt;](how-to/&lt;slug&gt;.md)</code>.</li>
 <li>An extension has its own sections and says whether it is loaded with its app or separately.</li>
 <li>An app store release: the build and upload steps, and that review comes between upload and live.</li>
 <li>Production always has the warning and &quot;Undo&quot;.</li>
@@ -1728,6 +1746,51 @@ echo "Ready: $target, built from $src"</pre></div>
 <li>It never deletes the app&#39;s data, never uploads, and never touches staging or production.</li>
 <li>Check it with <code>bash -n</code>, then by the first run below.</li>
 </ul>
+<h4 id="file-process--how-to-articles">How-to articles</h4>
+<p>The owner asks a question like &quot;how do I put it on my iPhone?&quot; once. The answer becomes an article, <code>docs/how-to/&lt;slug&gt;.md</code> in the root, and every later session finds it there.</p>
+<p><strong>Look first.</strong> Before you work out such an answer, search <code>docs/how-to/</code> and <code>docs/environment.md</code>, also for other words with the same meaning. There is an article: answer from it, name its path, and correct it if something changed.</p>
+<p><strong>Write one,</strong> in the same turn as the answer and without asking, when:</p>
+<ul>
+<li>the owner asks how to set up, install, connect, release or use something of this project or a tool it needs, in a command or in plain talk, and nothing written answers it</li>
+<li>finished work needs steps that only the owner can do the first time: an account, signing, a permission, a device, a key. Write it before you say &quot;ready&quot;</li>
+</ul>
+<p>Not for questions about the code, and not for what one section of the environment guide already answers.</p>
+<div class="cmd"><pre># Put the app on your iPhone for the first time
+
+After this, My App runs on your own iPhone, and new versions need only step 5.
+
+Asked as: first iOS build, run it on my iPhone, signing in Xcode, "Untrusted Developer"
+
+## Before you start
+- An iPhone with its cable, and an Apple account. With a free one the app stops after 7 days: then do step 5 again
+
+## Steps
+1. In Xcode, open Settings → Accounts and add your Apple account. → It is listed with a team.
+2. Open `my-app-ios/MyApp.xcodeproj`, choose the app under Targets, then Signing &amp; Capabilities, and pick your team. → No red line is left.
+3. Connect the iPhone and tap Trust on it. → Its name can be chosen at the top of Xcode.
+4. On the iPhone, open Settings → Privacy &amp; Security → Developer Mode, switch it on and restart. → It asks you once more after the restart.
+5. Press Run in Xcode. → My App opens. The first time the iPhone may say "Untrusted Developer" instead: do step 6.
+6. On the iPhone, open Settings → General → VPN &amp; Device Management, choose your account and trust it. Then step 5 again. → My App opens.
+
+## If it doesn't work
+- Developer Mode is missing: it appears after the iPhone was connected to Xcode once
+
+## From now on
+Steps 1 to 4 and 6 are done once per Mac and iPhone. A new version: `/env iphone local`
+
+Not tried yet</pre></div>
+<ul>
+<li>The title is what the owner wants to do. Below it one sentence with what they have afterwards, then <code>Asked as:</code> with the words they used and others that mean the same: the search finds them.</li>
+<li>Steps as in &quot;The test guide&quot;: one action each, words as on the screen, then <code>→</code> and what they should see. Take them from the project&#39;s files and the official documentation for the versions in use. Never invent one; say what is unknown.</li>
+<li>Secrets appear by name, with where to find the value. Never the value.</li>
+<li><code>Not tried yet</code> stays until it worked. Then it becomes <code>Worked on &lt;date&gt;</code>, and nobody sends the owner through the one-time steps again. Something was different: correct the step, or add it under &quot;If it doesn&#39;t work&quot;.</li>
+</ul>
+<p><strong>The answer is in one place, and two others point to it:</strong></p>
+<ol>
+<li><strong>The environment guide.</strong> The section of that part gets the line <code>**First time:** [Put the app on your iPhone for the first time](how-to/first-iphone-build.md)</code>. <code>/env</code> shows the article with the section.</li>
+<li><strong>Claude&#39;s memory</strong> for this project, if the session has one: the question in the owner&#39;s words, the path of the article, and the date when it worked. Not the steps, they would go out of date there.</li>
+</ol>
+<p>It stays in the root on <code>main</code>, never only in the chat or in a README on a feature&#39;s branch. An agent in another repo reports such steps, and the root session writes the article. The docs page shows all of them under &quot;How to&quot;.</p>
 <h3 id="file-process--stage">Stage</h3>
 <p>The stage is a second copy of the product on the owner&#39;s machine, for testing a finished feature or fix before it is merged: the changed part from its branch, everything else from <code>main</code>. The stable version and its data stay as they are. It is not staging, which is online and only the owner&#39;s.</p>
 <p><code>scripts/stage.py</code> does all of it, and agents run it:</p>
@@ -1775,7 +1838,7 @@ echo "Ready: $target, built from $src"</pre></div>
 <h4 id="file-process--when-it-is-ready">When it is ready</h4>
 <p>Work is ready when a feature has passed code review and QA (a sub-feature: when it has landed on the parent branch), or a bug fix has passed its tests. Its PR is open and stays open until the owner has tested it. Whoever finished the work then does this without being asked: the root session for a feature, the session that fixed it for a bug.</p>
 <ol>
-<li><strong>Guide, script and <code>stage.json</code>.</strong> Create them if missing. Correct the rebuild script and <code>stage.json</code> if the change made them wrong. Corrections to staging and production sections wait until the merge, because until then the old commands are the right ones.</li>
+<li><strong>Guide, script and <code>stage.json</code>.</strong> Create them if missing. Correct the rebuild script and <code>stage.json</code> if the change made them wrong. Corrections to staging and production sections wait until the merge, because until then the old commands are the right ones. Steps the owner has to do once get their article now (&quot;How-to articles&quot;).</li>
 <li><strong>Load the stage:</strong> <code>python3 scripts/stage.py up &lt;id&gt;</code> in the root (a sub-feature: the parent&#39;s id). If it stops, it names the step: correct <code>stage.json</code> and run it again. If the product itself is wrong, it is a finding and goes back like one.
 <strong>Another feature is on the stage:</strong> leave it, the owner may be testing it. Say that this one is finished and waits. It is loaded after that merge, or when the owner says &quot;show 013&quot; (<code>down</code>, then <code>up 013</code>).
 &quot;Safety&quot; in Project facts wins: if it forbids the run, give the command instead.</li>
@@ -1802,7 +1865,7 @@ Then: say "merge 012", or the number of the step and what you saw instead</pre><
 <h4 id="file-process--the-test-guide">The test guide</h4>
 <p>It lets the owner check that the goal is reached, without knowing the code. QA writes it for a feature, the agent that made the fix for a bug. A feature&#39;s guide is kept in its <code>tasks.md</code>, and every guide goes into the PR. A parent has no <code>tasks.md</code>: join the steps of its sub-features in the report and the PR.</p>
 <ul>
-<li><strong>Before you start:</strong> everything the owner has to do in the system or an account before step 1: a permission, a setting, a restart, a sign-in, test data. For each, the exact path to click, why it is needed, and if it is once or every time. What an agent or the stage can do, it does, and it isn&#39;t listed. Nothing to do: &quot;Nothing to set up&quot;.</li>
+<li><strong>Before you start:</strong> everything the owner has to do in the system or an account before step 1: a permission, a setting, a restart, a sign-in, test data. For each, the exact path to click, why it is needed, and if it is once or every time. What a how-to article explains gets one line with its path, or nothing if it says <code>Worked on</code>. What an agent or the stage can do, it does, and it isn&#39;t listed. Nothing to do: &quot;Nothing to set up&quot;.</li>
 <li><strong>Steps:</strong> one action each, then <code>→</code> and what they should see. Words as they stand on the screen, no file names, functions or test names. First the goal from start to end, then the ways out that matter (cancel, wrong input, doing it twice). About ten at most; the criteria hold the rest. A bug: the steps that used to show it, and what happens now.</li>
 <li><strong><code>Only you:</code></strong> and the reason, at the end of the line of each step that no agent could check in any way. The docs page counts these.</li>
 <li><strong>A command</strong> only if there is no other way: where to run it, the exact line, and the answer to expect.</li>
@@ -2117,7 +2180,7 @@ branch only, branch pushed, no PR yet. Reply with the commit of each task.
 Don't edit files outside this repo, or features/, bugs/ and backlog.md in it. If the spec is unclear, ask rather than guess.</pre></div>
 <ol start="6">
 <li>Set <code>Status: in-progress</code> in <code>spec.md</code>.</li>
-<li>Add the &quot;Project facts to add or correct&quot; from its report to <code>CLAUDE.md</code> after checking them.</li>
+<li>Add the &quot;Project facts to add or correct&quot; from its report to <code>CLAUDE.md</code> after checking them. &quot;First-time steps only the owner can do&quot; become an article (&quot;How-to articles&quot; in <code>docs/orchestration.md</code>).</li>
 <li>When a session reports that it&#39;s done, note <code>done &lt;commit&gt;</code> at the end of each task&#39;s line and go on to <code>review</code> without being asked.</li>
 </ol>
 <h3 id="file-feature--status">status</h3>
@@ -2245,7 +2308,7 @@ If the fix turns out to need a contract or design change, stop and say so.</pre>
 <li><strong>If the bug shows the spec was missing something, update the spec.</strong> Add the missing acceptance criterion to the feature&#39;s <code>spec.md</code>, so the spec describes the feature as it really is and the next review catches a regression. Inconsistencies often end here.</li>
 <li>A fixed bug never reopens a <code>done</code> feature: the feature stays <code>done</code>.</li>
 <li>If the bug shows something that holds in other projects too, or an agent should have caught it, add a proposed lesson to <code>~/.claude/agent-knowledge/inbox.md</code>.</li>
-<li>Correct <code>docs/environment.md</code> if the fix changed how a part is loaded.</li>
+<li>Correct <code>docs/environment.md</code> if the fix changed how a part is loaded, and the article in <code>docs/how-to/</code> if it changed how something is set up.</li>
 <li>Follow &quot;After the merge&quot; in <code>docs/orchestration.md</code>: close the stage, update the stable version, load the next finished one. Then remove the worktree.</li>
 </ol>
 <h3 id="file-bug--open-bugs">Open bugs</h3>
@@ -2256,10 +2319,17 @@ If the fix turns out to need a contract or design change, stop and say so.</pre>
 <div class="band"><h2>/env</h2><p>What Claude follows when you type /env, to show how to load each part.</p><p class="src"><code>.claude/skills/env/SKILL.md</code><a href="https://github.com/VadLogan/cofio/blob/main/template/.claude/skills/env/SKILL.md">Open on GitHub</a></p></div>
 <div class="paper"><div class="pt">
 <details><summary>Settings at the top of the file</summary><div class="cmd wrap"><pre>name: env
-description: Show how to load, reload, check and undo a part of this project (app, extension, frontend, backend) locally, on staging or on production, from the project's environment guide. Read-only. Use when the user says "/env", "/env staging", "/env backend production", or asks how to launch, rebuild, restart, deploy or roll back a part of the product. Not for environment variables.</pre></div></details>
-<p>Shows what is written in <code>docs/environment.md</code>, in the root folder. It reads and shows: it changes no file and runs none of the commands in the guide. If &quot;Documents&quot; in Project facts (root <code>CLAUDE.md</code>) names another file for the environment guide, use that one.</p>
+description: Show how to load, reload, check and undo a part of this project (app, extension, frontend, backend) locally, on staging or on production, from the project's environment guide, and answer how to set something up for the first time (a first iPhone build, an account, signing, a device) from its how-to articles. Use when the user says "/env", "/env staging", "/env backend production", or asks how to launch, rebuild, restart, deploy or roll back a part of the product, or "how do I set up / install / connect …" in this project. Not for environment variables.</pre></div></details>
+<p>Shows what is written in <code>docs/environment.md</code>, in the root folder. It reads and shows: it runs none of the commands in the guide, and writes only a how-to article that is missing. If &quot;Documents&quot; in Project facts (root <code>CLAUDE.md</code>) names another file for the environment guide, use that one.</p>
 <p>Each part and environment is one section, <code>## &lt;Part&gt;: &lt;environment&gt;</code>:</p>
 <div class="cmd sh"><pre>grep -nE '^## .+: ' docs/environment.md</pre></div>
+<p><strong>&quot;How do I…&quot;, or words that fit an article</strong> in <code>docs/how-to/</code>: look there first, also for other words with the same meaning.</p>
+<div class="cmd sh"><pre>grep -rilE '&lt;word&gt;|&lt;other word&gt;' docs/how-to docs/environment.md 2&gt;/dev/null</pre></div>
+<ul>
+<li><strong>One fits:</strong> show it as it is written, with its path. It says <code>Worked on</code>: the one-time steps are done, so say that and show what is left, unless they want all of it.</li>
+<li><strong>Nothing answers it:</strong> work it out, answer, and save the article in the same turn, as &quot;How-to articles&quot; in <code>docs/orchestration.md</code> says: the article, the link in the guide, and the question with its path in your memory. Don&#39;t ask whether to save it.</li>
+</ul>
+<p>Otherwise it is about loading a part:</p>
 <ol>
 <li><strong>No file, or no section:</strong> say that nothing is created yet, then explain in your own words:<ul>
 <li>Nobody has to write it. Agents create it the next time a feature passes review or a bug is fixed, from the project&#39;s own build, deploy and CI files, and ask only what those don&#39;t say.</li>
@@ -2271,8 +2341,8 @@ description: Show how to load, reload, check and undo a part of this project (ap
 <li><strong>Several:</strong> words after <code>/env</code> narrow the list (<code>/env staging</code>, <code>/env backend production</code>); <code>/env all</code> shows everything. One left: show it. Several left: let the user pick, with the question tool if you have it, else a numbered list. More than four: ask for the part first, then the environment. Show the section they picked and ask nothing else.
 No section matches their words: say so and offer the ones that exist.</li>
 </ol>
-<p><strong>Show</strong> the section as it is written, commands in their own <code>bash</code> blocks, with its warning and its &quot;Not tried yet&quot; line. Don&#39;t shorten it or add commands. End with the path of the file.</p>
-<p>If they say a command worked or failed, that is a correction to the guide: follow &quot;Environment guide&quot; in <code>docs/orchestration.md</code>.</p>
+<p><strong>Show</strong> the section as it is written, commands in their own <code>bash</code> blocks, with its warning and its &quot;Not tried yet&quot; line. Don&#39;t shorten it or add commands. It links a &quot;First time&quot; article that doesn&#39;t say <code>Worked on</code> yet: show that article before the section. End with the path of the file.</p>
+<p>If they say a command worked or failed, that is a correction to the guide or the article: follow &quot;Environment guide&quot; in <code>docs/orchestration.md</code>, and write <code>Worked on &lt;date&gt;</code> if it worked.</p>
 </div></div>
 </section>
 <section id="file-new-project" class="file" data-nav="/new-project" data-k="instructions setup">
@@ -2309,7 +2379,7 @@ description: Set up the owner's feature and bug workflow (/discover, /feature, /
 <ul>
 <li><strong><code>CLAUDE.md</code>, Project facts:</strong> replace every <code>TODO</code>. <code>&lt;source&gt;/example-project-facts.md</code> shows the level of detail. Write only commands that exist, and run each test command once. Under &quot;Documents&quot; list every document an agent may need, and delete the example row. <code>Group</code> is its shelf on the docs page: Product, Technical, Running it or How we work. Correct the main branch and the code host if the script guessed wrong. For a project without code, write <code>After 001: &lt;planned command&gt;</code> under tests and QA. With several repos, also write the contract in <code>docs/contract.md</code>.</li>
 <li><strong>Requirements:</strong> if the project has none, write <code>docs/requirements.md</code> in the form <code>.claude/skills/discover/SKILL.md</code> gives, with what you know so far. For an existing app, also what it does today. Step 4 completes it and fills <code>backlog.md</code>.</li>
-<li><strong><code>docs/environment.md</code>:</strong> if the project already has something to launch, write it and the rebuild scripts as &quot;Environment guide&quot; in its <code>docs/orchestration.md</code> says, and list it under &quot;Documents&quot;. Write <code>scripts/stage.json</code> too, as &quot;Stage&quot; there says. Otherwise skip both: agents write it when the first work is ready. <code>/env</code> shows it.</li>
+<li><strong><code>docs/environment.md</code>:</strong> if the project already has something to launch, write it and the rebuild scripts as &quot;Environment guide&quot; in its <code>docs/orchestration.md</code> says, and list it under &quot;Documents&quot;. Write <code>scripts/stage.json</code> too, as &quot;Stage&quot; there says. Otherwise skip both: agents write it when the first work is ready. <code>/env</code> shows it. Steps done once (an account, signing, a first build on a phone), also when they stand in a README, become articles in <code>docs/how-to/</code>, as &quot;How-to articles&quot; there says.</li>
 <li><strong><code>docs/connections.md</code>:</strong> if there is code, write which apps, services and databases it has and what talks to what, as &quot;Map of the system&quot; in <code>docs/orchestration.md</code> says. Otherwise skip it: it is written when the first feature is done.</li>
 </ul>
 <p>Check: <code>new-project.py &lt;folder&gt; --check</code> ends with <code>ready</code>, and <code>python3 scripts/docs-site.py</code> runs in the new folder. Then commit in the root: <code>process: feature and bug workflow</code>.</p>
@@ -2323,7 +2393,7 @@ description: Set up the owner's feature and bug workflow (/discover, /feature, /
 <p>If this session was started in another folder, the new project&#39;s commands and agents aren&#39;t loaded in it. Steps 4 and 5 work by following the files; tell the user to open a session in the new folder before <code>dispatch</code>.</p>
 <h3 id="file-new-project--update-a-project">Update a project</h3>
 <div class="cmd sh"><pre>python3 &lt;source&gt;/new-project.py &lt;folder&gt; --update</pre></div>
-<p>It brings in the newest process files, keeps what this project improved in them, and leaves <code>CLAUDE.md</code> alone. If both changed the same lines, it names the files: combine them with the user. Improvements it kept can go to all projects with <code>/cofio share</code>. Show <code>git diff --stat</code>, compare the rules above &quot;Project facts&quot; with <code>&lt;source&gt;/template/CLAUDE.md</code> and offer the differences. Run <code>--check</code>: a project set up long ago may lack parts of Project facts; fill them in as in step 3. Without <code>docs/connections.md</code>, offer to write it. Commit when the user agrees, only the framework&#39;s files and <code>CLAUDE.md</code>, not their other work.</p>
+<p>It brings in the newest process files, keeps what this project improved in them, and leaves <code>CLAUDE.md</code> alone. If both changed the same lines, it names the files: combine them with the user. Improvements it kept can go to all projects with <code>/cofio share</code>. Show <code>git diff --stat</code>, compare the rules above &quot;Project facts&quot; with <code>&lt;source&gt;/template/CLAUDE.md</code> and offer the differences. Run <code>--check</code>: a project set up long ago may lack parts of Project facts; fill them in as in step 3. Without <code>docs/connections.md</code>, offer to write it. Without <code>docs/how-to/</code>, look for first-time steps that are already written (the environment guide, a README, also on an open feature branch) and offer to make them articles. Commit when the user agrees, only the framework&#39;s files and <code>CLAUDE.md</code>, not their other work.</p>
 </div></div>
 </section>
 <section id="file-improve" class="file" data-nav="/improve-agents" data-k="instructions teach learn">
@@ -2561,6 +2631,7 @@ Differs from the spec: &lt;or none&gt;
 New dependencies: &lt;or none&gt;
 Project facts to add or correct: &lt;or none&gt;
 Environment guide, rebuild script or stage.json to correct: &lt;or none&gt;
+First-time steps only the owner can do: &lt;account, signing, permission, device or key, with each step and what they should see; or none&gt;
 Noticed, not changed: &lt;or none&gt;
 Lessons: &lt;at most 3 new lessons for the shared knowledge, or None: something this work showed that would have prevented a problem and holds in other projects too, with its evidence&gt;</pre></div>
 <p>When you get code review or QA findings, from your own work or an earlier session&#39;s: fix each one on this branch, or say with evidence why it&#39;s wrong. Run the checks again and reply with the new commit and what you did per finding.</p>
@@ -2911,6 +2982,7 @@ Checked for: &lt;versions&gt;, &lt;date&gt;
 <li>Code: every feature gets <code>feature/&lt;id&gt;-&lt;slug&gt;</code> (the same name in each repo it touches), every bug gets <code>fix/B-&lt;NNN&gt;-&lt;slug&gt;</code>, each in its own worktree, each ending in a PR to <code>main</code> (features: after code review and QA).</li>
 <li>Contract changes go first, in the order given in &quot;Project facts&quot;.</li>
 <li>Finished work is loaded on the stage, a second copy next to the stable version, and the owner is told what to try, without asking: &quot;Stage&quot; in <code>docs/orchestration.md</code>. It stays in its PR until the owner has tested it; a problem they find is fixed on the same branch. <code>docs/environment.md</code> says how to load each part (<code>/env</code> shows it). Never run its staging or production commands; the owner does.</li>
+<li>The owner never has to ask the same &quot;how do I…&quot; twice. They ask how to set up, install, connect or release something, such as a first iPhone build: look in <code>docs/how-to/</code> and <code>docs/environment.md</code> first. Nothing there: work it out, and in the same turn save the answer as an article in <code>docs/how-to/</code>, link it in <code>docs/environment.md</code>, and put the question with the article&#39;s path in your memory (&quot;How-to articles&quot; in <code>docs/orchestration.md</code>).</li>
 <li>Merging PRs is the owner&#39;s call. Don&#39;t merge without being asked.</li>
 </ul>
 <h3 id="file-claude--docs-site">Docs site</h3>

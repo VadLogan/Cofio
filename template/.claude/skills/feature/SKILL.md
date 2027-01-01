@@ -185,7 +185,7 @@ Don't edit files outside this repo, or features/, bugs/ and backlog.md in it. If
 ```
 
 6. Set `Status: in-progress` in `spec.md`.
-7. Add the "Project facts to add or correct" from its report to `CLAUDE.md` after checking them.
+7. Add the "Project facts to add or correct" from its report to `CLAUDE.md` after checking them. "First-time steps only the owner can do" become an article ("How-to articles" in `docs/orchestration.md`).
 8. When a session reports that it's done, note `done <commit>` at the end of each task's line and go on to `review` without being asked.
 
 ## status

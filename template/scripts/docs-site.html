@@ -316,7 +316,7 @@ const designLink = url => `<p style="margin:16px 0 0"><a href="${esc(url)}">Open
 const DRAW_MAP = 'Write docs/connections.md, as docs/orchestration.md says under "Map of the system"';
 
 /* ---------- overview ---------- */
-const SHELF = { Product: `What ${D.name} must do and how it should look`, Technical: 'How the parts work and talk to each other', 'Running it': 'How to load each part and send out a version', 'How we work': 'How an idea becomes a merged feature, and who does what' };
+const SHELF = { Product: `What ${D.name} must do and how it should look`, Technical: 'How the parts work and talk to each other', 'How to': 'Steps for you: what to set up the first time, and what you asked before', 'Running it': 'How to load each part and send out a version', 'How we work': 'How an idea becomes a merged feature, and who does what' };
 const shelves = [...new Set([...D.groups, ...D.documents.map(d => d.group)])], onShelf = g => D.documents.filter(d => d.group === g);
 const inGroup = (g, list = D.features) => list.filter(f => f.group === g);
 const waiting = [...inGroup('turn').sort(newest), ...D.bugs.filter(b => b.group === 'turn')];
@@ -550,8 +550,9 @@ function idea(b) {
 /* ---------- documentation ---------- */
 const { pic, SHAPE } = DocsMap, put = (k, x, y) => `<g transform="translate(${x} ${y}) scale(.68)">${SHAPE[k]}</g>`;
 const MINI = `<svg class="mini" viewBox="0 0 230 160" aria-hidden="true"><path d="M8 58l48 24v8L8 66z" fill="var(--edge-l)"/><path d="M56 82l48-24v8L56 90z" fill="var(--edge-r)"/><path d="M8 58l48-24 48 24-48 24z" fill="var(--slab)"/><path d="M76 97.5l94 47v8l-94-47z" fill="var(--cloud-l)"/><path d="M170 144.5l48-24v8l-48 24z" fill="var(--cloud-r)"/><path d="M76 97.5l48-24 94 47-48 24z" fill="var(--slab)"/><path d="M74 67 104 82" stroke="var(--wire)" stroke-width="2"/>${put('window', 56, 58)}${put('server', 124, 97.5)}${put('database', 171, 121)}</svg>`;
+const tried = t => { const m = t.match(/^(?:(Not tried yet)|Worked on (.+?))\.?\s*$/m); return m && (m[1] || `Worked on ${day(m[2], 'short')}`); }; // the last line of a how-to article
 function docsPage(params) {
-  const groups = shelves.filter(g => g === 'Technical' || onShelf(g).length), item = d => `<li class="n"><div><h3><a href="#${encodeURI(d.path)}">${inline(d.title)}</a></h3><p>${esc(firstSentence(sections(D.docs[d.path].text.replace(/^# .+\n/m, ''))[0].body))}${d.when ? ` Read it when ${inline(d.when)}.` : ''}</p></div><small>${D.docs[d.path].updated ? day(D.docs[d.path].updated) : ''}</small></li>`;
+  const groups = shelves.filter(g => g === 'Technical' || onShelf(g).length), item = d => `<li class="n"><div><h3><a href="#${encodeURI(d.path)}">${inline(d.title)}</a></h3><p>${esc(firstSentence(sections(D.docs[d.path].text.replace(/^# .+\n/m, ''))[0].body))}${d.when ? ` Read it when ${inline(d.when)}.` : ''}</p></div><small>${d.path.startsWith('docs/how-to/') && tried(D.docs[d.path].text) || (D.docs[d.path].updated ? day(D.docs[d.path].updated) : '')}</small></li>`;
   const map = `<li class="n"><div><h3><a href="#connects">How it connects</a></h3><p>${D.map ? 'A map of every app, service and database: what each one does, where it runs and what it talks to.' : 'A map of every app, service and database. It has not been drawn yet.'}</p></div><a href="#connects" tabindex="-1" aria-hidden="true">${MINI}</a></li>`;
   draw(`<h1>Documentation</h1><p class="say" style="margin-bottom:40px">${count(D.documents.length, 'document')} and a map. What a single feature does is on its own page, under Features.</p>${groups.map(g => `<section class="shelf" id="g-${slug(g)}"><div><h2>${esc(g)}</h2><p>${esc(SHELF[g] || '')}</p></div><ul class="l">${g === 'Technical' ? map : ''}${onShelf(g).map(item).join('')}</ul></section>`).join('')}`, 'Documentation');
   document.getElementById('g-' + params.get('g'))?.scrollIntoView();

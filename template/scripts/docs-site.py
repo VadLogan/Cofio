@@ -267,7 +267,7 @@ def read_backlog(docs):
     return items
 
 
-GROUPS = ["Product", "Technical", "Running it", "How we work"]
+GROUPS = ["Product", "Technical", "How to", "Running it", "How we work"]
 
 
 def doc_group(path):
@@ -275,6 +275,8 @@ def doc_group(path):
     own = DOCUMENTS.get(path, {}).get("group", "")
     if own:
         return next((g for g in GROUPS if g.lower() == own.lower()), own)
+    if path.startswith("docs/how-to/"):
+        return "How to"
     name = path.rsplit("/", 1)[-1].lower()
     for group, known in {"How we work": r"orchestration|claude|contributing|workflow|process", "Running it": r"environment|setup|release|deploy|install|runbook",
                          "Product": r"requirement|product|design|roadmap|plan|legal|privacy|vision"}.items():
@@ -336,7 +338,7 @@ def collect():
     """(docs, features, bugs, backlog): everything the page and the status list are made from."""
     (dates, first), merged, docs = last_changes(), merged_branches(), {}
     listed = [ROOT / p for p in ["CLAUDE.md", *DOCUMENTS] if p.endswith(".md") and (ROOT / p).is_file() and (ROOT / p).resolve().is_relative_to(ROOT)]
-    for p in [ROOT / "backlog.md", *dict.fromkeys([*listed, *sorted((ROOT / "docs").glob("*.md"))]),
+    for p in [ROOT / "backlog.md", *dict.fromkeys([*listed, *sorted((ROOT / "docs").glob("*.md")), *sorted((ROOT / "docs/how-to").glob("*.md"))]),
               *sorted((ROOT / "bugs").rglob("*.md")), *sorted((ROOT / "features").rglob("*.md"))]:
         path, text = p.relative_to(ROOT).as_posix(), p.read_text(encoding="utf-8")
         title = re.search(r"^# (.+)$", text, re.M)

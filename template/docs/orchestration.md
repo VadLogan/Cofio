@@ -19,6 +19,7 @@ bugs/
   bugs.md                   inbox: bugs not related to any feature
   B-<NNN>-<slug>/           attachments of any bug, inbox or feature (screenshots, logs, videos)
 docs/                       requirements, implementation plan, contract.md, environment.md, connections.md, this file
+docs/how-to/<slug>.md       answers to "how do I…", such as the first iPhone build, one article each
 scripts/rebuild-<tag>.sh    rebuilds and opens a native app
 scripts/stage.json          how the stage builds and starts each part
 features/
@@ -86,6 +87,7 @@ Setup never overwrites a file that exists.
 | `features/<id>-<slug>/bugs.md` | `/feature new`, `/feature review`, `/bug` | empty at first, then every bug found in the feature |
 | `bugs/B-<NNN>-<slug>/` | `/bug` | only if you attach something |
 | `docs/environment.md`, `scripts/rebuild-<tag>.sh` | agents, see "Environment guide" | when the first work is ready, or at setup; corrected when a command changes |
+| `docs/how-to/<slug>.md` | agents, see "How-to articles" | when the owner asks how to set up or do something, or finished work needs first-time steps; corrected when it was tried |
 | `scripts/stage.json` | agents, see "Stage" | when the first work is ready, or at setup; corrected when a part changes |
 | `docs/connections.md` | agents, see "Map of the system" | at setup or when the first feature is done; corrected when a part or connection changes |
 | Code, tests, corrected documents | the developer, on a branch | reach the main branch with a PR |
@@ -398,6 +400,7 @@ Not tried yet
 ````
 
 - The heading is always `## <Part>: <environment>`, because `/env` looks for it.
+- Steps that are done once, such as an account or signing, are not in the section. They are a how-to article, and the section starts with a link to it: `**First time:** [<title>](how-to/<slug>.md)`.
 - An extension has its own sections and says whether it is loaded with its app or separately.
 - An app store release: the build and upload steps, and that review comes between upload and live.
 - Production always has the warning and "Undo".
@@ -450,6 +453,58 @@ echo "Ready: $target, built from $src"
 - An extension inside the app is rebuilt with it. Add a step to register it again only if this project needs one.
 - It never deletes the app's data, never uploads, and never touches staging or production.
 - Check it with `bash -n`, then by the first run below.
+
+### How-to articles
+
+The owner asks a question like "how do I put it on my iPhone?" once. The answer becomes an article, `docs/how-to/<slug>.md` in the root, and every later session finds it there.
+
+**Look first.** Before you work out such an answer, search `docs/how-to/` and `docs/environment.md`, also for other words with the same meaning. There is an article: answer from it, name its path, and correct it if something changed.
+
+**Write one,** in the same turn as the answer and without asking, when:
+
+- the owner asks how to set up, install, connect, release or use something of this project or a tool it needs, in a command or in plain talk, and nothing written answers it
+- finished work needs steps that only the owner can do the first time: an account, signing, a permission, a device, a key. Write it before you say "ready"
+
+Not for questions about the code, and not for what one section of the environment guide already answers.
+
+````markdown
+# Put the app on your iPhone for the first time
+
+After this, My App runs on your own iPhone, and new versions need only step 5.
+
+Asked as: first iOS build, run it on my iPhone, signing in Xcode, "Untrusted Developer"
+
+## Before you start
+- An iPhone with its cable, and an Apple account. With a free one the app stops after 7 days: then do step 5 again
+
+## Steps
+1. In Xcode, open Settings → Accounts and add your Apple account. → It is listed with a team.
+2. Open `my-app-ios/MyApp.xcodeproj`, choose the app under Targets, then Signing & Capabilities, and pick your team. → No red line is left.
+3. Connect the iPhone and tap Trust on it. → Its name can be chosen at the top of Xcode.
+4. On the iPhone, open Settings → Privacy & Security → Developer Mode, switch it on and restart. → It asks you once more after the restart.
+5. Press Run in Xcode. → My App opens. The first time the iPhone may say "Untrusted Developer" instead: do step 6.
+6. On the iPhone, open Settings → General → VPN & Device Management, choose your account and trust it. Then step 5 again. → My App opens.
+
+## If it doesn't work
+- Developer Mode is missing: it appears after the iPhone was connected to Xcode once
+
+## From now on
+Steps 1 to 4 and 6 are done once per Mac and iPhone. A new version: `/env iphone local`
+
+Not tried yet
+````
+
+- The title is what the owner wants to do. Below it one sentence with what they have afterwards, then `Asked as:` with the words they used and others that mean the same: the search finds them.
+- Steps as in "The test guide": one action each, words as on the screen, then `→` and what they should see. Take them from the project's files and the official documentation for the versions in use. Never invent one; say what is unknown.
+- Secrets appear by name, with where to find the value. Never the value.
+- `Not tried yet` stays until it worked. Then it becomes `Worked on <date>`, and nobody sends the owner through the one-time steps again. Something was different: correct the step, or add it under "If it doesn't work".
+
+**The answer is in one place, and two others point to it:**
+
+1. **The environment guide.** The section of that part gets the line `**First time:** [Put the app on your iPhone for the first time](how-to/first-iphone-build.md)`. `/env` shows the article with the section.
+2. **Claude's memory** for this project, if the session has one: the question in the owner's words, the path of the article, and the date when it worked. Not the steps, they would go out of date there.
+
+It stays in the root on `main`, never only in the chat or in a README on a feature's branch. An agent in another repo reports such steps, and the root session writes the article. The docs page shows all of them under "How to".
 
 ## Stage
 
@@ -513,7 +568,7 @@ Agents write it the first time work is ready, from the project's own files, like
 
 Work is ready when a feature has passed code review and QA (a sub-feature: when it has landed on the parent branch), or a bug fix has passed its tests. Its PR is open and stays open until the owner has tested it. Whoever finished the work then does this without being asked: the root session for a feature, the session that fixed it for a bug.
 
-1. **Guide, script and `stage.json`.** Create them if missing. Correct the rebuild script and `stage.json` if the change made them wrong. Corrections to staging and production sections wait until the merge, because until then the old commands are the right ones.
+1. **Guide, script and `stage.json`.** Create them if missing. Correct the rebuild script and `stage.json` if the change made them wrong. Corrections to staging and production sections wait until the merge, because until then the old commands are the right ones. Steps the owner has to do once get their article now ("How-to articles").
 2. **Load the stage:** `python3 scripts/stage.py up <id>` in the root (a sub-feature: the parent's id). If it stops, it names the step: correct `stage.json` and run it again. If the product itself is wrong, it is a finding and goes back like one.
    **Another feature is on the stage:** leave it, the owner may be testing it. Say that this one is finished and waits. It is loaded after that merge, or when the owner says "show 013" (`down`, then `up 013`).
    "Safety" in Project facts wins: if it forbids the run, give the command instead.
@@ -545,7 +600,7 @@ Say "ready" only after `up` ended well and you saw the change run. If it didn't,
 
 It lets the owner check that the goal is reached, without knowing the code. QA writes it for a feature, the agent that made the fix for a bug. A feature's guide is kept in its `tasks.md`, and every guide goes into the PR. A parent has no `tasks.md`: join the steps of its sub-features in the report and the PR.
 
-- **Before you start:** everything the owner has to do in the system or an account before step 1: a permission, a setting, a restart, a sign-in, test data. For each, the exact path to click, why it is needed, and if it is once or every time. What an agent or the stage can do, it does, and it isn't listed. Nothing to do: "Nothing to set up".
+- **Before you start:** everything the owner has to do in the system or an account before step 1: a permission, a setting, a restart, a sign-in, test data. For each, the exact path to click, why it is needed, and if it is once or every time. What a how-to article explains gets one line with its path, or nothing if it says `Worked on`. What an agent or the stage can do, it does, and it isn't listed. Nothing to do: "Nothing to set up".
 - **Steps:** one action each, then `→` and what they should see. Words as they stand on the screen, no file names, functions or test names. First the goal from start to end, then the ways out that matter (cancel, wrong input, doing it twice). About ten at most; the criteria hold the rest. A bug: the steps that used to show it, and what happens now.
 - **`Only you:`** and the reason, at the end of the line of each step that no agent could check in any way. The docs page counts these.
 - **A command** only if there is no other way: where to run it, the exact line, and the answer to expect.

@@ -5,19 +5,20 @@
   virtual-mac.py answer virtual    the owner agreed to the virtual Mac
   virtual-mac.py answer screen     the owner wants the tests on their own screen
   virtual-mac.py setup             download it, only after that yes and with enough space
-  virtual-mac.py start 012         a fresh copy without a window, for the tests of 012 (or B-014)
-  virtual-mac.py push <path>       copy an app or folder into ~/Apps of that copy
-  virtual-mac.py run "<command>"   run a shell command in it, such as: open ~/Apps/'My App.app'
-  virtual-mac.py shot <file.png>   a picture of its screen
-  virtual-mac.py click <x> <y>     click there, in pixels of that picture
-  virtual-mac.py type "<text>"     type into what has the focus; a line break is the Return key
-  virtual-mac.py stop 012          delete the copy
-  virtual-mac.py remove            delete everything and forget the answer
+  virtual-mac.py start 012         a fresh copy without a window, for the tests of 012 (or B-014). Prints its name,
+                                   such as 012-7f3a: every command below needs it, so nobody gets into another's test
+  virtual-mac.py push <name> <path>       copy an app or folder into ~/Apps of that copy
+  virtual-mac.py run <name> "<command>"   run a shell command in it, such as: open ~/Apps/'My App.app'
+  virtual-mac.py shot <name> <file.png>   a picture of its screen
+  virtual-mac.py click <name> <x> <y>     click there, in pixels of that picture
+  virtual-mac.py type <name> "<text>"     type into what has the focus; a line break is the Return key
+  virtual-mac.py stop <name>              delete the copy
+  virtual-mac.py remove                   delete everything and forget the answer
 
 When to ask and what to say: "Where agents test" in docs/orchestration.md.
 There is one per computer, for every project. Everything it makes is in ~/.local/share/virtual-mac and ~/.tart.
 """
-import argparse, fcntl, hashlib, json, os, shlex, shutil, stat, subprocess, sys, time
+import argparse, fcntl, hashlib, json, os, secrets, shlex, shutil, signal, stat, subprocess, sys, time
 from pathlib import Path
 
 SETTINGS = Path.home() / ".claude/cofio.json"
@@ -123,8 +124,8 @@ def space(need):
 
 
 def install(name):
-    """Downloads the program, unless this Mac has it. Keeps it only if it is the file its makers published."""
-    if shutil.which(name):
+    """Downloads the program. Keeps it only if it is the file its makers published, and no other one is ever used."""
+    if (HERE / name).exists():
         return
     url, digest = PROGRAMS[name]
     archive, fresh = HERE / f"{name}.tar.gz", HERE / f"{name}.new"
@@ -152,7 +153,7 @@ def tart(*args):
 
 def machines(source="local"):
     """{name: is it running}"""
-    return {m["Name"]: m["Running"] for m in json.loads(tart("list", "--source", source, "--format", "json"))} if shutil.which("tart") else {}
+    return {m["Name"]: m["Running"] for m in json.loads(tart("list", "--source", source, "--format", "json"))} if (HERE / "tart").exists() else {}
 
 
 def guest(*command, vm=COPY, **options):
@@ -191,16 +192,16 @@ def discard(vm):
 
 
 def tester():
-    """Who is testing, in words, or "" if the copy isn't running."""
-    if not machines().get(COPY):
-        return ""
-    state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {"by": "somebody", "since": "an unknown time"}
-    return f"{state['by']} since {state['since']}"
+    """Whose test is running: its name and a sentence about it. Empty if none is."""
+    return json.loads(STATE.read_text(encoding="utf-8")) if machines().get(COPY) else {}
 
 
-def need_copy():
-    if not tester():
+def need_copy(name):
+    now = tester()
+    if not now:
         raise Stop("The virtual Mac is not running. Start it with `virtual-mac.py start <id>`")
+    if now["name"] != name:
+        raise Stop(f"{now['use']}, not by {name}")
 
 
 # The commands
@@ -213,7 +214,7 @@ def status():
         print(e)
         return
     if BASE in machines():
-        print("The virtual Mac is set up,", f"in use by {tester()}" if tester() else "nobody uses it now")
+        print("The virtual Mac is set up.", tester().get("use", "Nobody uses it now"))
     else:
         print("Not set up.", space(TEST if wanted in machines("oci") else NEED))
 
@@ -229,11 +230,12 @@ def setup():
         raise Stop(space(need))
     install("tart")
     install("softnet")
-    softnet = shutil.which("softnet")
-    if not os.stat(softnet).st_mode & stat.S_ISUID:
-        path = shlex.quote(os.path.realpath(softnet))
-        raise Stop("The owner has to run this in the Terminal once and type their password. It gives the program that limits the "
-                   f"virtual Mac's network administrator rights, nothing else. Then run setup again:\nsudo chown root:wheel {path} && sudo chmod 4755 {path}")
+    softnet = HERE / "softnet/softnet"
+    if not softnet.stat().st_mode & stat.S_ISUID:
+        path = shlex.quote(str(softnet))
+        raise Stop("The owner has to run this in the Terminal once and type their password. It gives administrator rights to softnet, the program that "
+                   "limits the virtual Mac's network. Tell them that it also changes one setting of this Mac: addresses it lends to virtual Macs, or when it "
+                   f"shares its internet, are good for 10 minutes instead of a day. Then run setup again:\nsudo chown root:wheel {path} && sudo chmod 4755 {path}")
     try:
         discard(NEW)
         if need == NEED:
@@ -246,9 +248,11 @@ def setup():
         guest("sudo", "/sbin/shutdown", "-h", "now", vm=NEW, capture_output=True, timeout=60)
         process.wait(timeout=60)
         tart("rename", NEW, BASE)
-    except (Stop, subprocess.TimeoutExpired) as e:
+    except BaseException as e:
         discard(NEW)
-        raise Stop(f"{e}\nNothing half-made is kept, run setup again")
+        if isinstance(e, (Stop, subprocess.TimeoutExpired)):
+            raise Stop(f"{e}\nNothing half-made is kept, run setup again")
+        raise
     print("The virtual Mac is set up")
 
 
@@ -256,13 +260,15 @@ def start(by):
     need_yes()
     if BASE not in machines():
         raise Stop("There is no virtual Mac yet, set it up first: `virtual-mac.py setup`")
-    if tester():
-        raise Stop(f"The virtual Mac is in use by {tester()}. Wait until it is free")
+    now = tester()
+    if now:
+        raise Stop(f"{now['use']}. Wait until it is free. Only if that session has ended: `virtual-mac.py stop {now['name']}`")
     if to_clear(0):
         raise Stop(f"Only {free_gb()} GB are free on this Mac: clear {to_clear(0)} GB first")
     discard(COPY)  # left over when the Mac restarted during a test
     tart("clone", BASE, COPY)
-    STATE.write_text(json.dumps({"by": by, "since": time.strftime("%H:%M")}), encoding="utf-8")
+    name, project = f"{by}-{secrets.token_hex(2)}", Path(__file__).resolve().parents[1].name
+    STATE.write_text(json.dumps({"name": name, "use": f"In use by {name} of {project} since {time.strftime('%Y-%m-%d %H:%M')}"}), encoding="utf-8")
     try:
         boot(COPY)
     except BaseException as e:
@@ -270,55 +276,59 @@ def start(by):
         if isinstance(e, Stop):
             raise Stop(f"{e}\nReport this. Don't test on the owner's screen instead")
         raise
-    print(f"The virtual Mac is ready for {by}")
+    print(name, flush=True)
+    print("The virtual Mac is ready. Every other command needs this name", file=sys.stderr)
 
 
-def stop(by):
-    if not tester():
+def stop(name):
+    if tester():
+        need_copy(name)
+    else:
         print("The virtual Mac is not running")
-    elif STATE.exists() and json.loads(STATE.read_text(encoding="utf-8"))["by"] != by:
-        raise Stop(f"The virtual Mac is in use by {tester()}, not by {by}")
     discard(COPY)
-    STATE.unlink(missing_ok=True)
 
 
-def push(path):
-    need_copy()
+def push(name, path):
+    need_copy(name)
     source = Path(path).expanduser().resolve()
     if not source.exists():
         raise Stop(f"{source}: no such file")
     pack = subprocess.Popen(["tar", "-cf", "-", "-C", str(source.parent), source.name], stdout=subprocess.PIPE)
     there = guest("sh", "-c", 'mkdir -p ~/Apps && cd ~/Apps && rm -rf "./$1" && tar -xf -', "sh", source.name, stdin=pack.stdout)
+    pack.stdout.close()  # or tar waits forever if the other side ended early
     if pack.wait() or there.returncode:
         raise Stop(f"{source} didn't arrive whole")
     print(f"~/Apps/{source.name}")
 
 
-def run(command):
-    need_copy()
+def run(name, command):
+    need_copy(name)
     sys.exit(guest("sh", "-c", f'PATH="$PATH:/usr/sbin:/sbin"\n{command}').returncode)
 
 
-def shot(file):
-    need_copy()
+def shot(name, file):
+    need_copy(name)
     picture = guest("sh", "-c", "rm -f /tmp/shot.png; screencapture -x /tmp/shot.png && cat /tmp/shot.png", capture_output=True).stdout
     if not picture.startswith(b"\x89PNG"):
         raise Stop("macOS gave an empty picture")
     Path(file).expanduser().write_bytes(picture)
 
 
-def hands(*what):
-    need_copy()
+def hands(name, *what):
+    need_copy(name)
     if any(ord(letter) > 0xFFFF for letter in what[-1]):
         raise Stop("emoji can't be typed, only letters and signs")
-    r = guest("osascript", "-l", "JavaScript", "-e", HANDS, *what, capture_output=True, text=True, timeout=120)
+    try:
+        r = guest("osascript", "-l", "JavaScript", "-e", HANDS, *what, capture_output=True, text=True, timeout=WAIT + len(what[-1]) * 0.2)  # a letter takes 0.1
+    except subprocess.TimeoutExpired:
+        raise Stop(f"{what[0]} timed out. Look at a picture before you go on, a part may have arrived")
     if r.returncode:
         raise Stop(f"{what[0]}: {r.stderr.strip()}")
 
 
 def remove():
     if tester():
-        raise Stop(f"The virtual Mac is in use by {tester()}")
+        raise Stop(tester()["use"])
     before = free_gb()
     for vm in (COPY, NEW, BASE):
         discard(vm)
@@ -338,17 +348,15 @@ def main():
     commands.add_parser("answer").add_argument("where", choices=["virtual", "screen"])
     commands.add_parser("setup"), commands.add_parser("remove")
     commands.add_parser("start").add_argument("id")
-    commands.add_parser("stop").add_argument("id")
-    commands.add_parser("push").add_argument("path")
-    commands.add_parser("run").add_argument("shell")
-    commands.add_parser("shot").add_argument("file")
-    click = commands.add_parser("click")
-    click.add_argument("x", type=int), click.add_argument("y", type=int)
-    commands.add_parser("type").add_argument("text")
+    for command, needs in {"stop": [], "push": ["path"], "run": ["shell"], "shot": ["file"], "click": ["x", "y"], "type": ["text"]}.items():
+        its = commands.add_parser(command)
+        for need in ["name", *needs]:
+            its.add_argument(need, type=int if need in "xy" else str)
     a = ap.parse_args()
-    simple = {"status": status, "answer": lambda: save_answer(a.where), "push": lambda: push(a.path), "run": lambda: run(a.shell),
-              "shot": lambda: shot(a.file), "click": lambda: hands("click", str(a.x), str(a.y)), "type": lambda: hands("type", a.text)}
-    alone = {"setup": setup, "remove": remove, "start": lambda: start(a.id), "stop": lambda: stop(a.id)}
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # a tool that gave up waiting: clean up first
+    simple = {"status": status, "answer": lambda: save_answer(a.where), "push": lambda: push(a.name, a.path), "run": lambda: run(a.name, a.shell),
+              "shot": lambda: shot(a.name, a.file), "click": lambda: hands(a.name, "click", str(a.x), str(a.y)), "type": lambda: hands(a.name, "type", a.text)}
+    alone = {"setup": setup, "remove": remove, "start": lambda: start(a.id), "stop": lambda: stop(a.name)}
     try:
         if a.command in simple:
             simple[a.command]()
@@ -356,7 +364,7 @@ def main():
         HERE.mkdir(parents=True, exist_ok=True)
         with open(HERE / "lock", "w") as lock:
             try:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                fcntl.flock(lock, fcntl.LOCK_EX if a.command == "stop" else fcntl.LOCK_EX | fcntl.LOCK_NB)  # an unfinished stop would block everybody
             except OSError:
                 raise Stop("Another command is setting up, starting or stopping the virtual Mac. Wait for it")
             alone[a.command]()

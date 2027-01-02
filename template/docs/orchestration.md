@@ -538,6 +538,7 @@ Only a project with a Mac app needs it, and only once per Mac: the answer counts
 - **Too little space:** say how much is missing and show what takes the most. Delete nothing yourself. The answer is kept, and `setup` goes on when there is room.
 - **On their screen:** tell them in one line before it starts. It counts for the developer and QA, so nobody asks for every run. "Safety" in Project facts still wins.
 - **A Mac that can't have one** (`status` says so): ask only whether the tests may run on their screen.
+- **A test command that starts the app opens it too:** UI tests, and unit tests that run inside the app, which Xcode sets up for a Mac app by default. Run those only with `screen`. Otherwise leave them out, say so under Checks, and mark them `Only you:` in the test guide. Unit tests that need no app, such as those of a Swift package, always run on the Mac itself.
 - Every brief carries the answer: `Mac app tests: virtual`, `screen` or `not answered`.
 
 ### Testing in the virtual Mac
@@ -545,22 +546,22 @@ Only a project with a Mac app needs it, and only once per Mac: the answer counts
 Build on the Mac as always, then copy the built app in:
 
 ```bash
-python3 <root>/scripts/virtual-mac.py start 012                     # a fresh copy, about half a minute
-python3 <root>/scripts/virtual-mac.py push "build/My App.app"       # lands in ~/Apps
-python3 <root>/scripts/virtual-mac.py run "open ~/Apps/'My App.app'"
-python3 <root>/scripts/virtual-mac.py shot "$pictures/start.png"    # look at it
-python3 <root>/scripts/virtual-mac.py click 150 350                 # in pixels of that picture
-python3 <root>/scripts/virtual-mac.py type "some text"
-python3 <root>/scripts/virtual-mac.py stop 012                      # always, also after a failure
+python3 <root>/scripts/virtual-mac.py start 012      # a fresh copy, about half a minute. Prints its name, here 012-7f3a
+python3 <root>/scripts/virtual-mac.py push 012-7f3a "build/My App.app"       # lands in ~/Apps
+python3 <root>/scripts/virtual-mac.py run 012-7f3a "open ~/Apps/'My App.app'"
+python3 <root>/scripts/virtual-mac.py shot 012-7f3a "$pictures/start.png"    # look at it
+python3 <root>/scripts/virtual-mac.py click 012-7f3a 150 350                 # in pixels of that picture
+python3 <root>/scripts/virtual-mac.py type 012-7f3a "some text"
+python3 <root>/scripts/virtual-mac.py stop 012-7f3a                          # always, also after a failure
 ```
 
-- **One test at a time.** If another id has it, wait. If that session has ended, `stop <that id>` frees it.
+- **One test at a time, for all projects on this Mac.** If `start` says it is in use, wait and try again. The message names the project and since when. Only if that session has surely ended, `stop <that name>` frees it; if you can't tell, ask the root session.
 - **It didn't start or broke off:** report it. Never go on on the owner's screen instead.
 - **Only invented data.** No sign-in, key, settings file with secrets or real document of the owner goes in, and no staging or production address.
 - It reaches the internet, but not the owner's Mac or home network: a server the app needs runs inside too.
 - Talking to "System Events" hangs there. Use `click` and `type`.
 
-**How separate it is,** if the owner asks: the app under test can't reach their files, clipboard, accounts or network at home. Agents still edit, build and run unit tests on the Mac itself. The virtual Mac is made by the developers of Tart, not by Apple, with two protections of macOS turned off (Gatekeeper and System Integrity Protection), so it can't show how macOS treats a downloaded app.
+**How separate it is,** if the owner asks: the app under test can't reach their files, clipboard, accounts or network at home. Agents still edit, build and run tests that don't open the app on the Mac itself. The virtual Mac is made by the developers of Tart, not by Apple, with two protections of macOS turned off (Gatekeeper and System Integrity Protection), so it can't show how macOS treats a downloaded app.
 
 ## Stage
 

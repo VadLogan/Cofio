@@ -1058,9 +1058,9 @@ While agents build and check something, they open and close it again and again. 
 | **Disk space** | About 45 GB, and 10 GB more have to stay free. Claude tells you how much to clear | None |
 | **Once** | A download of 34 GB, and your password in the Terminal | Nothing |
 
-Nothing is downloaded before you say yes. The answer counts for all your projects on this Mac. To change it, say `Use the virtual Mac`, `Test on my screen` or `Remove the virtual Mac`, which gives the space back.
+Nothing is downloaded before you say yes. The password gives administrator rights to the program that limits the virtual Mac's network. It also changes one setting of your Mac: addresses it lends to virtual Macs, or when it shares its internet, are good for 10 minutes instead of a day. The answer counts for all your projects on this Mac. To change it, say `Use the virtual Mac`, `Test on my screen` or `Remove the virtual Mac`, which gives the space back.
 
-It needs a Mac with Apple silicon and macOS 26 or 27. Agents still write, build and run unit tests on your Mac itself; only the running app is apart. The [stage](#load-and-reload-the-app) still opens on your screen, because there you test yourself.
+It needs a Mac with Apple silicon and macOS 26 or 27. Agents still write code, build and run tests without the app on your Mac itself. Tests that start the app are left out and listed for you, unless you chose your screen. The [stage](#load-and-reload-the-app) still opens on your screen, because there you test yourself.
 
 ### Use one agent on its own
 

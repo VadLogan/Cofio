@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Check `virtual-mac.py` with stand-ins for Tart, in a throwaway home folder. Run: python3 tests/test_virtual_mac.py
 Nothing is downloaded and no virtual Mac starts. `test_virtual_mac.py real` uses the one this Mac has, for about a minute."""
-import json, os, subprocess, sys, tempfile
+import fcntl, json, os, re, signal, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent.parent / "template/scripts/virtual-mac.py"
+HERE = ".local/share/virtual-mac"
 
 # Keeps its virtual Macs as folders. A file named like a failure in the box makes that step fail.
 TART = r'''#!/usr/bin/env python3
@@ -71,27 +72,40 @@ def new_box(tmp, name, answer=None):
     (box / ".claude").mkdir(parents=True)
     (box / "vms").mkdir()
     (box / "version").write_text("27.2\n")
-    program(box / "bin/tart", TART)
-    program(box / "bin/softnet", "#!/bin/sh\n")
-    (box / "bin/softnet").chmod(0o4755)
+    program(box / HERE / "tart/tart.app/Contents/MacOS/tart", TART)
+    program(box / HERE / "softnet/softnet", "#!/bin/sh\n")
+    (box / HERE / "softnet/softnet").chmod(0o4755)
     program(box / "bin/sw_vers", SW_VERS)
     program(box / "bin/curl", '#!/bin/sh\necho "curl $*" >> "$BOX/calls.log"\nfor file; do [ "$last" = -o ] && echo "not the real one" > "$file"; last="$file"; done\n')
     program(box / "guest/screencapture", SCREENCAPTURE)
     program(box / "guest/killall", "#!/bin/sh\n")
-    program(box / "guest/osascript", '#!/bin/sh\nwhile [ "$1" != -e ]; do shift; done\nshift 2\necho "hands $*" >> "$BOX/calls.log"\n')  # or a test would click on the real screen
+    program(box / "guest/osascript", '#!/bin/sh\nwhile [ "$1" != -e ]; do shift; done\nshift 2\n[ -e "$BOX/slow-hands" ] && sleep 5\necho "hands $*" >> "$BOX/calls.log"\n')  # or a test would click on the real screen
     program(box / "guest/sudo", '#!/bin/sh\n[ "$*" = "/sbin/shutdown -h now" ] && rm "$VM/running"\n')
     if answer:
         mac(box, "answer", answer)
     return box
 
 
-def mac(box, *args, free=100, ok=True):
+def begin(box, *args, free=100):
     env = {**os.environ, "HOME": str(box), "BOX": str(box), "PATH": f"{box}/bin:/usr/bin:/bin:/usr/sbin:/sbin",
            "VIRTUAL_MAC_FREE_GB": str(free), "VIRTUAL_MAC_WAIT": "3"}
-    r = subprocess.run([sys.executable, str(SCRIPT), *args], capture_output=True, text=True, env=env, timeout=30)
-    assert (r.returncode == 0) == ok, f"{args}: exit {r.returncode}\n{r.stdout}{r.stderr}"
-    assert "Traceback" not in r.stderr, r.stderr
-    return r.stdout + r.stderr
+    return subprocess.Popen([sys.executable, str(SCRIPT), *args], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
+
+
+def mac(box, *args, free=100, ok=True):
+    process = begin(box, *args, free=free)
+    try:
+        out, err = process.communicate(timeout=20)
+    finally:
+        process.kill()
+    assert (process.returncode == 0) == ok, f"{args}: exit {process.returncode}\n{out}{err}"
+    assert "Traceback" not in err, err
+    return out + err
+
+
+def start(box, by):
+    """The name to use in the other commands."""
+    return mac(box, "start", by).split()[0]
 
 
 def changed(box):
@@ -177,78 +191,138 @@ def test_setup_settles_the_picture_question(tmp):
 
 def test_setup_needs_the_password_step(tmp):
     box = new_box(tmp, "password", "virtual")
-    (box / "bin/softnet").chmod(0o755)
+    softnet = box / HERE / "softnet/softnet"
+    softnet.chmod(0o755)
     out = mac(box, "setup", ok=False)
-    assert f"sudo chown root:wheel {box}/bin/softnet && sudo chmod 4755 {box}/bin/softnet" in out, out
+    assert f"sudo chown root:wheel {softnet} && sudo chmod 4755 {softnet}" in out, out
     assert changed(box) == []  # before the long download, so the owner isn't called back after it
 
 
 def test_setup_refuses_other_programs(tmp):
     box = new_box(tmp, "checksum", "virtual")
-    (box / "bin/tart").unlink()
+    for name in ("tart/tart.app/Contents/MacOS/tart", "softnet/softnet"):
+        (box / HERE / name).parent.mkdir(exist_ok=True)
+        (box / HERE / name).rename(box / "bin" / Path(name).name)  # one from somewhere else, which nobody compared
+    subprocess.run(["rm", "-r", str(box / HERE)], check=True)
     assert "not the file its makers published" in mac(box, "setup", ok=False)
     assert [c.split()[0] for c in changed(box)] == ["curl"]
-    assert not list((box / ".local/share/virtual-mac").glob("tart*"))
+    assert not list((box / HERE).glob("tart*"))
 
 
 def test_a_run(tmp):
     box = ready(tmp, "run")
-    mac(box, "start", "012")
-    line = [c for c in changed(box) if c.startswith("tart run")][-1]
-    for flag in ("--no-graphics", "--no-audio", "--no-clipboard", "--net-softnet", "--net-softnet-block=@host", "--net-softnet-allow=out proto udp @host port 53"):
-        assert flag in line, line
-    assert "--dir" not in line and line.endswith("agents-run")
-    assert "012" in mac(box, "status")
-    assert "012" in mac(box, "start", "013", ok=False)  # says who is testing
-    assert "012" in mac(box, "stop", "013", ok=False)   # and nobody else ends it
+    me = start(box, "012")
+    boots = [c for c in changed(box) if c.startswith("tart run")]
+    assert [b.split()[-1] for b in boots] == ["agents-setup", "agents-run"]
+    for line in boots:
+        for flag in ("--no-graphics", "--no-audio", "--no-clipboard", "--net-softnet", "--net-softnet-block=@host", "--net-softnet-allow=out proto udp @host port 53"):
+            assert flag in line, line
+        assert "--dir" not in line
+    assert me in mac(box, "status")
 
     app = box / "My App.app/Contents/MacOS/My App"
     program(app, "one")
     program(app.with_name("old helper"), "")
-    mac(box, "push", str(box / "My App.app"))
+    mac(box, "push", me, str(box / "My App.app"))
     app.with_name("old helper").unlink()
     app.write_text("two")
-    assert "~/Apps/My App.app" in mac(box, "push", str(box / "My App.app") + "/")
+    assert "~/Apps/My App.app" in mac(box, "push", me, str(box / "My App.app") + "/")
     there = box / "vms/agents-run/home/Apps/My App.app/Contents/MacOS"
     assert [p.name for p in there.iterdir()] == ["My App"] and (there / "My App").read_text() == "two"  # the new build, nothing left of the old one
     assert os.access(there / "My App", os.X_OK)
 
-    assert "two" in mac(box, "run", "cat ~/Apps/'My App.app'/Contents/MacOS/*")
-    assert "went wrong" in mac(box, "run", "echo went wrong >&2; exit 3", ok=False)
-    mac(box, "click", "150", "350")
-    mac(box, "type", "two words")
-    assert "emoji" in mac(box, "type", "done 😀", ok=False)
+    assert "two" in mac(box, "run", me, "cat ~/Apps/'My App.app'/Contents/MacOS/*")
+    assert "went wrong" in mac(box, "run", me, "echo went wrong >&2; exit 3", ok=False)
+    mac(box, "click", me, "150", "350")
+    mac(box, "type", me, "two words")
+    assert "emoji" in mac(box, "type", me, "done 😀", ok=False)
     assert [c for c in changed(box) if c.startswith("hands")] == ["hands click 150 350", "hands type two words"]
-    mac(box, "shot", str(box / "a.png"))
+    mac(box, "shot", me, str(box / "a.png"))
     assert (box / "a.png").read_bytes().startswith(b"\x89PNG")
-    mac(box, "stop", "012")
-    assert vms(box) == {"agents-base"} and "012" not in mac(box, "status")
+    mac(box, "stop", me)
+    assert vms(box) == {"agents-base"} and me not in mac(box, "status")
     assert not (box / "vms/agents-base/home/Apps").exists()  # the saved one stays clean
+
+
+def test_only_who_started_it(tmp):  # other projects have a 012 too, and so has the other repo of the same feature
+    box = ready(tmp, "others")
+    me = start(box, "012")
+    out = mac(box, "start", "012", ok=False)
+    assert all(s in out for s in (time.strftime("%Y-%m-%d"), "template", f"stop {me}")), out  # since when, which project, and the way out if that session is gone
+    before = changed(box)
+    for command in (["stop", "012"], ["push", "012", str(box / "bin")], ["run", "012", "true"], ["shot", "012", str(box / "a.png")], ["click", "012", "1", "2"], ["type", "012", "a"]):
+        assert me in mac(box, *command, ok=False)
+    assert changed(box) == before
+    mac(box, "stop", me)
+    assert start(box, "012") != me
+
+
+def test_stop_waits_for_its_turn(tmp):  # others ask all the time if it is free
+    box = ready(tmp, "turn")
+    me = start(box, "012")
+    with open(box / HERE / "lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        process = begin(box, "stop", me)
+        time.sleep(1)
+    assert process.wait(timeout=20) == 0, process.stderr.read()
+    assert vms(box) == {"agents-base"}
+
+
+def test_killed_halfway(tmp):  # the agent's tool gave up waiting
+    box = new_box(tmp, "killed", "virtual")
+    for command, left in (["setup"], set()), (["start", "012"], {"agents-base"}):
+        (box / "never-answers").touch()
+        process = begin(box, *command)
+        end = time.time() + 10
+        while not list((box / "vms").glob("agents-[sr]*/running")):
+            assert time.time() < end and process.poll() is None
+            time.sleep(0.05)
+        process.send_signal(signal.SIGTERM)
+        process.wait(timeout=20)
+        assert vms(box) == left
+        (box / "never-answers").unlink()
+        mac(box, "setup")
+
+
+def test_push_breaks_off(tmp):  # its disk is full
+    box = ready(tmp, "full")
+    me = start(box, "012")
+    (box / "big.app").write_bytes(bytes(3_000_000))
+    program(box / "guest/tar", "#!/bin/sh\nexit 1\n")
+    assert "didn't arrive whole" in mac(box, "push", me, str(box / "big.app"), ok=False)
+
+
+def test_long_text(tmp):  # a letter takes 0.1 seconds
+    box = ready(tmp, "long")
+    me = start(box, "012")
+    (box / "slow-hands").touch()
+    mac(box, "type", me, "x" * 40)
+    assert len(mac(box, "type", me, "x", ok=False)) < 200  # says so, without the whole program
 
 
 def test_leftover(tmp):  # the Mac restarted during a test
     box = ready(tmp, "leftover")
     mac(box, "start", "012")
     (box / "vms/agents-run/running").unlink()
-    mac(box, "start", "013")
-    assert "013" in mac(box, "status")
-    mac(box, "stop", "013")
+    me = start(box, "013")
+    assert me in mac(box, "status")
+    mac(box, "stop", me)
     assert vms(box) == {"agents-base"}
 
 
 def test_refusals(tmp):
     box = ready(tmp, "refusals")
     assert "clear 6 GB" in mac(box, "start", "012", free=4, ok=False)
-    for command in (["shot", str(box / "a.png")], ["push", str(box / "bin")], ["run", "true"], ["click", "1", "2"], ["type", "a"]):
+    for command in (["shot", "012", str(box / "a.png")], ["push", "012", str(box / "bin")], ["run", "012", "true"], ["click", "012", "1", "2"], ["type", "012", "a"]):
         assert "not running" in mac(box, *command, ok=False)
     assert "not running" in mac(box, "stop", "012")
-    mac(box, "start", "012")
-    assert "no such file" in mac(box, "push", str(box / "missing.app"), ok=False)
+    me = start(box, "012")
+    assert "no such file" in mac(box, "push", me, str(box / "missing.app"), ok=False)
     (box / "blank").touch()
-    assert "empty picture" in mac(box, "shot", str(box / "a.png"), ok=False)
+    assert "empty picture" in mac(box, "shot", me, str(box / "a.png"), ok=False)
     assert not (box / "a.png").exists()
-    assert "012" in mac(box, "remove", ok=False)
-    mac(box, "stop", "012")
+    assert me in mac(box, "remove", ok=False)
+    mac(box, "stop", me)
     mac(box, "answer", "screen")  # they changed their mind: the virtual Mac isn't used against their word
     assert "their own screen" in mac(box, "start", "012", ok=False)
 
@@ -269,7 +343,7 @@ def test_remove(tmp):
     assert [v.name for v in (box / "vms").iterdir()] == ["somebody-elses"]  # the downloaded image went too
     assert "no answer yet" in mac(box, "status")
     assert json.loads((box / ".claude/cofio.json").read_text()) == {"other": 1}
-    assert not (box / ".local/share/virtual-mac").exists()
+    assert not (box / HERE).exists()
 
 
 def real():
@@ -277,19 +351,19 @@ def real():
     def run(*args):
         return subprocess.run([sys.executable, str(SCRIPT), *args], check=True, capture_output=True, text=True).stdout.strip()
     with tempfile.TemporaryDirectory() as tmp:
-        run("start", "test")
+        me = run("start", "test")
         try:
-            run("run", "open -a Terminal; sleep 4")
-            run("type", "echo 'Über 3 €, ґ' > ~/typed.txt\n")
-            assert run("run", "sleep 1; cat ~/typed.txt") == "Über 3 €, ґ"
-            run("click", "30", "30")  # the Apple menu
-            run("shot", f"{tmp}/a.png")
+            run("run", me, "open -a Terminal; sleep 4")
+            run("type", me, "echo 'Über 3 €, ґ' > ~/typed.txt\n")
+            assert run("run", me, "sleep 1; cat ~/typed.txt") == "Über 3 €, ґ"
+            run("click", me, "30", "30")  # the Apple menu
+            run("shot", me, f"{tmp}/a.png")
             assert Path(tmp, "a.png").stat().st_size > 100_000
-            assert run("run", "curl -s -m 9 -o /dev/null -w '%{http_code}' https://example.com") == "200"
+            assert run("run", me, "curl -s -m 9 -o /dev/null -w '%{http_code}' https://example.com") == "200"
             gateway = "$(route -n get default | awk '/gateway/{print $2}')"
-            assert run("run", f"for port in 22 5000 7000; do nc -z -G 2 {gateway} $port && echo reached; done; true") == ""
+            assert run("run", me, f"for port in 22 5000 7000; do nc -z -G 2 {gateway} $port && echo reached; done; true") == ""
         finally:
-            run("stop", "test")
+            run("stop", me)
 
 
 if __name__ == "__main__":

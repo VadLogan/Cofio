@@ -57,13 +57,13 @@ The answer is in `~/.claude/cofio.json`, outside every project, because it belon
 | --- | --- |
 | Files | No shared folder. The script copies the built app in and the pictures out |
 | Clipboard | Off (`--no-clipboard`). The image shares it with the Mac otherwise |
-| Network | Internet only: not this Mac, not other devices at home. `--net-softnet` alone still lets it reach this Mac, so this Mac is blocked too, except for looking up internet addresses. This is what needs the password once: the owner types it in the Terminal, never the agent |
+| Network | Internet only: not this Mac, not other devices at home. `--net-softnet` alone still lets it reach this Mac, so this Mac is blocked too, except for looking up internet addresses. This is what needs the password once: the owner types it in the Terminal, never the agent. The network program also shortens how long this Mac's addresses for virtual Macs are good, from a day to 10 minutes. |
 | Accounts | No Apple Account, no sign-ins of the owner, test data only |
 | After a test | Every run starts from a fresh copy, which is deleted afterwards |
 
 **What it doesn't protect from,** and the owner is told when they ask how secure it is:
 
-- Agents still edit, build and run unit tests on the Mac itself. Only the running app is separated.
+- Agents still edit, build and run tests that don't open the app on the Mac itself. UI tests, and unit tests that run inside the app, count as opening it: only with `screen`. Only the running app is separated.
 - The image is made by the developers of Tart, not by Apple, and has two protections of macOS turned off (Gatekeeper and System Integrity Protection). So nothing of the owner's ever goes into it, and it can't show how macOS treats a downloaded app.
 - It has internet, so a product that calls an online service still reaches it. Staging and production stay forbidden, as today.
 
@@ -76,9 +76,9 @@ The answer is in `~/.claude/cofio.json`, outside every project, because it belon
 | `status` | The owner's answer, whether it is set up, free space and what is needed. Changes nothing |
 | `answer virtual` / `answer screen` | Keeps the owner's answer |
 | `setup` | Only after the answer `virtual` and with enough space: downloads Tart and the image, settles the question about pictures, keeps the result |
-| `start <id>` / `stop <id>` | A fresh copy without a window for that feature or fix / deletes that copy |
-| `push <path>`, `run <command>`, `shot <file>` | Copies the app in, runs a command there, brings a picture back |
-| `click <x> <y>`, `type <text>` | The mouse, in pixels of that picture, and the keyboard |
+| `start <id>` / `stop <name>` | A fresh copy without a window for that feature or fix. It prints the copy's name, such as `012-7f3a`, which every command below needs: projects share the virtual Mac, and each has a 012 / deletes that copy |
+| `push <name> <path>`, `run <name> <command>`, `shot <name> <file>` | Copies the app in, runs a command there, brings a picture back |
+| `click <name> <x> <y>`, `type <name> <text>` | The mouse, in pixels of that picture, and the keyboard |
 | `remove` | Deletes the virtual Mac and says how much space came back |
 
 - `setup` refuses if less than 10 GB would stay free, because macOS gets slow and unreliable on a full disk.

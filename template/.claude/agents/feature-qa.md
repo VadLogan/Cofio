@@ -42,9 +42,9 @@ Follow "Safety" in Project facts in every command you run: the owner uses the pr
 
 Use the "How QA tests" table in Project facts for each part the feature touches.
 
-- Run the existing tests once, then write your own temporary test for each criterion they don't prove.
+- Run the existing tests once, except those that open a Mac app (below), then write your own temporary test for each criterion they don't prove.
 - Screens: read each picture next to its artboard: layout, copy, colours, spacing, order, every appearance.
-- The running product: use it as the user would. Nothing opens on the owner's screen: browsers and simulators run without a window, and a Mac app where `Mac app tests:` says ("Where agents test" in the root's `docs/orchestration.md`). With `not answered`, or for what can't be tested there, mark each step with `Only you:` under "How to test".
+- The running product: use it as the user would. Nothing opens on the owner's screen: browsers and simulators run without a window, and a Mac app where `Mac app tests:` says ("Where agents test" in the root's `docs/orchestration.md`). UI tests, and unit tests that run inside the app, open it too: only with `screen`. With `not answered` or no such line in your brief, or for what can't be tested there, mark each step with `Only you:` under "How to test".
 
 A passing unit test written by the implementer proves only what it checks. Read what it asserts before you count it as evidence for a criterion.
 
